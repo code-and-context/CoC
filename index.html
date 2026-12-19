@@ -69,11 +69,14 @@ body.coding-drag .code-drop.drop-over{outline:2px solid #3667c7;background:#dce8
 .codepanel .code-group+.code-group{margin-top:12px}
 .codepanel .group{margin:8px 0 5px}
 .code-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px}
-.codepanel .code-card{min-width:0;margin:0;padding:4px;background-color:var(--card-tint);border:1px solid var(--card-edge);border-radius:9px;align-items:stretch}
-.code-card .code-drop{border-color:transparent;background:transparent;font-size:.93rem;padding:6px 7px}
+.codepanel .code-card{min-width:0;margin:0;padding:2px 4px;background-color:var(--card-tint);border:1px solid var(--card-edge);border-radius:8px;align-items:stretch}
+.code-card .code-drop{border-color:transparent;background:transparent;font-size:.93rem;padding:3px 7px}
 .code-card .code-drop:hover,.code-card .code-drop.active{background:#ffffffa6}
+.code-card input.code-inline-name{width:0;flex:1;min-width:0;padding:3px 6px;font-size:.82rem;line-height:1.35}
+.code-card input.code-inline-name[aria-invalid=true]{border-color:#a8293e}
 .code-card .code-drop.active{border-color:var(--card-edge)}
-.code-card button:last-child{font-size:.86rem;padding:4px 8px;background:#ffffffb8}
+.code-card button:last-child{font-size:.86rem;padding:1px 7px;background:#ffffffb8}
+@media(pointer:coarse){.code-card .code-drop,.code-card .card-edit{min-height:36px}}
 body.coding-drag .code-card .code-drop{border-color:#7d9cdd;border-style:dashed}
 body.coding-drag .code-card .code-drop.drop-over{outline:2px solid #3667c7;background:#fff}
 @media(max-width:570px){.layout{display:grid;grid-template-columns:minmax(0,1fr)}.layout>.mainstack{width:100%}.layout .surface{min-height:140px;max-height:46vh}}
@@ -217,7 +220,8 @@ body.coding-drag #contextCode{visibility:hidden}
 <div class="wrap"><details class="banner app-guide"><summary>使い方</summary>
 <ol>
 <li><strong>プロジェクトを開く：</strong>一覧から新規作成するか、既存のプロジェクトを開きます。</li>
-<li><strong>コードを付ける：</strong>「コーディング」でテキストを読み込み、本文を選んでコードを付けます。</li>
+<li><strong>データを読み込む：</strong>「コーディング」の「データ一覧」で、テキスト・Word・Excelのファイルを読み込みます。ファイルをドロップして追加することもできます。</li>
+<li><strong>コードを付ける：</strong>本文で範囲を選び、既存のコードを付けるか、新しいコードを作って付けます。</li>
 <li><strong>抜粋を見比べる：</strong>「コード別分析」ではコードやカテゴリで絞り込み、「データ別分析」ではデータごとに抜粋を確認できます。マトリックスでは各データに付けたコードを ● で表示し、押すと該当する抜粋と件数を確認できます。「解釈・メモ」はクリックして編集できます。コーディング中は、本文右側のコード名を右クリックすると色を変更できます。</li>
 <li><strong>保存・出力する：</strong>作業を続けるための控えは「分析データを保存」（JSON）、閲覧・共有用は「Excel出力」。一覧からは全プロジェクトをまとめて保存できます。</li>
 </ol>
@@ -238,7 +242,7 @@ body.coding-drag #contextCode{visibility:hidden}
 <div id="projectEditor" hidden><div id="projectBar" class="projectbar"><strong id="currentProjectName" class="current-name" tabindex="-1"></strong></div>
 <div class="tabs workspace-tabs" role="group" aria-label="作業画面の切り替え"><button type="button" id="tabRead" aria-pressed="true">コーディング</button><button type="button" id="byCode" aria-pressed="false">コード別分析</button><button type="button" id="byData" aria-pressed="false">データ別分析</button><button type="button" id="byMatrix" aria-pressed="false">マトリックス</button></div>
 <div class="layout" id="analysisLayout"><div class="sidebar" id="analysisSidebar"><aside id="textPanel" class="panel docs"><div class="split"><h2>データ一覧</h2><button id="addDoc">追加</button></div><div id="docs" class="sourcelist"></div><div class="inline" style="margin-top:10px"><button id="removeDemo">デモデータを削除</button></div><div id="textDrop" class="file-drop"><p class="sub">ここにファイルをドロップ</p><button id="loadText" type="button">ファイルを読み込む</button><p class="sub">.txt（UTF-8）・.docx・.xlsx</p></div><input type="file" id="txt" accept=".txt,.docx,.xlsx" multiple hidden><input type="file" id="json" accept=".json,application/json" hidden></aside>
-<aside class="panel codepanel" aria-label="コード一覧"><h2>コード一覧</h2><div class="code-actions"><button id="addCode" type="button">＋新規コード</button><button id="addCategory" type="button">＋新規カテゴリ</button></div><p class="sub">コード名を押すと抜粋を表示。カードをドラッグして並べ替え・カテゴリ移動ができます。</p><button id="allClips" type="button" hidden>すべてのコードを表示</button><div id="codes"></div></aside></div><main class="panel workspace"><section id="reading"><div class="reading-heading"><h2 id="docTitle"></h2><button id="backToAnalysis" type="button" hidden>← コード別分析に戻る</button></div><p class="sub">本文を選ぶと、コードをその場で付与できます。右クリックや、左のコードカードへのドラッグも使えます。</p><div id="readerScroll" class="reader-scroll"><div id="readerBody" class="reader-body"><div id="surface" class="surface" tabindex="0" aria-label="コーディングする本文"></div><aside id="codeMargin" class="code-margin" aria-label="このテキストに付与したコード" hidden></aside></div></div><div id="docNotes"></div></section>
+<aside class="panel codepanel" aria-label="コード一覧"><h2>コード一覧</h2><div class="code-actions"><button id="addCode" type="button">＋新規コード</button><button id="addCategory" type="button">＋新規カテゴリ</button></div><p id="codeListHint" class="sub">コード名をクリックして変更。カードをドラッグして並べ替え・カテゴリ移動ができます。</p><button id="allClips" type="button" hidden>すべてのコードを表示</button><div id="codes"></div></aside></div><main class="panel workspace"><section id="reading"><div class="reading-heading"><h2 id="docTitle"></h2><button id="backToAnalysis" type="button" hidden>← コード別分析に戻る</button></div><p class="sub">本文を選ぶと、コードをその場で付与できます。右クリックや、左のコードカードへのドラッグも使えます。</p><div id="readerScroll" class="reader-scroll"><div id="readerBody" class="reader-body"><div id="surface" class="surface" tabindex="0" aria-label="コーディングする本文"></div><aside id="codeMargin" class="code-margin" aria-label="このテキストに付与したコード" hidden></aside></div></div><div id="docNotes"></div></section>
 <section id="results" aria-label="分析結果" hidden>
 
 <div id="analysisDataControls" class="analysis-data-controls" hidden></div><div id="codeMemo"></div><div id="clips"></div></section></main></div>
@@ -336,6 +340,7 @@ function render(){
  $('tabRead').setAttribute('aria-pressed',String(mode==='read'));
  for(const [view,id] of Object.entries(analysisTabs))$(id).setAttribute('aria-pressed',String(mode==='results'&&analysisView===view));
  $('allClips').hidden=mode!=='results';$('addCategory').hidden=mode!=='read';
+ $('codeListHint').textContent=(mode==='read'?'コード名をクリックして変更（Enterで保存）。':'コード名をクリックして抜粋を表示。')+' カードはドラッグで移動できます。';
  $('allClips').setAttribute('aria-pressed',String(mode==='results'&&!filter));
  const demo=demoTargets();$('removeDemo').hidden=!demo.docs.size&&!demo.codes.size;
  $('docs').replaceChildren();
@@ -352,7 +357,7 @@ function render(){
   for(const c of list){
    const row=mk('div',null,'row code-card');
    row.dataset.cardId=c.id;row.style.setProperty('--card-tint',paletteColor(c.color)+'60');row.style.setProperty('--card-edge',paletteColor(c.color)+'d0');
-   const b=button(c.name+' ('+data.clips.filter(t=>t.code===c.id).length+')',()=>showResults(codeFilter(c.id)),(mode==='results'&&(codeFilter(c.id)===filter||categoryFilter(c.cat)===filter)?'active':''));
+   const b=button(c.name+' ('+data.clips.filter(t=>t.code===c.id).length+')',()=>{if(mode==='read')inlineRenameCode(c,row,b);else showResults(codeFilter(c.id));},(mode==='results'&&(codeFilter(c.id)===filter||categoryFilter(c.cat)===filter)?'active':''));
    b.classList.add('code-drop');b.prepend(dot(paletteColor(c.color)));enableCodeDrop(row,c.id);const e=button('…',()=>codeEdit(c));e.setAttribute('aria-label',c.name+'の編集');e.classList.add('card-edit');row.append(b,e);bindCardMove(row,b,c);grid.append(row);
   }
  }
@@ -654,11 +659,11 @@ function moveCodeCard(id,category,targetId='',after=false){
 let cardDrag=null,cardFrame=0;
 const cardGhost=mk('div',null,'drag-ghost');cardGhost.hidden=true;document.body.append(cardGhost);
 function bindCardMove(row,b,c){
- b.title='クリックで抜粋を表示。ドラッグで移動。上下キーで並べ替え、Option＋上下キーでカテゴリ移動。';
+ b.title=(mode==='read'?'クリックでコード名を変更。':'クリックで抜粋を表示。')+' ドラッグで移動。上下キーで並べ替え、Option＋上下キーでカテゴリ移動。';
  let ignoreClick=false;
  row.addEventListener('click',e=>{if(ignoreClick){e.preventDefault();e.stopImmediatePropagation();ignoreClick=false;}},true);
  row.onpointerdown=e=>{
-  if(e.button!==0||cardDrag||e.target.closest?.('.card-edit'))return;
+  if(e.button!==0||cardDrag||e.target.closest?.('.card-edit,.code-inline-name'))return;
   ignoreClick=false;
   const captureTarget=e.target.closest?.('.code-drop')||row;captureTarget.setPointerCapture(e.pointerId);
   cardDrag={id:c.id,ptr:e.pointerId,ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY,started:false};
@@ -691,6 +696,31 @@ function bindCardMove(row,b,c){
    if(to!==undefined&&moveCodeCard(c.id,to))focusGrip(c.id);
   }
  };
+}
+function inlineRenameCode(code,row,trigger){
+ if(row.querySelector('.code-inline-name'))return;
+ hideCodeMenu();
+ const input=mk('input',null,'code-inline-name');input.type='text';input.value=code.name;input.maxLength=150;
+ input.setAttribute('aria-label','コード名を変更');input.title='Enterで保存、Escapeでキャンセル';
+ trigger.hidden=true;row.insertBefore(input,trigger);
+ function cancel(restoreFocus){
+  input.remove();trigger.hidden=false;if(restoreFocus)trigger.focus({preventScroll:true});
+ }
+ input.addEventListener('blur',()=>cancel(false),{once:true});
+ input.addEventListener('input',()=>{input.removeAttribute('aria-invalid');});
+ input.addEventListener('keydown',e=>{
+  if(e.isComposing||e.keyCode===229)return;
+  if(e.key==='Escape'){e.preventDefault();cancel(true);return;}
+  if(e.key!=='Enter')return;
+  e.preventDefault();
+  const name=input.value.trim();
+  if(!name||data.codes.some(c=>c.id!==code.id&&c.cat===code.cat&&c.name===name)){
+   input.setAttribute('aria-invalid','true');tell(!name?'コード名を入力してください。':'このカテゴリに同じコード名があります。');return;
+  }
+  if(name===code.name){cancel(true);return;}
+  code.name=name;render();save('コード名を「'+name+'」に変更しました。');focusGrip(code.id);
+ });
+ input.focus({preventScroll:true});input.select();
 }
 function focusGrip(id){[...document.querySelectorAll('.code-card')].find(e=>e.dataset.cardId===id)?.querySelector('.code-drop')?.focus({preventScroll:true});}
 function cardDropAt(x,y,id){
