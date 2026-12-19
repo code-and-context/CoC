@@ -29,9 +29,10 @@ body.coding-drag .code-drop.drop-over{outline:2px solid #3667c7;background:#dce8
 .excerpt-table .code-name-cell{background-color:var(--code-tint,white)}
 .excerpt-table .excerpt-cell{background:#f8f9fb}
 .layout.analysis-wide{grid-template-columns:minmax(0,1fr)}
-.analysis-views{gap:4px;padding:3px;background:#edf2f9;border-radius:9px;width:max-content;max-width:100%;margin-bottom:12px}
-.analysis-views button{padding:5px 10px;font-size:.88rem;background:transparent;border-color:transparent}
-.analysis-views button[aria-pressed=true]{color:#173e83;background:#fff;border-color:#a8bddc;font-weight:700}
+.workspace-tabs{gap:4px;padding:4px;background:#e9eef7;border-radius:10px;width:max-content;max-width:100%}
+.workspace-tabs button{padding:6px 11px;font-size:.88rem;background:transparent;border-color:transparent}
+.workspace-tabs button:hover{background:#ffffffa1}
+.workspace-tabs button[aria-pressed=true]{color:#173e83;background:#fff;border-color:#a8bddc;font-weight:700}
 .analysis-data-controls{display:flex;gap:7px 12px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
 .analysis-data-controls label{display:flex;gap:7px;align-items:center;max-width:100%;min-width:0;margin:0;font-size:.9rem}
 .analysis-data-controls select{min-width:0;max-width:min(68vw,440px)}
@@ -214,8 +215,8 @@ body.coding-drag #contextCode{visibility:hidden}
 <div class="wrap"><details class="banner app-guide"><summary>使い方</summary>
 <ol>
 <li><strong>プロジェクトを開く：</strong>一覧から新規作成するか、既存のプロジェクトを開きます。</li>
-<li><strong>コードを付ける：</strong>「コーディングモード」でテキストを読み込み、本文を選んでコードを付けます。</li>
-<li><strong>抜粋を見比べる：</strong>「分析モード」では、コード別・データ別に抜粋を確認できます。マトリックスは各データへのコード付与件数を表示し、数字から該当する抜粋を開けます。「解釈・メモ」はクリックして編集できます。コーディング中は、本文右側のコード名を右クリックすると色を変更できます。</li>
+<li><strong>コードを付ける：</strong>「コーディング」でテキストを読み込み、本文を選んでコードを付けます。</li>
+<li><strong>抜粋を見比べる：</strong>「コード別分析」ではコードやカテゴリで絞り込み、「データ別分析」ではデータごとに抜粋を確認できます。マトリックスは各データへのコード付与件数を表示し、数字から該当する抜粋を開けます。「解釈・メモ」はクリックして編集できます。コーディング中は、本文右側のコード名を右クリックすると色を変更できます。</li>
 <li><strong>保存・出力する：</strong>作業を続けるための控えは「分析データを保存」（JSON）、閲覧・共有用は「Excel出力」。一覧からは全プロジェクトをまとめて保存できます。</li>
 </ol>
 <p class="guide-note">研究データはこのブラウザにのみ保存され、端末間では同期されません。重要な作業はJSONで控えを取り、共有端末では機密データの利用を避けてください。</p>
@@ -233,11 +234,11 @@ body.coding-drag #contextCode{visibility:hidden}
  </dialog>
 </section>
 <div id="projectEditor" hidden><div id="projectBar" class="projectbar"><strong id="currentProjectName" class="current-name" tabindex="-1"></strong></div>
-<div class="tabs" role="tablist" aria-label="表示"><button id="tabRead" role="tab" aria-selected="true">コーディングモード</button><button id="tabClips" role="tab" aria-selected="false">分析モード</button></div>
+<div class="tabs workspace-tabs" role="group" aria-label="作業画面の切り替え"><button type="button" id="tabRead" aria-pressed="true">コーディング</button><button type="button" id="byCode" aria-pressed="false">コード別分析</button><button type="button" id="byData" aria-pressed="false">データ別分析</button><button type="button" id="byMatrix" aria-pressed="false">マトリックス</button></div>
 <div class="layout" id="analysisLayout"><div class="sidebar" id="analysisSidebar"><aside id="textPanel" class="panel docs"><div class="split"><h2>データ一覧</h2><button id="addDoc">追加</button></div><div id="docs" class="sourcelist"></div><div class="inline" style="margin-top:10px"><button id="removeDemo">デモデータを削除</button></div><div id="textDrop" class="file-drop"><p class="sub">ここにファイルをドロップ</p><button id="loadText" type="button">ファイルを読み込む</button><p class="sub">.txt（UTF-8）・.docx・.xlsx</p></div><input type="file" id="txt" accept=".txt,.docx,.xlsx" multiple hidden><input type="file" id="json" accept=".json,application/json" hidden></aside>
-<aside class="panel codepanel" aria-label="コード一覧"><h2>コード一覧</h2><div class="code-actions"><button id="addCode" type="button">＋新規コード</button><button id="addCategory" type="button">＋新規カテゴリ</button></div><p class="sub">コード名を押すと抜粋を表示。カードをドラッグして並べ替え・カテゴリ移動ができます。</p><button id="allClips" type="button" hidden>すべてのコードを表示</button><div id="codes"></div></aside></div><main class="panel workspace"><section id="reading"><div class="reading-heading"><h2 id="docTitle"></h2><button id="backToAnalysis" type="button" hidden>← 分析モードに戻る</button></div><p class="sub">本文を選ぶと、コードをその場で付与できます。右クリックや、左のコードカードへのドラッグも使えます。</p><div id="readerScroll" class="reader-scroll"><div id="readerBody" class="reader-body"><div id="surface" class="surface" tabindex="0" aria-label="コーディングする本文"></div><aside id="codeMargin" class="code-margin" aria-label="このテキストに付与したコード" hidden></aside></div></div><div id="docNotes"></div></section>
-<section id="results" aria-label="分析モード" hidden>
-<div class="inline analysis-views" role="group" aria-label="分析の表示方法"><button type="button" id="byCode" aria-pressed="true">コード別</button><button type="button" id="byData" aria-pressed="false">データ別</button><button type="button" id="byMatrix" aria-pressed="false">マトリックス</button></div>
+<aside class="panel codepanel" aria-label="コード一覧"><h2>コード一覧</h2><div class="code-actions"><button id="addCode" type="button">＋新規コード</button><button id="addCategory" type="button">＋新規カテゴリ</button></div><p class="sub">コード名を押すと抜粋を表示。カードをドラッグして並べ替え・カテゴリ移動ができます。</p><button id="allClips" type="button" hidden>すべてのコードを表示</button><div id="codes"></div></aside></div><main class="panel workspace"><section id="reading"><div class="reading-heading"><h2 id="docTitle"></h2><button id="backToAnalysis" type="button" hidden>← コード別分析に戻る</button></div><p class="sub">本文を選ぶと、コードをその場で付与できます。右クリックや、左のコードカードへのドラッグも使えます。</p><div id="readerScroll" class="reader-scroll"><div id="readerBody" class="reader-body"><div id="surface" class="surface" tabindex="0" aria-label="コーディングする本文"></div><aside id="codeMargin" class="code-margin" aria-label="このテキストに付与したコード" hidden></aside></div></div><div id="docNotes"></div></section>
+<section id="results" aria-label="分析結果" hidden>
+
 <div id="analysisDataControls" class="analysis-data-controls" hidden></div><div id="codeMemo"></div><div id="clips"></div></section></main></div>
 <p class="foot sub">Excelは共有・閲覧用です。作業の続きには、保存したJSONの分析データを読み込んでください。共同編集には対応していません。</p></div></div>
 <div id="contextCode" class="context-menu" role="menu" aria-label="選択した本文の操作" hidden></div><dialog id="dlg"><form id="form"><h2 id="dlgTitle"></h2><div id="fields"></div><div class="inline"><button type="button" id="cancel">キャンセル</button><button class="primary" id="saveDialog">保存</button><button type="button" class="danger" id="remove" hidden>削除</button></div></form></dialog></div><script>
@@ -299,10 +300,15 @@ function dot(color){const e=mk('span',null,'dot');e.style.backgroundColor=color;
 function switchDoc(id,clip=''){hideCodeMenu();if(activeDoc!==id)$('readerScroll').scrollTop=0;activeDoc=id;mode='read';focusClip=clip;selection=null;getSelection()?.removeAllRanges();render();if(clip){$('surface').querySelector('[data-focused]')?.scrollIntoView({block:'nearest'});}}
 let analysisReturn=null,analysisView='code',analysisDoc='',matrixCode='';
 function showResults(id='',view='code'){analysisReturn=null;focusClip='';hideCodeMenu();mode='results';filter=id;analysisView=view;selection=null;render();}
-function setAnalysisView(view,buttonId){showResults(filter,view);$(buttonId).focus({preventScroll:true});}
-$('byCode').onclick=()=>setAnalysisView('code','byCode');
-$('byData').onclick=()=>{matrixCode='';setAnalysisView('data','byData');};
-$('byMatrix').onclick=()=>setAnalysisView('matrix','byMatrix');
+const analysisTabs={code:'byCode',data:'byData',matrix:'byMatrix'};
+function setAnalysisView(view){
+ if(analysisReturn?.view===view){returnToAnalysis();return;}
+ if(view==='data')matrixCode='';
+ showResults(filter,view);$(analysisTabs[view]).focus({preventScroll:true});
+}
+$('byCode').onclick=()=>setAnalysisView('code');
+$('byData').onclick=()=>setAnalysisView('data');
+$('byMatrix').onclick=()=>setAnalysisView('matrix');
 function viewSourceFromAnalysis(clip){
  analysisReturn={clipId:clip.id,filter,view:analysisView,doc:analysisDoc,matrixCode,top:window.scrollY,left:$('clips').querySelector('.excerpt-scroll')?.scrollLeft||0};
  switchDoc(clip.doc,clip.id);
@@ -316,15 +322,17 @@ function returnToAnalysis(){
  const origin=Array.from($('clips').querySelectorAll('[data-source-clip]')).find(b=>b.dataset.sourceClip===previous.clipId);
  if(table)table.scrollLeft=previous.left;
  window.scrollTo({top:previous.top,behavior:'instant'});
- (origin||$('tabClips')).focus({preventScroll:true});
+ (origin||$(analysisTabs[previous.view])).focus({preventScroll:true});
 }
 $('backToAnalysis').onclick=returnToAnalysis;
 function render(){
  $('backToAnalysis').hidden=mode!=='read'||!analysisReturn;
+ if(analysisReturn)$('backToAnalysis').textContent='← '+$(analysisTabs[analysisReturn.view]).textContent+'に戻る';
  const wide=mode==='results'&&analysisView!=='code';
  $('analysisSidebar').hidden=wide;$('analysisLayout').classList.toggle('analysis-wide',wide);
  $('reading').hidden=mode!=='read';$('results').hidden=mode!=='results';document.querySelector('.docs').hidden=mode==='results';
- $('tabRead').setAttribute('aria-selected',mode==='read');$('tabClips').setAttribute('aria-selected',mode==='results');
+ $('tabRead').setAttribute('aria-pressed',String(mode==='read'));
+ for(const [view,id] of Object.entries(analysisTabs))$(id).setAttribute('aria-pressed',String(mode==='results'&&analysisView===view));
  $('allClips').hidden=mode!=='results';$('addCategory').hidden=mode!=='read';
  $('allClips').setAttribute('aria-pressed',String(mode==='results'&&!filter));
  const demo=demoTargets();$('removeDemo').hidden=!demo.docs.size&&!demo.codes.size;
@@ -452,7 +460,6 @@ function drawResults(){
  }
  $('codeMemo').replaceChildren();$('clips').replaceChildren();
  $('analysisDataControls').hidden=analysisView!=='data';$('analysisDataControls').replaceChildren();
- for(const [id,view] of [['byCode','code'],['byData','data'],['byMatrix','matrix']])$(id).setAttribute('aria-pressed',String(analysisView===view));
  if(analysisView==='matrix'){drawMatrix();return;}
  if(analysisView==='data'){drawDataAnalysis();return;}
  const c=filter.startsWith('code:')?codeBy(filter.slice(5)):null;if(c){const h=mk('p',null,'inline');const title=mk('span',c.cat?c.cat+' / '+c.name:c.name,'pill');title.prepend(dot(paletteColor(c.color)));h.append(title,button('コードメモを編集',()=>codeEdit(c),'code-memo-edit'));$('codeMemo').append(h);if(c.memo)$('codeMemo').append(mk('p',c.memo,'memo'))}
@@ -466,7 +473,7 @@ function drawExcerptList(items){
 }
 function drawDataAnalysis(){
  const controls=$('analysisDataControls');
- if(!data.docs.length){$('clips').append(mk('p','データがまだありません。コーディングモードから追加してください。','empty'));return;}
+ if(!data.docs.length){$('clips').append(mk('p','データがまだありません。コーディングから追加してください。','empty'));return;}
  if(!docBy(analysisDoc))analysisDoc=docBy(activeDoc)?activeDoc:data.docs[0].id;
  if(matrixCode&&!codeBy(matrixCode))matrixCode='';
  const label=mk('label','表示するデータ'),pick=mk('select');
@@ -890,7 +897,7 @@ cm.addEventListener('keydown',e=>{
  if(next!==undefined){e.preventDefault();items[next]?.focus();}
 });
 window.addEventListener('resize',()=>{if(!cm.hidden)positionCodeMenu();});
-$('tabRead').onclick=()=>switchDoc(activeDoc);$('tabClips').onclick=returnToAnalysis;$('allClips').onclick=()=>showResults();
+$('tabRead').onclick=()=>switchDoc(activeDoc);$('allClips').onclick=()=>showResults();
 const CODE_PALETTE=[
  ['ブルー','#A0BDFF'],['スカイ','#A0DFFF'],['アクア','#88E6E8'],['ミント','#9CE8C4'],['ライム','#C9ED9D'],
  ['イエロー','#FFE798'],['ピーチ','#FFC6A0'],['コーラル','#FFAEAD'],['ピンク','#F8B5DE'],['ラベンダー','#D6C0FC']
