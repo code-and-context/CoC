@@ -98,11 +98,11 @@ body.coding-drag .sidebar .code-card.text-drop-over{outline:2px solid #3667c7}
  <p class="auth-local sub">認証には Firebase を使用します。研究テキストや分析結果はこのブラウザに保存され、サーバーには送信されません。端末間の同期はありません。</p>
 </main></div><div id="appShell" hidden><header><div><h1>Code &amp; Context</h1><div class="caption">実践研究のための質的分析ツール</div></div><div class="actions"><div id="accountLabel" aria-label="ログイン中のアカウント"></div><button id="authLogout" type="button">ログアウト</button><button id="emptyProject">空の状態から始める</button><button id="backup">バックアップ</button><button id="restore">復元</button><button id="xlsx" class="primary">Excel出力 (.xlsx)</button></div></header>
 <div class="wrap"><div class="banner">研究データはこのブラウザ内に保存され、外部へ送信されません。端末間の同期はありません。重要な作業はJSONでバックアップし、共有端末では機密データの利用を避けてください。</div>
-<div class="tabs" role="tablist" aria-label="表示"><button id="tabRead" role="tab" aria-selected="true">コーディング</button><button id="tabClips" role="tab" aria-selected="false">コード別の抜粋</button></div>
+<div class="tabs" role="tablist" aria-label="表示"><button id="tabRead" role="tab" aria-selected="true">コーディングモード</button><button id="tabClips" role="tab" aria-selected="false">分析モード</button></div>
 <div id="msg" class="status" role="status"></div>
 <div class="layout"><div class="sidebar"><aside class="panel docs"><div class="split"><h2>テキスト</h2><button id="addDoc">追加</button></div><div id="docs" class="sourcelist"></div><div class="inline" style="margin-top:10px"><button id="removeDemo">デモデータを削除</button></div><button id="loadText" style="margin-top:10px">ファイルを読み込む</button><p class="sub">.txt（UTF-8）・.docx・.xlsx</p><input type="file" id="txt" accept=".txt,.docx,.xlsx" multiple hidden><input type="file" id="json" accept=".json,application/json" hidden></aside>
-<aside class="panel codepanel" aria-label="コードカード"><div class="split"><h2>コード</h2><button id="addCode">追加</button></div><p class="sub">コード名を押すと抜粋を表示。カードをドラッグして並べ替え・カテゴリ移動ができます。</p><div id="codes"></div></aside></div><main class="panel workspace"><section id="reading"><h2 id="docTitle"></h2><p class="sub">本文を選んで右クリックし、表示されたコードを選びます。左のコードカードへドラッグしても付与できます。</p><div class="inline selectionline"><div class="sub" id="selInfo" aria-live="polite">選択なし</div></div><div id="surface" class="surface" tabindex="0" aria-label="コーディングする本文"></div><div id="docNotes"></div></section>
-<section id="results" hidden><h2>コード別の抜粋</h2><label>表示するカテゴリ・コード<select id="filter"></select></label><div id="codeMemo"></div><div id="clips"></div></section></main></div>
+<aside class="panel codepanel" aria-label="コードカード"><div class="split"><h2>コード</h2><button id="addCode">追加</button></div><p class="sub">コード名を押すと抜粋を表示。カードをドラッグして並べ替え・カテゴリ移動ができます。</p><button id="allClips" type="button" hidden>すべてのコードを表示</button><div id="codes"></div></aside></div><main class="panel workspace"><section id="reading"><h2 id="docTitle"></h2><p class="sub">本文を選んで右クリックし、表示されたコードを選びます。左のコードカードへドラッグしても付与できます。</p><div class="inline selectionline"><div class="sub" id="selInfo" aria-live="polite">選択なし</div></div><div id="surface" class="surface" tabindex="0" aria-label="コーディングする本文"></div><div id="docNotes"></div></section>
+<section id="results" aria-label="分析モード" hidden><div id="codeMemo"></div><div id="clips"></div></section></main></div>
 <p class="foot sub">Excelは共有・閲覧用です。このツールで作業を再開するにはJSONバックアップを使ってください。共同編集には対応していません。</p></div>
 <div id="contextCode" class="context-menu" role="menu" aria-label="選択した本文の操作" hidden></div><dialog id="dlg"><form id="form"><h2 id="dlgTitle"></h2><div id="fields"></div><div class="inline"><button type="button" id="cancel">キャンセル</button><button class="primary" id="saveDialog">保存</button><button type="button" class="danger" id="remove" hidden>削除</button></div></form></dialog></div><script>
 
@@ -152,24 +152,11 @@ $('removeDemo').onclick=()=>{
 function dot(color){const e=mk('span',null,'dot');e.style.backgroundColor=color;return e}
 function switchDoc(id,clip=''){activeDoc=id;mode='read';focusClip=clip;selection=null;getSelection()?.removeAllRanges();render();if(clip){$('surface').querySelector('[data-focused]')?.scrollIntoView({block:'nearest'});}}
 function showResults(id=''){mode='results';filter=id;selection=null;render();}
-function fillFilters(){
- const el=$('filter');el.replaceChildren();
- const opt=(s,v)=>{const e=mk('option',s);e.value=v;return e};
- el.append(opt('すべてのコード',''));
- const cats=mk('optgroup');cats.label='カテゴリ';
- for(const cat of categoryNames())cats.append(opt(cat||'未分類',categoryFilter(cat)));
- if(cats.children.length)el.append(cats);
- const codes=mk('optgroup');codes.label='コード';
- for(const cat of categoryNames())for(const c of data.codes.filter(x=>x.cat===cat)){
-  codes.append(opt((cat||'未分類')+' / '+c.name,codeFilter(c.id)));
- }
- if(codes.children.length)el.append(codes);
- if(Array.from(el.options).some(x=>x.value===filter))el.value=filter;
- filter=el.value;
-}
 function render(){
  $('reading').hidden=mode!=='read';$('results').hidden=mode!=='results';document.querySelector('.docs').hidden=mode==='results';
  $('tabRead').setAttribute('aria-selected',mode==='read');$('tabClips').setAttribute('aria-selected',mode==='results');
+ $('allClips').hidden=mode!=='results';
+ $('allClips').setAttribute('aria-pressed',String(mode==='results'&&!filter));
  const demo=demoTargets();$('removeDemo').hidden=!demo.docs.size&&!demo.codes.size;
  $('docs').replaceChildren();
  for(const d of data.docs){const row=mk('div',null,'row');const b=button(d.title,()=>switchDoc(d.id),(d.id===activeDoc?'active':''));const e=button('…',()=>docEdit(d));e.setAttribute('aria-label',d.title+'の設定');row.append(b,e);$('docs').append(row)}
@@ -178,7 +165,8 @@ function render(){
  for(const c of data.codes){if(!groups.has(c.cat))groups.set(c.cat,[]);groups.get(c.cat).push(c)}
  for(const [cat,list] of groups){
   const section=mk('section',null,'code-group'),grid=mk('div',null,'code-card-grid');
-  const heading=mk('h3',null,'group');heading.append(button(cat||'未分類',()=>showResults(categoryFilter(cat)),'category-label'));
+  const heading=mk('h3',null,'group');const catButton=button(cat||'未分類',()=>showResults(categoryFilter(cat)),'category-label');
+  catButton.setAttribute('aria-pressed',String(mode==='results'&&filter===categoryFilter(cat)));heading.append(catButton);
   section.dataset.cardCategory=cat;section.append(heading,grid);$('codes').append(section);
   if(!list.length)grid.append(mk('div','コードなし','empty-category'));
   for(const c of list){
@@ -205,7 +193,10 @@ function drawText(){
  if(focusClip){const x=clips.find(c=>c.id===focusClip);if(x)$('docNotes').append(clipCard(x,false));}
 }
 function drawResults(){
- fillFilters();$('codeMemo').replaceChildren();
+ if(filter&&!data.codes.some(c=>codeFilter(c.id)===filter)&&!categoryNames().some(c=>categoryFilter(c)===filter)){
+  filter='';$('allClips').setAttribute('aria-pressed','true');
+ }
+ $('codeMemo').replaceChildren();
  const c=filter.startsWith('code:')?codeBy(filter.slice(5)):null;if(c){const h=mk('p',null,'inline');const title=mk('span',c.cat?c.cat+' / '+c.name:c.name,'pill');title.prepend(dot(c.color));h.append(title,button('コードメモを編集',()=>codeEdit(c)));$('codeMemo').append(h);if(c.memo)$('codeMemo').append(mk('p',c.memo,'memo'))}
  $('clips').replaceChildren();const all=data.clips.filter(x=>!filter||(filter.startsWith('cat:')?codeBy(x.code).cat===filter.slice(4):x.code===filter.slice(5)));$('clips').append(mk('p',all.length+'件の抜粋','sub'));
  if(all.length)$('clips').append(clipTable(all));else $('clips').append(mk('p','該当する抜粋はまだありません。','empty'));
@@ -512,7 +503,7 @@ cm.addEventListener('keydown',e=>{
  if(next!==undefined){e.preventDefault();items[next]?.focus();}
 });
 window.addEventListener('resize',()=>{if(!cm.hidden)positionCodeMenu();});
-$('tabRead').onclick=()=>switchDoc(activeDoc);$('tabClips').onclick=()=>showResults(filter);$('filter').onchange=()=>showResults($('filter').value);
+$('tabRead').onclick=()=>switchDoc(activeDoc);$('tabClips').onclick=()=>showResults(filter);$('allClips').onclick=()=>showResults();
 function openDialog(title,fields,onSave,onRemove){
  const box=$('dlg');$('dlgTitle').textContent=title;$('fields').replaceChildren();const controls={};
  for(const f of fields){
