@@ -130,13 +130,21 @@ body.coding-drag #contextCode{visibility:hidden}
 .memo-inline{width:100%;min-height:4em;line-height:1.6;display:block;background:#fbfcff;resize:vertical}
 .memo-inline-status{font-size:.78rem;color:var(--mut);margin:.2rem 0 0}
 @media(max-width:570px){.project-open .recent{display:none}.projectbar .current-name+button{margin-left:0}}
+.analysis-memo-view{display:block;width:100%;min-height:38px;padding:4px 2px;border:0;border-radius:4px;background:transparent;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;color:#24374e;cursor:text}
+.analysis-memo-view.is-empty{color:var(--mut)}
+.analysis-memo-view:hover{background:#eef3fb}
+.excerpt-table .code-name-cell:focus-visible{outline:2px solid #7197ed;outline-offset:-3px}
+.project-tools{display:flex;gap:7px;flex-wrap:wrap}
+.project-tools button,#addCategory{font-size:.88rem;padding:6px 8px}
+#accountLabel{white-space:normal}
 </style><div class="auth-page" id="authPage">
 <main class="auth-card" aria-labelledby="loginBrand">
  <div class="auth-logo" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="22" height="24" rx="4"/><path d="M10 10h12M10 16h12M10 22h8"/><path d="M7.5 16h4" stroke-width="4"/></svg></div>
  <h1 id="loginBrand">Code &amp; Context</h1><p class="sub">実践研究のための質的分析ツール</p>
  <h2 id="authHeading">ログイン</h2>
  <form id="authForm">
-  <label>メールアドレス<input id="authEmail" type="email" autocomplete="username" maxlength="254" required></label>
+  <div id="userNameRow" hidden><label>ユーザー名<input id="authName" type="text" autocomplete="nickname" maxlength="40"></label></div>
+ <label>メールアドレス<input id="authEmail" type="email" autocomplete="username" maxlength="254" required></label>
   <div id="passwordRow"><label>パスワード<input id="authPassword" type="password" autocomplete="current-password" maxlength="256" required></label></div>
   <button class="primary" id="authSubmit" disabled>ログイン</button>
  </form>
@@ -144,19 +152,19 @@ body.coding-drag #contextCode{visibility:hidden}
  <div id="verifyTools" class="inline" hidden><button id="authCheck" type="button">確認済みかチェック</button><button id="authResend" type="button">メールを再送</button><button id="authCancel" type="button">ログアウト</button></div>
  <div id="authStatus" role="status" aria-live="polite" class="status">ログイン機能を読み込んでいます…</div>
  <p class="auth-local sub">認証には Firebase を使用します。研究テキストや分析結果はこのブラウザに保存され、サーバーには送信されません。端末間の同期はありません。</p>
-</main></div><div id="appShell" hidden><header><div><h1>Code &amp; Context</h1><div class="caption">実践研究のための質的分析ツール</div></div><div class="actions"><div id="accountLabel" aria-label="ログイン中のアカウント"></div><button id="authLogout" type="button">ログアウト</button><button id="emptyProject">現在の分析をクリア</button><button id="backup">バックアップ</button><button id="restore">復元</button><button id="xlsx" class="primary">Excel出力 (.xlsx)</button></div></header>
+</main></div><div id="appShell" hidden><header><div><h1>Code &amp; Context</h1><div class="caption">実践研究のための質的分析ツール</div></div><div class="actions"><div id="accountLabel" aria-label="ログイン中のアカウント"></div><button id="authLogout" type="button">ログアウト</button><button id="backup">分析データを保存</button><button id="restore">分析データを読み込む</button><button id="xlsx" class="primary">Excel出力 (.xlsx)</button></div></header>
 <div class="wrap"><div class="banner">研究データはこのブラウザ内に保存され、外部へ送信されません。端末間の同期はありません。重要な作業はJSONでバックアップし、共有端末では機密データの利用を避けてください。</div>
 <div id="msg" class="status" role="status"></div>
 <section id="projectHome" class="panel project-home" aria-labelledby="projectHomeTitle" hidden>
- <div class="file-top"><div><h2 id="projectHomeTitle" tabindex="-1">研究プロジェクト</h2><p class="sub">プロジェクトを選ぶと、その研究の分析が開きます。</p></div><button id="projectNew" class="primary" type="button">＋ 新規プロジェクト</button></div>
+ <div class="file-top"><div><h2 id="projectHomeTitle" tabindex="-1">研究プロジェクト</h2><p class="sub">プロジェクトを選ぶと、その研究の分析が開きます。</p></div><div class="project-tools"><button id="projectNew" class="primary" type="button">＋ 新規プロジェクト</button><button id="allBackup" type="button">全プロジェクトを保存</button><button id="allRestore" type="button">一括データを読み込む</button><input id="allJson" type="file" accept=".json,application/json" hidden></div></div>
  <ul id="projectFiles" class="project-files"></ul>
 </section>
 <div id="projectEditor" hidden><div id="projectBar" class="projectbar"><button id="projectBack" type="button">← プロジェクト一覧</button><strong id="currentProjectName" class="current-name" tabindex="-1"></strong><button id="projectRename" type="button">名前を変更</button></div>
 <div class="tabs" role="tablist" aria-label="表示"><button id="tabRead" role="tab" aria-selected="true">コーディングモード</button><button id="tabClips" role="tab" aria-selected="false">分析モード</button></div>
 <div class="layout"><div class="sidebar"><aside class="panel docs"><div class="split"><h2>テキスト</h2><button id="addDoc">追加</button></div><div id="docs" class="sourcelist"></div><div class="inline" style="margin-top:10px"><button id="removeDemo">デモデータを削除</button></div><button id="loadText" style="margin-top:10px">ファイルを読み込む</button><p class="sub">.txt（UTF-8）・.docx・.xlsx</p><input type="file" id="txt" accept=".txt,.docx,.xlsx" multiple hidden><input type="file" id="json" accept=".json,application/json" hidden></aside>
-<aside class="panel codepanel" aria-label="コードカード"><div class="split"><h2>コード</h2><button id="addCode">追加</button></div><p class="sub">コード名を押すと抜粋を表示。カードをドラッグして並べ替え・カテゴリ移動ができます。</p><button id="allClips" type="button" hidden>すべてのコードを表示</button><div id="codes"></div></aside></div><main class="panel workspace"><section id="reading"><h2 id="docTitle"></h2><p class="sub">本文を選ぶと、コードをその場で付与できます。右クリックや、左のコードカードへのドラッグも使えます。</p><div class="inline selectionline"><div class="sub" id="selInfo" aria-live="polite">選択なし</div></div><div id="readerScroll" class="reader-scroll"><div id="readerBody" class="reader-body"><div id="surface" class="surface" tabindex="0" aria-label="コーディングする本文"></div><aside id="codeMargin" class="code-margin" aria-label="このテキストに付与したコード" hidden></aside></div></div><div id="docNotes"></div></section>
+<aside class="panel codepanel" aria-label="コードカード"><div class="split"><h2>コード</h2><button id="addCode">追加</button></div><button id="addCategory" type="button">＋ 新規カテゴリ</button><p class="sub">コード名を押すと抜粋を表示。カードをドラッグして並べ替え・カテゴリ移動ができます。</p><button id="allClips" type="button" hidden>すべてのコードを表示</button><div id="codes"></div></aside></div><main class="panel workspace"><section id="reading"><h2 id="docTitle"></h2><p class="sub">本文を選ぶと、コードをその場で付与できます。右クリックや、左のコードカードへのドラッグも使えます。</p><div class="inline selectionline"><div class="sub" id="selInfo" aria-live="polite">選択なし</div></div><div id="readerScroll" class="reader-scroll"><div id="readerBody" class="reader-body"><div id="surface" class="surface" tabindex="0" aria-label="コーディングする本文"></div><aside id="codeMargin" class="code-margin" aria-label="このテキストに付与したコード" hidden></aside></div></div><div id="docNotes"></div></section>
 <section id="results" aria-label="分析モード" hidden><div id="codeMemo"></div><div id="clips"></div></section></main></div>
-<p class="foot sub">Excelは共有・閲覧用です。このツールで作業を再開するにはJSONバックアップを使ってください。共同編集には対応していません。</p></div></div>
+<p class="foot sub">Excelは共有・閲覧用です。作業の続きには、保存したJSONの分析データを読み込んでください。共同編集には対応していません。</p></div></div>
 <div id="contextCode" class="context-menu" role="menu" aria-label="選択した本文の操作" hidden></div><dialog id="dlg"><form id="form"><h2 id="dlgTitle"></h2><div id="fields"></div><div class="inline"><button type="button" id="cancel">キャンセル</button><button class="primary" id="saveDialog">保存</button><button type="button" class="danger" id="remove" hidden>削除</button></div></form></dialog></div><script>
 
 
@@ -212,7 +220,7 @@ function showResults(id=''){hideCodeMenu();mode='results';filter=id;selection=nu
 function render(){
  $('reading').hidden=mode!=='read';$('results').hidden=mode!=='results';document.querySelector('.docs').hidden=mode==='results';
  $('tabRead').setAttribute('aria-selected',mode==='read');$('tabClips').setAttribute('aria-selected',mode==='results');
- $('allClips').hidden=mode!=='results';
+ $('allClips').hidden=mode!=='results';$('addCategory').hidden=mode!=='read';
  $('allClips').setAttribute('aria-pressed',String(mode==='results'&&!filter));
  const demo=demoTargets();$('removeDemo').hidden=!demo.docs.size&&!demo.codes.size;
  $('docs').replaceChildren();
@@ -319,7 +327,7 @@ function drawResults(){
  }
  $('codeMemo').replaceChildren();
  const c=filter.startsWith('code:')?codeBy(filter.slice(5)):null;if(c){const h=mk('p',null,'inline');const title=mk('span',c.cat?c.cat+' / '+c.name:c.name,'pill');title.prepend(dot(c.color));h.append(title,button('コードメモを編集',()=>codeEdit(c)));$('codeMemo').append(h);if(c.memo)$('codeMemo').append(mk('p',c.memo,'memo'))}
- $('clips').replaceChildren();const all=data.clips.filter(x=>!filter||(filter.startsWith('cat:')?codeBy(x.code).cat===filter.slice(4):x.code===filter.slice(5)));$('clips').append(mk('p',all.length+'件の抜粋','sub'));
+ $('clips').replaceChildren();const all=data.clips.filter(x=>!filter||(filter.startsWith('cat:')?codeBy(x.code).cat===filter.slice(4):x.code===filter.slice(5)));$('clips').append(mk('p',all.length+'件の抜粋'+(all.length?'　右クリックでコードを外す':'') ,'sub'));
  if(all.length)$('clips').append(clipTable(all));else $('clips').append(mk('p','該当する抜粋はまだありません。','empty'));
 }
 function clipMemo(x){
@@ -336,7 +344,14 @@ function clipTable(items){
   code.style.setProperty('--code-tint',c.color+'34');
   name.prepend(dot(c.color));code.append(name);
   if(c.cat)code.append(mk('div',c.cat,'sub'));
-  code.append(button('コードを外す',()=>removeClip(x),'danger'));
+  code.tabIndex=0;code.title='右クリックでコードを外す';
+  tr.addEventListener('contextmenu',e=>{
+   if(e.target.closest('textarea'))return;
+   openAnalysisMenu(e,x,code);
+  });
+  code.addEventListener('keydown',e=>{
+   if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10'))openAnalysisMenu(e,x,code,true);
+  });
   excerpt.append(mk('div',d.text.slice(x.start,x.end),'excerpt'),mk('div',d.title,'sub'),button('原文を見る',()=>switchDoc(x.doc,x.id)));
   memo.append(inlineMemo(x));
   tr.append(code,excerpt,memo);body.append(tr);
@@ -344,21 +359,39 @@ function clipTable(items){
  return wrapper;
 }
 function inlineMemo(x){
- const group=mk('div'),box=mk('textarea',null,'memo-inline'),status=mk('p','入力すると自動保存','memo-inline-status'),epoch=sessionEpoch;
- box.value=clipMemo(x);box.rows=Math.min(7,Math.max(2,box.value.split('\n').length));
- box.placeholder='解釈や気づきを記入';box.setAttribute('aria-label','解釈・メモ：'+codeBy(x.code).name);
- status.setAttribute('role','status');group.append(box,status);
- let timer=0,edited=false;
+ const group=mk('div'),label='解釈・メモ：'+codeBy(x.code).name,epoch=sessionEpoch;
+ let view,box=null,timer=0,edited=false;
+ function readView(focus=false){
+  const note=clipMemo(x);
+  view=button(note||'クリックして記入',enterEdit,'analysis-memo-view'+(note?'':' is-empty'));
+  view.setAttribute('aria-label',label+'を編集');group.replaceChildren(view);
+  if(focus)view.focus({preventScroll:true});
+ }
  function commit(){
   clearTimeout(timer);
   if(!edited||epoch!==sessionEpoch||!data.clips.includes(x))return;
-  if(persistAnalysis()){edited=false;status.textContent='保存済み';}
-  else{status.textContent='保存できません。バックアップを保存してください。';tell('メモを自動保存できませんでした。');}
+  if(persistAnalysis()){edited=false;}
+  else tell('メモを自動保存できませんでした。分析データを保存してください。');
  }
- box.addEventListener('input',()=>{x.interp='';x.memo=box.value;dirty=true;edited=true;status.textContent='保存中…';clearTimeout(timer);timer=setTimeout(commit,450);});
- box.addEventListener('blur',commit);
- box.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();commit();}});
- return group;
+ function enterEdit(){
+  box=mk('textarea',null,'memo-inline');
+  box.value=clipMemo(x);box.rows=Math.min(7,Math.max(2,box.value.split('\n').length));
+  box.placeholder='解釈や気づきを記入';box.setAttribute('aria-label',label);
+  group.replaceChildren(box);box.focus({preventScroll:true});box.setSelectionRange(box.value.length,box.value.length);
+  box.addEventListener('input',()=>{x.interp='';x.memo=box.value;dirty=true;edited=true;clearTimeout(timer);timer=setTimeout(commit,450);});
+  function close(focus=false){if(!box?.isConnected)return;const old=box;box=null;commit();if(old.isConnected)readView(focus);}
+  box.addEventListener('blur',()=>close());
+  box.addEventListener('keydown',e=>{if(e.key==='Escape'||(e.key==='Enter'&&(e.metaKey||e.ctrlKey))){e.preventDefault();close(true);}});
+ }
+ readView();return group;
+}
+function openAnalysisMenu(e,clip,target,keys=false){
+ e.preventDefault();hideCodeMenu();cmReturn=target;
+ const b=target.getBoundingClientRect();
+ cmPos=keys?{x:b.left,y:b.bottom+5}:{x:e.clientX+4,y:e.clientY+4};
+ cm.setAttribute('aria-label','抜粋の操作');
+ cm.append(menuAction('コードを外す',()=>{hideCodeMenu();if(!removeClip(clip))target.focus({preventScroll:true});}));
+ cm.hidden=false;positionCodeMenu();cm.querySelector('button')?.focus({preventScroll:true});
 }
 function clipCard(x,withJump){
  const d=docBy(x.doc),c=codeBy(x.code),row=mk('article',null,'clip');row.style.borderLeftColor=c.color;
@@ -558,11 +591,11 @@ function removeClip(x){
  save('この箇所から「'+c.name+'」を外しました。');return true;
 }
 const cm=$('contextCode');
-let cmRange=null,cmPos=null,cmDelete=[],cmAuto=false;
+let cmRange=null,cmPos=null,cmDelete=[],cmAuto=false,cmReturn=null;
 function hideCodeMenu(refocus=false){
  if(cm.hidden)return;
- cm.hidden=true;cm.replaceChildren();cmRange=null;cmPos=null;cmDelete=[];cmAuto=false;
- if(refocus)surface.focus({preventScroll:true});
+ const oldTarget=cmReturn;cm.hidden=true;cm.replaceChildren();cmRange=null;cmPos=null;cmDelete=[];cmAuto=false;cmReturn=null;
+ if(refocus)(oldTarget||surface).focus({preventScroll:true});
 }
 function positionCodeMenu(){
  const {x,y}=cmPos;
@@ -732,6 +765,11 @@ function clipEdit(x){
  openDialog('抜粋の解釈・メモ',[{id:'memo',label:'解釈・メモ',type:'area',val:clipMemo(x)}],v=>{x.interp='';x.memo=v.memo;focusClip=x.id;render();save('抜粋の解釈・メモを保存しました。')},()=>removeClip(x));
 }
 $('addDoc').onclick=()=>docEdit();$('addCode').onclick=()=>codeEdit();
+$('addCategory').onclick=()=>openDialog('新規カテゴリ',[{id:'name',label:'カテゴリ名',required:true,max:150}],v=>{
+ const name=v.name.trim();if(!name)return false;
+ if(categoryNames().includes(name)){tell('そのカテゴリはすでにあります。');return false;}
+ data.categories.push(name);render();save('カテゴリ「'+name+'」を追加しました。コードカードをこのカテゴリへ移動できます。');
+});
 
 const wordNS='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 function xmlDoc(s){
@@ -904,7 +942,7 @@ $('txt').onchange=async e=>{
 function dl(bytes,mime,name){const url=URL.createObjectURL(new Blob([bytes],{type:mime}));const a=mk('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 $('backup').onclick=()=>dl(JSON.stringify(data,null,2),'application/json',projectFileName()+'-backup.json');
 $('restore').onclick=()=>$('json').click();
-$('json').onchange=async e=>{const f=e.target.files[0],epoch=sessionEpoch;e.target.value='';if(!key||!f)return;try{const p=JSON.parse(await f.text());if(!key||epoch!==sessionEpoch)return;if(!valid(p))throw Error();if(!confirm('「'+projectName()+'」のデータだけを、このバックアップで置き換えますか？'))return;loadIssue=false;data=p;filter='';switchDoc(data.docs[0]?.id||'');save('バックアップから復元しました。')}catch{tell('このツールで作成した有効なバックアップを選んでください。')}};
+$('json').onchange=async e=>{const f=e.target.files[0],epoch=sessionEpoch;e.target.value='';if(!key||!f)return;try{const p=JSON.parse(await f.text());if(!key||epoch!==sessionEpoch)return;if(!valid(p))throw Error();if(!confirm('「'+projectName()+'」のデータだけを、このバックアップで置き換えますか？'))return;loadIssue=false;data=p;filter='';switchDoc(data.docs[0]?.id||'');save('バックアップから復元しました。')}catch{tell('プロジェクト単体のJSONを選んでください。一括ファイルはプロジェクト一覧から読み込めます。')}};
 
 
 const XML='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main',REL='http://schemas.openxmlformats.org/officeDocument/2006/relationships', PKG='http://schemas.openxmlformats.org/package/2006/relationships';
@@ -955,7 +993,7 @@ function writeProjects(list,id){
 }
 function drawProjects(){
  const list=$('projectFiles');$('projectHome').hidden=!accountKey||!projectHomeOpen;$('projectEditor').hidden=!accountKey||projectHomeOpen;
- for(const id of ['backup','restore','xlsx','emptyProject'])$(id).hidden=!accountKey||projectHomeOpen;
+ for(const id of ['backup','restore','xlsx'])$(id).hidden=!accountKey||projectHomeOpen;
  $('currentProjectName').textContent=projectName();list.replaceChildren();
  for(const item of projectList){
   const li=mk('li',null,'project-file'),open=button('',()=>openProjectFile(item.id),'project-open');
@@ -966,7 +1004,7 @@ function drawProjects(){
   const rename=button('名前を変更',()=>editProject(false,item.id),'file-rename');rename.disabled=catalogIssue;
   rename.setAttribute('aria-label',item.name+'の名前を変更');li.append(open,rename);list.append(li);
  }
- $('projectNew').disabled=$('projectRename').disabled=catalogIssue;
+ $('projectNew').disabled=$('projectRename').disabled=$('allBackup').disabled=$('allRestore').disabled=catalogIssue;
 }
 function openProjectFile(id){
  if(!projectList.some(x=>x.id===id)||!leaveCurrentProject())return;
@@ -1049,11 +1087,45 @@ function editProject(create,idToEdit=currentProject){
 }
 $('projectNew').onclick=()=>editProject(true);
 $('projectRename').onclick=()=>editProject(false);
-$('emptyProject').onclick=()=>{
- if(!confirm('「'+projectName()+'」の本文・コード・メモをクリアしますか？ 他のプロジェクトのデータは残ります。'))return;
- loadIssue=false;data=blankAnalysis();filter='';switchDoc('');save('このプロジェクトのデータをクリアしました。');
+const ALL_FORMAT='code-and-context-projects';
+$('allBackup').onclick=()=>{
+ if(!accountKey||catalogIssue)return;
+ try{
+  const entries=projectList.map(item=>{
+   const raw=item.id===currentProject?null:localStorage.getItem(projectKey(item.id));
+   const dataset=item.id===currentProject?(loadIssue?null:data):raw!==null?JSON.parse(raw):item.id==='legacy'?sample():null;
+   if(!valid(dataset))throw Error('「'+item.name+'」を読み出せないため、一括保存を中止しました。');
+   return {name:item.name,data:dataset};
+  });
+  dl(JSON.stringify({format:ALL_FORMAT,v:1,projects:entries},null,2),'application/json','Code-and-Context_全プロジェクト.json');
+  tell(entries.length+'件のプロジェクトを1つのJSONにまとめました。原文とメモも含まれています。');
+ }catch(e){tell(e.message||'全プロジェクトを保存できませんでした。');}
+};
+$('allRestore').onclick=()=>$('allJson').click();
+$('allJson').onchange=async e=>{
+ const f=e.target.files[0],epoch=sessionEpoch;e.target.value='';
+ if(!f||!accountKey||catalogIssue)return;
+ try{
+  if(f.size>30*1024*1024)throw Error('一括データが大きすぎます。');
+  let file;try{file=JSON.parse(await f.text());}catch{throw Error('一括保存したJSONファイルを選んでください。');}
+  if(epoch!==sessionEpoch||!accountKey||!projectHomeOpen)return;
+  const list=file?.projects;
+  if(file?.format!==ALL_FORMAT||file?.v!==1||!Array.isArray(list)||!list.length||
+   !list.every(o=>typeof o?.name==='string'&&o.name.trim()&&o.name.length<=80&&valid(o.data)))throw Error('一括保存したJSONファイルを選んでください。');
+  if(!confirm(list.length+'件を別のプロジェクトとして追加します。既存のプロジェクトは上書きしません。続けますか？'))return;
+  const names=new Set(projectList.map(x=>x.name)),used=new Set(projectList.map(x=>x.id)),next=[...projectList],written=[];
+  try{
+   for(const p of list){
+    const base=p.name.trim();let n=base,k=2;while(names.has(n)){const suffix=' ('+k+++')';n=base.slice(0,80-suffix.length)+suffix;}names.add(n);
+    let id;do{id=uid();}while(used.has(id)||localStorage.getItem(projectKey(id))!==null);used.add(id);
+    const k2=projectKey(id);localStorage.setItem(k2,JSON.stringify(p.data));written.push(k2);next.push({id,name:n});
+   }
+   if(!writeProjects(next,currentProject))throw Error();
+  }catch{for(const k of written){try{localStorage.removeItem(k);}catch{}}throw Error('保存容量などの問題で読み込めませんでした。既存のプロジェクトは変更していません。');}
+  projectList=next;drawProjects();tell(list.length+'件のプロジェクトを追加しました。');
+ }catch(e){tell(e.message||'一括データを読み込めませんでした。');}
 };
 window.addEventListener('beforeunload',e=>{if(dirty&&!persistAnalysis()){e.preventDefault();e.returnValue='';}});
 
 render();
-</script><script type="module" src="./auth.js"></script></html>
+</script><script type="module" src="./auth.js?v=profile1"></script></html>

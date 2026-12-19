@@ -2,7 +2,7 @@
 const F={apiKey:"AIzaSyDMA3Vo2IUkXeYQcwpd1lc3nhJiojUn1Ug",authDomain:"code-and-context-fcd6e.firebaseapp.com",projectId:"code-and-context-fcd6e",appId:"1:528883676345:web:e419658dbe82bb91b45768"};
 const appEl=document.getElementById('appShell'), page=document.getElementById('authPage');
 const A=id=>document.getElementById(id), message=s=>A('authStatus').textContent=s;
-const email=A('authEmail'), pw=A('authPassword'), submit=A('authSubmit');
+const email=A('authEmail'), pw=A('authPassword'), nameInput=A('authName'), submit=A('authSubmit');
 let ready=false,sdk,auth,mode='login',busy=false;
 const failMessage=e=>({
  'auth/email-already-in-use':'このアドレスで登録済みの場合は、ログインまたはパスワード再設定をお試しください。',
@@ -23,6 +23,7 @@ function ui(next,info=''){
  mode=next;const verify=next==='verify';const pass=next!=='reset'&&!verify;
  A('authHeading').textContent={login:'ログイン',signup:'新規登録',reset:'パスワード再設定',verify:'メールアドレスの確認'}[next];
  A('authForm').hidden=verify;A('authLinks').hidden=verify;A('verifyTools').hidden=!verify;
+ A('userNameRow').hidden=next!=='signup';nameInput.required=next==='signup';if(next!=='signup')nameInput.value='';
  A('passwordRow').hidden=!pass;pw.required=pass;pw.value='';
  pw.autocomplete=next==='signup'?'new-password':'current-password';
  pw.minLength=next==='signup'?12:0;
@@ -34,7 +35,7 @@ function ui(next,info=''){
 function showSession(user){
  if(user?.emailVerified){
   resetWorkspace('coc-local-v1:'+F.projectId+':'+user.uid);
-  A('accountLabel').textContent=user.email||'ログイン中';pw.value='';
+  const name=user.displayName?.trim()||user.email;A('accountLabel').textContent=name?name+' としてログイン':'ログイン中';pw.value='';
   page.hidden=true;appEl.hidden=false;
  }else{
   appEl.hidden=true;A('accountLabel').textContent='';resetWorkspace(null);page.hidden=false;
@@ -46,12 +47,15 @@ async function work(fn){if(!ready||busy)return;busy=true;controls();try{await fn
 A('authSwitch').onclick=()=>ui(mode==='login'?'signup':'login');
 A('authReset').onclick=()=>ui('reset');
 A('authForm').onsubmit=e=>{
- e.preventDefault();const entered=email.value.trim(),password=pw.value,kind=mode;pw.value='';
+ e.preventDefault();const entered=email.value.trim(),password=pw.value,kind=mode,displayName=nameInput.value.trim();
+ if(kind==='signup'&&(!displayName||displayName.length>40)){message('ユーザー名を40文字以内で入力してください。');nameInput.focus();return;}pw.value='';
  work(async()=>{
  if(kind==='signup'){
   const cred=await sdk.createUserWithEmailAndPassword(auth,entered,password);
   ui('verify','確認メールを送信しています…');
-  try{await sdk.sendEmailVerification(cred.user);message('確認メールを送ったよ。リンクを開いてから、この画面で「確認済みかチェック」を押してください。');}catch(e){message('登録はできましたが、確認メールを送れませんでした。「メールを再送」をお試しください。');}
+  let profileWarning='';
+  try{await sdk.updateProfile(cred.user,{displayName});}catch{profileWarning='ユーザー名は保存できませんでした。';}
+  try{await sdk.sendEmailVerification(cred.user);message('確認メールを送ったよ。リンクを開いてから、この画面で「確認済みかチェック」を押してください。'+profileWarning);}catch{message('登録はできましたが、確認メールを送れませんでした。「メールを再送」をお試しください。'+profileWarning);}
  }else if(kind==='reset'){
   try{await sdk.sendPasswordResetEmail(auth,entered);}catch(e){if(e.code!=='auth/user-not-found')throw e;}
   ui('login','登録がある場合は、パスワード再設定メールが届きます。');
