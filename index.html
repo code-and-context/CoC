@@ -218,7 +218,7 @@ body.coding-drag #contextCode{visibility:hidden}
 <ol>
 <li><strong>プロジェクトを開く：</strong>一覧から新規作成するか、既存のプロジェクトを開きます。</li>
 <li><strong>コードを付ける：</strong>「コーディング」でテキストを読み込み、本文を選んでコードを付けます。</li>
-<li><strong>抜粋を見比べる：</strong>「コード別分析」ではコードやカテゴリで絞り込み、「データ別分析」ではデータごとに抜粋を確認できます。マトリックスは各データへのコード付与件数を表示し、数字から該当する抜粋を開けます。「解釈・メモ」はクリックして編集できます。コーディング中は、本文右側のコード名を右クリックすると色を変更できます。</li>
+<li><strong>抜粋を見比べる：</strong>「コード別分析」ではコードやカテゴリで絞り込み、「データ別分析」ではデータごとに抜粋を確認できます。マトリックスでは各データに付けたコードを ● で表示し、押すと該当する抜粋と件数を確認できます。「解釈・メモ」はクリックして編集できます。コーディング中は、本文右側のコード名を右クリックすると色を変更できます。</li>
 <li><strong>保存・出力する：</strong>作業を続けるための控えは「分析データを保存」（JSON）、閲覧・共有用は「Excel出力」。一覧からは全プロジェクトをまとめて保存できます。</li>
 </ol>
 <p class="guide-note">研究データはこのブラウザにのみ保存され、端末間では同期されません。重要な作業はJSONで控えを取り、共有端末では機密データの利用を避けてください。</p>
@@ -493,13 +493,13 @@ function drawDataAnalysis(){
 }
 function drawMatrix(){
  const root=$('clips');
- root.append(mk('p','行はコード、列はデータです。数字はコードを付けた抜粋の件数で、押すと該当する抜粋を表示します。','sub'));
+ root.append(mk('p','行はコード、列はデータです。●＝付与あり、—＝付与なし。●を押すと抜粋と件数が表示されます。','sub'));
  if(!data.docs.length||!data.codes.length){root.append(mk('p','データとコードを追加すると、ここに表示されます。','empty'));return;}
  const counts=new Map();
  for(const {code,doc} of data.clips){if(!counts.has(code))counts.set(code,new Map());const m=counts.get(code);m.set(doc,(m.get(doc)||0)+1);}
  const scroller=mk('div',null,'matrix-scroll'),table=mk('table',null,'matrix-table'),thead=mk('thead'),tbody=mk('tbody'),head=mk('tr');
  scroller.tabIndex=0;scroller.setAttribute('role','region');scroller.setAttribute('aria-label','コード × データのマトリックス');
- table.setAttribute('aria-label','コード付与件数');
+ table.setAttribute('aria-label','コード付与の有無');
  for(const text of ['コード',...data.docs.map(d=>d.title)]){const th=mk('th',text);th.scope='col';head.append(th);}
  thead.append(head);
  for(const c of data.codes){
@@ -507,10 +507,10 @@ function drawMatrix(){
   if(c.cat)th.append(mk('span',c.cat,'matrix-cat'));
   tr.style.setProperty('--row-tint','color-mix(in srgb, '+paletteColor(c.color)+' 24%, white)');tr.append(th);
   for(const d of data.docs){
-   const count=counts.get(c.id)?.get(d.id)||0,td=mk('td',count?null:'0',count?'has-count':'');
+   const count=counts.get(c.id)?.get(d.id)||0,td=mk('td',count?null:'—',count?'has-count':'');
    if(count){
-    const b=button(String(count),()=>{analysisDoc=d.id;matrixCode=c.id;showResults(filter,'data');$('analysisDataControls').querySelector('select')?.focus();});
-    b.setAttribute('aria-label',c.name+' × '+d.title+'：'+count+'件の抜粋を表示');td.append(b);
+    const b=button('●',()=>{analysisDoc=d.id;matrixCode=c.id;showResults(filter,'data');$('analysisDataControls').querySelector('select')?.focus();});
+    b.title=count+'件の抜粋を表示';b.setAttribute('aria-label',c.name+' × '+d.title+'：'+count+'件の抜粋を表示');td.append(b);
    }
    tr.append(td);
   }
