@@ -111,7 +111,15 @@ body.coding-drag #contextCode{visibility:hidden}
 .project-home .file-top{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
 .project-home h2{font-size:1.22rem;margin:0}
 .project-files{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.project-file{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.project-file{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
+.project-select{display:grid;place-items:center;width:42px;min-height:44px;margin:0;padding-left:5px;cursor:pointer}
+.project-select input{width:17px;height:17px;accent-color:var(--blue);cursor:pointer}
+.project-file:has(input:checked){background:#edf3ff}
+.project-tools button:disabled{opacity:.52;cursor:default}
+.project-empty{padding:18px}
+#deleteProjectNames{max-height:32vh;overflow:auto;padding-left:1.7em;overflow-wrap:anywhere}
+#deleteProjectsConfirm{background:#a8293e;color:#fff;border-color:#a8293e}
+#deleteProjectsConfirm:hover{background:#862034}
 .project-file+.project-file{border-top:1px solid var(--line)}
 .project-file:hover{background:#f4f7fe}
 .project-open{width:100%;min-width:0;display:flex;align-items:center;text-align:left;gap:11px;padding:12px;border:0;border-radius:0;background:transparent}
@@ -162,8 +170,15 @@ body.coding-drag #contextCode{visibility:hidden}
 <div class="wrap"><div class="banner">研究データはこのブラウザ内に保存され、外部へ送信されません。端末間の同期はありません。重要な作業はJSONでバックアップし、共有端末では機密データの利用を避けてください。</div>
 <div id="msg" class="status" role="status"></div>
 <section id="projectHome" class="panel project-home" aria-labelledby="projectHomeTitle" hidden>
- <div class="file-top"><div><h2 id="projectHomeTitle" tabindex="-1">研究プロジェクト</h2><p class="sub">プロジェクトを選ぶと、その研究の分析が開きます。</p></div><div class="project-tools"><button id="projectNew" class="primary" type="button">＋ 新規プロジェクト</button><button id="allBackup" type="button">全プロジェクトを保存</button><button id="allRestore" type="button">一括データを読み込む</button><input id="allJson" type="file" accept=".json,application/json" hidden></div></div>
+ <div class="file-top"><div><h2 id="projectHomeTitle" tabindex="-1">研究プロジェクト</h2><p class="sub">プロジェクトを選ぶと、その研究の分析が開きます。</p></div><div class="project-tools"><button id="projectNew" class="primary" type="button">＋ 新規プロジェクト</button><button id="allBackup" type="button">全プロジェクトを保存</button><button id="allRestore" type="button">一括データを読み込む</button><button id="deleteSelectedProjects" class="danger" type="button" disabled>選択したプロジェクトを削除</button><input id="allJson" type="file" accept=".json,application/json" hidden></div></div>
  <ul id="projectFiles" class="project-files"></ul>
+ <p id="projectEmpty" class="empty project-empty" hidden>プロジェクトがありません。「新規プロジェクト」から始められます。</p>
+ <dialog id="deleteProjectsDialog" aria-labelledby="deleteProjectsTitle" aria-describedby="deleteProjectsNotice">
+  <h2 id="deleteProjectsTitle"></h2>
+  <p id="deleteProjectsNotice">選択したプロジェクトのテキスト、コード、メモも削除されます。元に戻せません。</p>
+  <ul id="deleteProjectNames"></ul>
+  <div class="inline"><button id="cancelProjectDeletion" type="button" autofocus>キャンセル</button><button id="deleteProjectsConfirm" type="button">削除する</button></div>
+ </dialog>
 </section>
 <div id="projectEditor" hidden><div id="projectBar" class="projectbar"><button id="projectBack" type="button">← プロジェクト一覧</button><strong id="currentProjectName" class="current-name" tabindex="-1"></strong><button id="projectRename" type="button">名前を変更</button></div>
 <div class="tabs" role="tablist" aria-label="表示"><button id="tabRead" role="tab" aria-selected="true">コーディングモード</button><button id="tabClips" role="tab" aria-selected="false">分析モード</button></div>
@@ -193,7 +208,11 @@ let data={v:1,docs:[],codes:[],clips:[],categories:[]},activeDoc='',filter='',mo
 function tell(s){$('msg').textContent=s;}
 function persistAnalysis(){
  if(!key||loadIssue)return false;
- try{localStorage.setItem(key,JSON.stringify(data));dirty=false;return true;}catch{return false;}
+ try{
+  const raw=localStorage.getItem(catalogKey());
+  if(raw!==null&&!JSON.parse(raw).projects.some(p=>p.id===currentProject))return false;
+  localStorage.setItem(key,JSON.stringify(data));dirty=false;return true;
+ }catch{return false;}
 }
 function save(s){if(!key)return;dirty=true;if(persistAnalysis())tell(s);else tell(s+' 自動保存できません。バックアップを保存してください。');}
 const docBy=id=>data.docs.find(x=>x.id===id), codeBy=id=>data.codes.find(x=>x.id===id);
@@ -1012,9 +1031,15 @@ const projectName=()=>projectList.find(x=>x.id===currentProject)?.name||'研究�
 const projectFileName=()=>projectName().replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').slice(0,70)||'研究プロジェクト';
 const projectKey=id=>id==='legacy'?accountKey:accountKey+':analysis:'+id;
 const catalogKey=()=>accountKey+':analysis-index-v1';
+let catalogRaw=null;
+const projectSelection=new Set();
 function writeProjects(list,id){
  if(catalogIssue)return false;
- try{localStorage.setItem(catalogKey(),JSON.stringify({v:1,active:id,projects:list}));return true;}catch{return false;}
+ try{
+  if(!accountKey||localStorage.getItem(catalogKey())!==catalogRaw)return false;
+  const next=JSON.stringify({v:1,active:id,projects:list});
+  localStorage.setItem(catalogKey(),next);catalogRaw=next;return true;
+ }catch{return false;}
 }
 function drawProjects(){
  const list=$('projectFiles');$('projectHome').hidden=!accountKey||!projectHomeOpen;$('projectEditor').hidden=!accountKey||projectHomeOpen;
@@ -1027,14 +1052,55 @@ function drawProjects(){
   if(item.id===currentProject)open.append(mk('span','前回開いたプロジェクト','recent'));
   open.setAttribute('aria-label',item.name+'を開く');
   const rename=button('名前を変更',()=>editProject(false,item.id),'file-rename');rename.disabled=catalogIssue;
-  rename.setAttribute('aria-label',item.name+'の名前を変更');li.append(open,rename);list.append(li);
+  rename.setAttribute('aria-label',item.name+'の名前を変更');
+  const toggle=mk('label',null,'project-select'),check=mk('input');
+  check.type='checkbox';check.checked=projectSelection.has(item.id);check.disabled=catalogIssue;
+  check.setAttribute('aria-label',item.name+'を選択');
+  check.onchange=()=>{if(check.checked)projectSelection.add(item.id);else projectSelection.delete(item.id);updateProjectSelection();};
+  toggle.append(check);li.append(toggle,open,rename);list.append(li);
  }
- $('projectNew').disabled=$('projectRename').disabled=$('allBackup').disabled=$('allRestore').disabled=catalogIssue;
+ $('projectNew').disabled=$('projectRename').disabled=$('allRestore').disabled=catalogIssue;
+ $('allBackup').disabled=catalogIssue||!projectList.length;
+ $('projectEmpty').hidden=!!projectList.length;
+ list.hidden=!projectList.length;
+ updateProjectSelection();
 }
+function updateProjectSelection(){
+ const count=projectSelection.size,b=$('deleteSelectedProjects');
+ b.disabled=catalogIssue||!count;b.textContent=count?count+'件を削除':'選択したプロジェクトを削除';
+}
+const deleteProjectsDialog=$('deleteProjectsDialog');
+$('deleteSelectedProjects').onclick=()=>{
+ const selected=projectList.filter(p=>projectSelection.has(p.id));
+ if(!accountKey||catalogIssue||!selected.length)return;
+ $('deleteProjectsTitle').textContent=selected.length+'件のプロジェクトを削除しますか？';
+ $('deleteProjectNames').replaceChildren(...selected.map(p=>mk('li',p.name)));
+ deleteProjectsDialog.showModal();
+};
+$('cancelProjectDeletion').onclick=()=>deleteProjectsDialog.close();
+$('deleteProjectsConfirm').onclick=()=>{
+ if(!accountKey||catalogIssue||!deleteProjectsDialog.open||!projectHomeOpen)return;
+ const selected=projectList.filter(p=>projectSelection.has(p.id));
+ if(!selected.length)return;
+ deleteProjectsDialog.close();
+ if(!leaveCurrentProject())return;
+ const remaining=projectList.filter(p=>!projectSelection.has(p.id));
+ const active=remaining.some(p=>p.id===currentProject)?currentProject:(remaining[0]?.id??null);
+ if(!writeProjects(remaining,active)){
+  tell('削除できませんでした。別のタブを使っている場合は、一覧を再読み込みしてください。');return;
+ }
+ let cleanupFailed=false;
+ for(const p of selected){try{localStorage.removeItem(projectKey(p.id));}catch{cleanupFailed=true;}}
+ projectList=remaining;projectSelection.clear();
+ if(currentProject!==active)loadProject(active);else drawProjects();
+ $('projectHomeTitle').focus({preventScroll:true});
+ tell(cleanupFailed?'一覧から削除しましたが、ブラウザ内の一部のデータを消去できませんでした。':selected.length+'件のプロジェクトを削除しました。');
+};
 function openProjectFile(id){
  if(!projectList.some(x=>x.id===id)||!leaveCurrentProject())return;
  const remembered=writeProjects(projectList,id);
- projectHomeOpen=false;
+ if(!remembered&&!catalogIssue){tell('一覧を再読み込みしてから、もう一度開いてください。');return;}
+ projectSelection.clear();projectHomeOpen=false;
  if(currentProject!==id)loadProject(id);
  else{drawProjects();render();}
  $('currentProjectName').focus({preventScroll:true});
@@ -1045,7 +1111,7 @@ $('projectBack').onclick=()=>{
  hideCodeMenu();tell('');projectHomeOpen=true;drawProjects();$('projectHomeTitle').focus({preventScroll:true});
 };
 function loadProject(id){
- sessionEpoch++;key=accountKey?projectKey(id):null;currentProject=id;loadIssue=false;dirty=false;
+ sessionEpoch++;key=accountKey&&id!==null?projectKey(id):null;currentProject=id;loadIssue=false;dirty=false;
  hideCodeMenu();finishCardDrag();endCodingDrag();pointerDrag=null;ghost.hidden=true;
  if(key===null)document.querySelectorAll('dialog[open]').forEach(d=>d.close());
  getSelection()?.removeAllRanges();
@@ -1067,21 +1133,22 @@ function loadProject(id){
 }
 function resetWorkspace(nextKey){
  if(nextKey===accountKey)return;
- accountKey=nextKey;catalogIssue=false;projectHomeOpen=true;projectList=[];let start='legacy';
+ deleteProjectsDialog.close();projectSelection.clear();
+ accountKey=nextKey;catalogRaw=null;catalogIssue=false;projectHomeOpen=true;projectList=[];let start=null;
  if(accountKey){
   let saved=null;
   try{
-   const raw=localStorage.getItem(catalogKey());
+   const raw=localStorage.getItem(catalogKey());catalogRaw=raw;
    if(raw!==null){
     saved=JSON.parse(raw);
     const list=saved?.projects;
-    if(saved?.v!==1||!Array.isArray(list)||!list.some(o=>o?.id==='legacy')||
+    if(saved?.v!==1||!Array.isArray(list)||
       list.some(o=>typeof o?.id!=='string'||!/^[a-z0-9-]+$/.test(o.id)||typeof o.name!=='string'||!o.name.trim())||
       new Set(list.map(o=>o.id)).size!==list.length)throw Error();
    }
   }catch{saved=null;catalogIssue=true;}
   projectList=saved?.projects||[{id:'legacy',name:'最初のプロジェクト'}];
-  if(projectList.some(x=>x.id===saved?.active))start=saved.active;
+  start=projectList.some(x=>x.id===saved?.active)?saved.active:(projectList[0]?.id??null);
  }
  loadProject(start);
 }
@@ -1107,7 +1174,7 @@ function editProject(create,idToEdit=currentProject){
    localStorage.setItem(newKey,JSON.stringify(blankAnalysis()));
    if(!writeProjects(list,id)){localStorage.removeItem(newKey);throw Error();}
   }catch{tell('プロジェクトを保存できませんでした。');return false;}
-  projectList=list;projectHomeOpen=false;loadProject(id);tell('「'+name+'」を作成しました。');
+  projectList=list;projectSelection.clear();projectHomeOpen=false;loadProject(id);tell('「'+name+'」を作成しました。');
  });
 }
 $('projectNew').onclick=()=>editProject(true);
