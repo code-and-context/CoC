@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid &&
+             request.auth.token.email_verified == true;
+    }
+    function format(id) {
+      return id.matches('^[0-9a-f-]{36}$');
+    }
+    match /cocOwners/{uid}/projects/{id} {
+      allow list: if owner(uid);
+      allow get, delete: if owner(uid) && format(id);
+      allow create, update: if owner(uid) && format(id) &&
+        request.resource.data.keys().hasOnly(['name', 'revision', 'updatedAt']) &&
+        request.resource.data.name is string &&
+        request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80 &&
+        request.resource.data.revision is string && format(request.resource.data.revision) &&
+        request.resource.data.updatedAt == request.time;
+    }
+    match /cocOwners/{uid}/contents/{id} {
+      allow get, delete: if owner(uid) && format(id);
+      allow create, update: if owner(uid) && format(id) &&
+        request.resource.data.keys().hasOnly(['payload', 'revision']) &&
+        request.resource.data.payload is string && request.resource.data.payload.size() <= 850000 &&
+        request.resource.data.revision is string && format(request.resource.data.revision);
+    }
+  }
+}

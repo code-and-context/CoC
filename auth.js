@@ -1,9 +1,10 @@
+import {makeCloudSync} from './firebase-sync.js?v=cloudsync1';
 
 const F={apiKey:"AIzaSyDMA3Vo2IUkXeYQcwpd1lc3nhJiojUn1Ug",authDomain:"code-and-context-fcd6e.firebaseapp.com",projectId:"code-and-context-fcd6e",appId:"1:528883676345:web:e419658dbe82bb91b45768"};
 const appEl=document.getElementById('appShell'), page=document.getElementById('authPage');
 const A=id=>document.getElementById(id), message=s=>A('authStatus').textContent=s;
 const email=A('authEmail'), pw=A('authPassword'), nameInput=A('authName'), submit=A('authSubmit');
-let ready=false,sdk,auth,mode='login',busy=false;
+let dbSdkPromise, firebaseApp, syncUser='', ready=false,sdk,auth,mode='login',busy=false;
 const failMessage=e=>({
  'auth/email-already-in-use':'このアドレスで登録済みの場合は、ログインまたはパスワード再設定をお試しください。',
  'auth/invalid-credential':'メールアドレスまたはパスワードを確認してください。',
@@ -38,9 +39,17 @@ function paintProfile(user){
 function showSession(user){
  if(user?.emailVerified){
   resetWorkspace('coc-local-v1:'+F.projectId+':'+user.uid);
+  if(syncUser!==user.uid){
+   syncUser=user.uid;setCloudSession(null);
+   const current=()=>syncUser===user.uid&&auth.currentUser?.uid===user.uid&&auth.currentUser.emailVerified;
+   (dbSdkPromise??=import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js'))
+    .then(fs=>{if(current())setCloudSession(makeCloudSync(fs,fs.getFirestore(firebaseApp),user.uid,current));})
+    .catch(()=>{if(current())tell('同期機能を読み込めませんでした。端末内の保存は使えます。');});
+  }
   paintProfile(user);pw.value='';
   page.hidden=true;appEl.hidden=false;
  }else{
+  if(syncUser){syncUser='';setCloudSession(null);}
   appEl.hidden=true;A('accountLabel').textContent='';resetWorkspace(null);page.hidden=false;
   if(user)ui('verify','確認メールのリンクを開いたら、この画面に戻って確認してください。');
   else{if(mode==='verify')ui('login');}
@@ -69,7 +78,7 @@ A('authForm').onsubmit=e=>{
 };
 A('authCheck').onclick=()=>work(async()=>{
  const user=auth.currentUser;if(!user){ui('login','もう一度ログインしてください。');return;}
- await sdk.reload(user);if(user.emailVerified)showSession(user);else message('まだ確認されていません。メール内のリンクを開いてからお試しください。');
+ await sdk.reload(user);if(user.emailVerified){await user.getIdToken(true);showSession(user);}else message('まだ確認されていません。メール内のリンクを開いてからお試しください。');
 });
 A('authResend').onclick=()=>work(async()=>{
  if(!auth.currentUser){ui('login','もう一度ログインしてください。');return;}
@@ -83,7 +92,8 @@ try{
  const firebaseVersion='13.5.1';
  const [app,firebaseAuth]=await Promise.all([import('https://www.gstatic.com/firebasejs/'+firebaseVersion+'/firebase-app.js'),import('https://www.gstatic.com/firebasejs/'+firebaseVersion+'/firebase-auth.js')]);
  sdk=firebaseAuth;
- auth=sdk.initializeAuth(app.initializeApp(F),{persistence:[sdk.browserSessionPersistence,sdk.inMemoryPersistence]});
+ firebaseApp=app.initializeApp(F);
+ auth=sdk.initializeAuth(firebaseApp,{persistence:[sdk.browserSessionPersistence,sdk.inMemoryPersistence]});
  auth.languageCode='ja';
  sdk.onAuthStateChanged(auth,user=>{const wasReady=ready;ready=true;if(!wasReady)message('');showSession(user);controls();},()=>{ready=false;showSession(null);controls();message('認証状態を確認できませんでした。ページを再読み込みしてください。');});
 }catch(e){ready=false;showSession(null);controls();message('ログイン機能を読み込めませんでした。ネット接続を確認してから再読み込みしてください。');}
