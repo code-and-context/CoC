@@ -1,4 +1,4 @@
-import {makeCloudSync} from './firebase-sync.js?v=cloudsync1';
+import {makeCloudSync} from './firebase-sync.js?v=cloudsync2';
 
 const F={apiKey:"AIzaSyDMA3Vo2IUkXeYQcwpd1lc3nhJiojUn1Ug",authDomain:"code-and-context-fcd6e.firebaseapp.com",projectId:"code-and-context-fcd6e",appId:"1:528883676345:web:e419658dbe82bb91b45768"};
 const appEl=document.getElementById('appShell'), page=document.getElementById('authPage');
@@ -42,7 +42,7 @@ function showSession(user){
   if(syncUser!==user.uid){
    syncUser=user.uid;setCloudSession(null);
    const current=()=>syncUser===user.uid&&auth.currentUser?.uid===user.uid&&auth.currentUser.emailVerified;
-   (dbSdkPromise??=import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js'))
+   (dbSdkPromise??=import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-lite.js'))
     .then(fs=>{if(current())setCloudSession(makeCloudSync(fs,fs.getFirestore(firebaseApp),user.uid,current));})
     .catch(()=>{if(current())tell('同期機能を読み込めませんでした。端末内の保存は使えます。');});
   }
