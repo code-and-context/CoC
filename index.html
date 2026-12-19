@@ -222,7 +222,7 @@ body.coding-drag #contextCode{visibility:hidden}
 <li><strong>プロジェクトを開く：</strong>一覧から新規作成するか、既存のプロジェクトを開きます。</li>
 <li><strong>データを読み込む：</strong>「コーディング」の「データ一覧」で、テキスト・Word・Excelのファイルを読み込みます。ファイルをドロップして追加することもできます。</li>
 <li><strong>コードを付ける：</strong>本文で範囲を選び、既存のコードを付けるか、新しいコードを作って付けます。</li>
-<li><strong>抜粋を見比べる：</strong>「コード別分析」ではコードやカテゴリで絞り込み、「データ別分析」ではデータごとに抜粋を確認できます。マトリックスでは各データに付けたコードを ● で表示し、押すと該当する抜粋と件数を確認できます。「解釈・メモ」はクリックして編集できます。コーディング中は、本文右側のコード名を右クリックすると色を変更できます。</li>
+<li><strong>抜粋を見比べる：</strong>「コード別分析」ではコードやカテゴリで絞り込み、「データ別分析」ではデータごとに抜粋を確認できます。マトリックスでは各データに付けたコードを ● で表示し、押すと該当する抜粋と件数を確認できます。「解釈・メモ」はクリックして編集できます。コーディング中は、本文右側のコード名を右クリックすると、色の変更や、その箇所のコードの削除ができます。</li>
 <li><strong>保存・出力する：</strong>作業を続けるための控えは「分析データを保存」（JSON）、閲覧・共有用は「Excel出力」。一覧からは全プロジェクトをまとめて保存できます。</li>
 </ol>
 <p class="guide-note">研究データはこのブラウザにのみ保存され、端末間では同期されません。重要な作業はJSONで控えを取り、共有端末では機密データの利用を避けてください。</p>
@@ -374,10 +374,9 @@ function drawText(){
  box.hidden=false;const clips=data.clips.filter(x=>x.doc===d.id),points=[...new Set([0,d.text.length,...clips.flatMap(x=>[x.start,x.end])])].sort((a,b)=>a-b);
  for(let i=0;i<points.length-1;i++){const s=points[i],e=points[i+1],covers=clips.filter(x=>x.start<=s&&x.end>=e);
   const node=mk('span',d.text.slice(s,e));node.dataset.start=s;node.dataset.end=e;
-  if(covers.length){const colors=[...new Set(covers.map(x=>paletteColor(codeBy(x.code).color)))].map(c=>'color-mix(in srgb, '+c+' 48%, white)');node.style.backgroundColor=colors[0];if(colors.length>1)node.style.backgroundImage='linear-gradient(to bottom,'+colors.map((c,i)=>c+' '+i/colors.length*100+'% '+(i+1)/colors.length*100+'%').join(',')+')';node.style.borderRadius='3px';node.dataset.segmentClips=JSON.stringify(covers.map(x=>x.id));node.title=covers.map(x=>codeBy(x.code).name).join(' / ');if(covers.some(x=>x.id===focusClip)){node.dataset.focused='1';node.style.outline='2px solid #2850af'}node.onclick=()=>{if(!getSelection()?.isCollapsed)return;$('docNotes').replaceChildren(...covers.map(x=>clipCard(x,false)));};}
+  if(covers.length){const colors=[...new Set(covers.map(x=>paletteColor(codeBy(x.code).color)))].map(c=>'color-mix(in srgb, '+c+' 48%, white)');node.style.backgroundColor=colors[0];if(colors.length>1)node.style.backgroundImage='linear-gradient(to bottom,'+colors.map((c,i)=>c+' '+i/colors.length*100+'% '+(i+1)/colors.length*100+'%').join(',')+')';node.style.borderRadius='3px';node.dataset.segmentClips=JSON.stringify(covers.map(x=>x.id));node.title=covers.map(x=>codeBy(x.code).name).join(' / ');if(covers.some(x=>x.id===focusClip)){node.dataset.focused='1';node.style.outline='2px solid #2850af'}}
   box.append(node)
  }
- if(focusClip){const x=clips.find(c=>c.id===focusClip);if(x)$('docNotes').append(clipCard(x,false));}
  drawCodeMargin(d,clips);scroll.scrollTop=keep;
 }
 let marginFrame=0;
@@ -431,11 +430,11 @@ function drawCodeMargin(d,clips){
    for(const item of rail.querySelectorAll('.margin-label'))item.setAttribute('aria-pressed',String(item===b));
    const target=$('surface').querySelector('[data-focused]');
    if(target&&matchMedia('(max-width:850px)').matches)target.scrollIntoView({block:'nearest'});
-   $('docNotes').replaceChildren(clipCard(x,false));
   },'margin-label');
-  b.title=c.name+'：'+q+'（右クリックで色を変更）';b.dataset.clipId=x.id;
-  b.addEventListener('contextmenu',e=>{e.preventDefault();editCodeColor(c.id);});
-  b.addEventListener('keydown',e=>{if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){e.preventDefault();editCodeColor(c.id);}});
+  b.title=c.name+'：'+q+'（右クリックでコードの操作）';
+  b.setAttribute('aria-haspopup','menu');b.dataset.clipId=x.id;
+  b.addEventListener('contextmenu',e=>openMarginMenu(e,x,b));
+  b.addEventListener('keydown',e=>{if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10'))openMarginMenu(e,x,b,true);});
   b.setAttribute('aria-label',c.name+'：'+q.slice(0,80));b.setAttribute('aria-pressed',String(x.id===focusClip));
   b.append(mk('span',q,'margin-snippet'));
   for(const e of [mark,line,b])e.style.setProperty('--ink','color-mix(in srgb,'+paletteColor(c.color)+' 50%, #274260)');
@@ -453,6 +452,18 @@ function clearFocusedClip(){
 document.addEventListener('click',e=>{
  if(focusClip&&!e.target.closest('.margin-label,#docNotes,dialog,#contextCode,[data-source-clip]'))clearFocusedClip();
 });
+function openMarginMenu(event,clip,target,byKey=false){
+ event.preventDefault();hideCodeMenu();
+ const rect=target.getBoundingClientRect();
+ cmReturn=target;
+ cmPos=byKey?{x:rect.left,y:rect.bottom+5,above:rect.top-5}:{x:event.clientX+4,y:event.clientY+4};
+ cm.setAttribute('aria-label','この箇所のコード操作');
+ const color=menuAction('色を変更',()=>{hideCodeMenu(true);editCodeColor(clip.code);});
+ const memo=menuAction('解釈・メモを編集',()=>{hideCodeMenu(true);clipEdit(clip);});
+ const remove=menuAction('この箇所のコードを削除',()=>{hideCodeMenu();if(removeClip(clip))surface.focus({preventScroll:true});else target.focus({preventScroll:true});});
+ remove.classList.add('remove-choice');cm.append(color,memo,remove);
+ cm.hidden=false;positionCodeMenu();color.focus({preventScroll:true});
+}
 function editCodeColor(id){
  const c=codeBy(id);if(!c||$('dlg').open)return;
  hideCodeMenu();
@@ -587,12 +598,6 @@ function openAnalysisMenu(e,clip,target,keys=false){
  cm.append(menuAction('コードを外す',()=>{hideCodeMenu();if(!removeClip(clip))target.focus({preventScroll:true});}));
  cm.hidden=false;positionCodeMenu();cm.querySelector('button')?.focus({preventScroll:true});
 }
-function clipCard(x,withJump){
- const d=docBy(x.doc),c=codeBy(x.code),row=mk('article',null,'clip');row.style.borderLeftColor=paletteColor(c.color);
- row.append(mk('div',d.title+' · '+c.name,'sub'),mk('div',d.text.slice(x.start,x.end),'excerpt'));
- const combined=clipMemo(x);if(combined)row.append(mk('p','解釈・メモ：'+combined,'memo'));
- const bs=mk('div',null,'inline');bs.append(button('解釈・メモを編集',()=>clipEdit(x)));if(withJump)bs.append(button('原文を見る',()=>switchDoc(x.doc,x.id)));bs.append(button('コードを外す',()=>removeClip(x),'danger'));row.append(bs);return row;
-}
 function capture(){
  if(mode!=='read')return;
  const sel=getSelection(), box=$('surface');if(!sel||sel.rangeCount!==1||sel.isCollapsed)return;
@@ -622,7 +627,7 @@ function applyCode(id,s){
  if(joined.length){data.clips=data.clips.flatMap(a=>a===joined[0]?[x]:hit.has(a)?[]:[a]);}
  else data.clips.push(x);
  selection=null;getSelection()?.removeAllRanges();focusClip='';render();
- $('docNotes').replaceChildren(clipCard(x,false));save(joined.length?'「'+c.name+'」の重複する範囲を1件に統合しました。':'「'+c.name+'」を付与しました。');return true;
+ save(joined.length?'「'+c.name+'」の重複する範囲を1件に統合しました。':'「'+c.name+'」を付与しました。');return true;
 }
 document.addEventListener('selectionchange',capture);
 $('surface').addEventListener('pointerdown',e=>{
@@ -799,10 +804,6 @@ function removeClip(x){
  const c=codeBy(x.code);if(!c||!data.clips.some(a=>a.id===x.id))return false;
  if(clipMemo(x)&&!confirm('この箇所から「'+c.name+'」を外しますか？ この付与に紐づく解釈・メモも削除されます。'))return false;
  data.clips=data.clips.filter(a=>a.id!==x.id);if(focusClip===x.id)focusClip='';render();
- if(mode==='read'){
-  const other=data.clips.filter(a=>a.doc===x.doc&&a.start<x.end&&a.end>x.start);
-  $('docNotes').replaceChildren(...other.map(a=>clipCard(a,false)));
- }
  save('この箇所から「'+c.name+'」を外しました。');return true;
 }
 const cm=$('contextCode');
