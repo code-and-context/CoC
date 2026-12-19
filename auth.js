@@ -1,4 +1,4 @@
-import {makeCloudSync} from './firebase-sync.js?v=cloudsync2';
+import {makeCloudSync} from './firebase-sync.js?v=autosync1';
 
 const F={apiKey:"AIzaSyDMA3Vo2IUkXeYQcwpd1lc3nhJiojUn1Ug",authDomain:"code-and-context-fcd6e.firebaseapp.com",projectId:"code-and-context-fcd6e",appId:"1:528883676345:web:e419658dbe82bb91b45768"};
 const appEl=document.getElementById('appShell'), page=document.getElementById('authPage');

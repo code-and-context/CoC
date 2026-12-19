@@ -1,5 +1,5 @@
 export function makeCloudSync(sdk, db, uid, isCurrent) {
- const {collection,doc,getDocs,runTransaction,serverTimestamp} = sdk;
+ const {collection,doc,getDoc,getDocs,runTransaction,serverTimestamp} = sdk;
  const path=kind=>collection(db,'cocOwners',uid,kind);
  const ref=(kind,id)=>doc(path(kind),id);
  const ensure=()=>{if(!isCurrent()) throw Error('session');};
@@ -7,6 +7,7 @@ export function makeCloudSync(sdk, db, uid, isCurrent) {
  return {
   async list(){ensure();const snap=await getDocs(path('projects'));ensure();
    return snap.docs.map(d=>({id:d.id,...d.data(),updatedAt:d.data().updatedAt?.toMillis?.()||0}));},
+  async head(id){ensure();const snapshot=await getDoc(ref('projects',id));ensure();return snapshot.exists()?snapshot.data().revision:null;},
   async read(id){return runTransaction(db,async t=>{
    ensure();const a=await t.get(ref('projects',id)),b=await t.get(ref('contents',id));ensure();
    if(!a.exists()&&!b.exists()) return null;
