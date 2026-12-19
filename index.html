@@ -82,6 +82,31 @@ body.coding-drag .sidebar .code-card.text-drop-over{outline:2px solid #3667c7}
 .auth-card #authStatus{min-height:1.5em;margin-top:12px}
 .auth-local{border-top:1px solid var(--line);padding-top:12px}
 #accountLabel{max-width:240px;overflow-wrap:anywhere;color:#f0f4fa;font-size:.88rem}
+.reader-scroll{max-height:clamp(260px,52vh,690px);overflow:auto;scroll-padding:12px;border:1px solid var(--line);border-radius:9px;margin:12px 0 0}
+.reader-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,24%);align-items:start}
+.reader-body:not(.has-codes){grid-template-columns:minmax(0,1fr)}
+.layout .reader-body .surface{min-height:155px;max-height:none;overflow:visible;margin:0;border:0;border-radius:0;min-width:0}
+.reader-body .surface:focus-visible{outline:2px solid #7197ed;outline-offset:-2px}
+.code-margin{align-self:stretch;position:relative;min-width:0;border-left:1px solid var(--line);background:#f8fafd}
+.margin-mark{position:absolute;inset-inline-start:var(--lane);width:6px;border:solid var(--ink);border-width:2px 0 2px 2px;border-radius:4px 0 0 4px;pointer-events:none}
+.margin-link{position:absolute;inset-inline-start:0;width:31px;overflow:visible;pointer-events:none}.margin-link path{stroke:var(--ink);fill:none;stroke-width:1}
+.margin-label{position:absolute;inset-inline:30px 8px;padding:2px 5px;border-color:var(--ink);border-left-width:3px;background:var(--tint);font-size:.79rem;line-height:1.35;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-height:23px}
+.margin-label:hover,.margin-label[aria-pressed=true]{background:#fff;outline:2px solid var(--ink);outline-offset:-1px}
+.margin-snippet{display:none}
+.selection-title{padding:5px 8px 2px;font-size:.83rem;font-weight:700;color:#173357}
+body.coding-drag #contextCode{visibility:hidden}
+@media(max-width:850px){
+ .reader-body,.reader-body.has-codes{grid-template-columns:minmax(0,1fr)}
+ .code-margin{display:grid;gap:6px;padding:8px;border-left:0;border-top:1px solid var(--line);min-height:0!important}
+ .margin-mark,.margin-link{display:none}
+ .margin-label{position:static;white-space:normal;min-height:34px}
+ .margin-snippet{display:block;font-weight:400;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+.projectbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 12px;background:#fff;border:1px solid var(--line);border-radius:9px;margin-bottom:12px}
+.projectbar label{display:flex;align-items:center;gap:8px;margin:0;font-weight:700;color:#173357;font-size:.94rem;min-width:0;flex:0 1 auto}
+.projectbar select{min-width:135px;max-width:min(380px,48vw);font-weight:600}
+.projectbar button{font-size:.88rem;padding:6px 9px}
+@media(max-width:570px){.projectbar label{width:100%;flex:1 0 100%}.projectbar select{flex:1;max-width:none}}
 </style><div class="auth-page" id="authPage">
 <main class="auth-card" aria-labelledby="loginBrand">
  <div class="auth-logo" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="22" height="24" rx="4"/><path d="M10 10h12M10 16h12M10 22h8"/><path d="M7.5 16h4" stroke-width="4"/></svg></div>
@@ -96,12 +121,13 @@ body.coding-drag .sidebar .code-card.text-drop-over{outline:2px solid #3667c7}
  <div id="verifyTools" class="inline" hidden><button id="authCheck" type="button">確認済みかチェック</button><button id="authResend" type="button">メールを再送</button><button id="authCancel" type="button">ログアウト</button></div>
  <div id="authStatus" role="status" aria-live="polite" class="status">ログイン機能を読み込んでいます…</div>
  <p class="auth-local sub">認証には Firebase を使用します。研究テキストや分析結果はこのブラウザに保存され、サーバーには送信されません。端末間の同期はありません。</p>
-</main></div><div id="appShell" hidden><header><div><h1>Code &amp; Context</h1><div class="caption">実践研究のための質的分析ツール</div></div><div class="actions"><div id="accountLabel" aria-label="ログイン中のアカウント"></div><button id="authLogout" type="button">ログアウト</button><button id="emptyProject">空の状態から始める</button><button id="backup">バックアップ</button><button id="restore">復元</button><button id="xlsx" class="primary">Excel出力 (.xlsx)</button></div></header>
+</main></div><div id="appShell" hidden><header><div><h1>Code &amp; Context</h1><div class="caption">実践研究のための質的分析ツール</div></div><div class="actions"><div id="accountLabel" aria-label="ログイン中のアカウント"></div><button id="authLogout" type="button">ログアウト</button><button id="emptyProject">現在の分析をクリア</button><button id="backup">バックアップ</button><button id="restore">復元</button><button id="xlsx" class="primary">Excel出力 (.xlsx)</button></div></header>
 <div class="wrap"><div class="banner">研究データはこのブラウザ内に保存され、外部へ送信されません。端末間の同期はありません。重要な作業はJSONでバックアップし、共有端末では機密データの利用を避けてください。</div>
+<div id="projectBar" class="projectbar" hidden><label>研究プロジェクト<select id="projectSelect"></select></label><button id="projectNew" type="button">新規プロジェクト</button><button id="projectRename" type="button">名前を変更</button></div>
 <div class="tabs" role="tablist" aria-label="表示"><button id="tabRead" role="tab" aria-selected="true">コーディングモード</button><button id="tabClips" role="tab" aria-selected="false">分析モード</button></div>
 <div id="msg" class="status" role="status"></div>
 <div class="layout"><div class="sidebar"><aside class="panel docs"><div class="split"><h2>テキスト</h2><button id="addDoc">追加</button></div><div id="docs" class="sourcelist"></div><div class="inline" style="margin-top:10px"><button id="removeDemo">デモデータを削除</button></div><button id="loadText" style="margin-top:10px">ファイルを読み込む</button><p class="sub">.txt（UTF-8）・.docx・.xlsx</p><input type="file" id="txt" accept=".txt,.docx,.xlsx" multiple hidden><input type="file" id="json" accept=".json,application/json" hidden></aside>
-<aside class="panel codepanel" aria-label="コードカード"><div class="split"><h2>コード</h2><button id="addCode">追加</button></div><p class="sub">コード名を押すと抜粋を表示。カードをドラッグして並べ替え・カテゴリ移動ができます。</p><button id="allClips" type="button" hidden>すべてのコードを表示</button><div id="codes"></div></aside></div><main class="panel workspace"><section id="reading"><h2 id="docTitle"></h2><p class="sub">本文を選んで右クリックし、表示されたコードを選びます。左のコードカードへドラッグしても付与できます。</p><div class="inline selectionline"><div class="sub" id="selInfo" aria-live="polite">選択なし</div></div><div id="surface" class="surface" tabindex="0" aria-label="コーディングする本文"></div><div id="docNotes"></div></section>
+<aside class="panel codepanel" aria-label="コードカード"><div class="split"><h2>コード</h2><button id="addCode">追加</button></div><p class="sub">コード名を押すと抜粋を表示。カードをドラッグして並べ替え・カテゴリ移動ができます。</p><button id="allClips" type="button" hidden>すべてのコードを表示</button><div id="codes"></div></aside></div><main class="panel workspace"><section id="reading"><h2 id="docTitle"></h2><p class="sub">本文を選ぶと、コードをその場で付与できます。右クリックや、左のコードカードへのドラッグも使えます。</p><div class="inline selectionline"><div class="sub" id="selInfo" aria-live="polite">選択なし</div></div><div id="readerScroll" class="reader-scroll"><div id="readerBody" class="reader-body"><div id="surface" class="surface" tabindex="0" aria-label="コーディングする本文"></div><aside id="codeMargin" class="code-margin" aria-label="このテキストに付与したコード" hidden></aside></div></div><div id="docNotes"></div></section>
 <section id="results" aria-label="分析モード" hidden><div id="codeMemo"></div><div id="clips"></div></section></main></div>
 <p class="foot sub">Excelは共有・閲覧用です。このツールで作業を再開するにはJSONバックアップを使ってください。共同編集には対応していません。</p></div>
 <div id="contextCode" class="context-menu" role="menu" aria-label="選択した本文の操作" hidden></div><dialog id="dlg"><form id="form"><h2 id="dlgTitle"></h2><div id="fields"></div><div class="inline"><button type="button" id="cancel">キャンセル</button><button class="primary" id="saveDialog">保存</button><button type="button" class="danger" id="remove" hidden>削除</button></div></form></dialog></div><script>
@@ -109,7 +135,7 @@ body.coding-drag .sidebar .code-card.text-drop-over{outline:2px solid #3667c7}
 
 'use strict';
 const $=id=>document.getElementById(id), mk=(tag,s,cl)=>{const e=document.createElement(tag);if(s!=null)e.textContent=s;if(cl)e.className=cl;return e}, button=(s,fn,cl)=>{const e=mk('button',s,cl);e.type='button';e.onclick=fn;return e};
-let key=null, sessionEpoch=0;const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,11), flat=s=>s.replace(/\r\n?/g,'\n');
+let key=null,accountKey=null,sessionEpoch=0,currentProject='legacy',projectList=[],dirty=false,loadIssue=false,catalogIssue=false;const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,11), flat=s=>s.replace(/\r\n?/g,'\n');
 const sample=()=>{
  const docs=[{id:'d1',title:'例：授業後の自由記述 A',text:'最初は何を言えばいいか分からず、しばらく黙ってしまった。\n\nペアの相手が先に例を言ってくれて、自分も似た表現で話し始められた。'}, {id:'d2',title:'例：授業後の自由記述 B',text:'考える時間があったので、最初の一文を準備できた。\n\nでも、相手に聞き返されたときは、日本語で言い直してしまった。'}];
  const codes=[{id:'c1',name:'話し始めの難しさ',cat:'つまずき',color:'#f8ce87',memo:'話す前に、内容や表現が浮かばない場面。'},{id:'c2',name:'話し始めを支えるもの',cat:'支え',color:'#a8dec7',memo:''}];
@@ -124,7 +150,11 @@ function valid(p){
 }
 let data={v:1,docs:[],codes:[],clips:[],categories:[]},activeDoc='',filter='',mode='read',selection=null,focusClip='';
 function tell(s){$('msg').textContent=s;}
-function save(s){if(!key)return;try{localStorage.setItem(key,JSON.stringify(data));tell(s)}catch{tell(s+' 自動保存できません。バックアップを保存してください。')}}
+function persistAnalysis(){
+ if(!key||loadIssue)return false;
+ try{localStorage.setItem(key,JSON.stringify(data));dirty=false;return true;}catch{return false;}
+}
+function save(s){if(!key)return;dirty=true;if(persistAnalysis())tell(s);else tell(s+' 自動保存できません。バックアップを保存してください。');}
 const docBy=id=>data.docs.find(x=>x.id===id), codeBy=id=>data.codes.find(x=>x.id===id);
 const demoBase=sample();
 function categoryNames(){
@@ -150,8 +180,8 @@ $('removeDemo').onclick=()=>{
  focusClip='';selection=null;getSelection()?.removeAllRanges();render();save('デモデータだけを削除しました。');
 };
 function dot(color){const e=mk('span',null,'dot');e.style.backgroundColor=color;return e}
-function switchDoc(id,clip=''){activeDoc=id;mode='read';focusClip=clip;selection=null;getSelection()?.removeAllRanges();render();if(clip){$('surface').querySelector('[data-focused]')?.scrollIntoView({block:'nearest'});}}
-function showResults(id=''){mode='results';filter=id;selection=null;render();}
+function switchDoc(id,clip=''){hideCodeMenu();if(activeDoc!==id)$('readerScroll').scrollTop=0;activeDoc=id;mode='read';focusClip=clip;selection=null;getSelection()?.removeAllRanges();render();if(clip){$('surface').querySelector('[data-focused]')?.scrollIntoView({block:'nearest'});}}
+function showResults(id=''){hideCodeMenu();mode='results';filter=id;selection=null;render();}
 function render(){
  $('reading').hidden=mode!=='read';$('results').hidden=mode!=='results';document.querySelector('.docs').hidden=mode==='results';
  $('tabRead').setAttribute('aria-selected',mode==='read');$('tabClips').setAttribute('aria-selected',mode==='results');
@@ -182,15 +212,79 @@ function render(){
  updateSel();
 }
 function drawText(){
- const d=docBy(activeDoc), box=$('surface');box.replaceChildren();$('docNotes').replaceChildren();$('docTitle').textContent=d?.title||'テキストを追加';
+ const d=docBy(activeDoc), box=$('surface'), margin=$('codeMargin'), scroll=$('readerScroll'), keep=scroll.scrollTop;
+ box.replaceChildren();margin.replaceChildren();margin.style.minHeight='';$('docNotes').replaceChildren();$('docTitle').textContent=d?.title||'テキストを追加';
+ scroll.hidden=!d;margin.hidden=true;$('readerBody').classList.remove('has-codes');
  if(!d){box.hidden=true;$('docNotes').append(mk('p','左の「追加」から貼り付けるか、テキスト・Word・Excelのファイルを読み込めます。','empty'));return}
  box.hidden=false;const clips=data.clips.filter(x=>x.doc===d.id),points=[...new Set([0,d.text.length,...clips.flatMap(x=>[x.start,x.end])])].sort((a,b)=>a-b);
  for(let i=0;i<points.length-1;i++){const s=points[i],e=points[i+1],covers=clips.filter(x=>x.start<=s&&x.end>=e);
-  const node=mk('span',d.text.slice(s,e));
+  const node=mk('span',d.text.slice(s,e));node.dataset.start=s;node.dataset.end=e;
   if(covers.length){const colors=[...new Set(covers.map(x=>codeBy(x.code).color))];node.style.backgroundColor=colors[0];if(colors.length>1)node.style.backgroundImage='linear-gradient(to bottom,'+colors.map((c,i)=>c+' '+i/colors.length*100+'% '+(i+1)/colors.length*100+'%').join(',')+')';node.style.borderRadius='3px';node.dataset.segmentClips=JSON.stringify(covers.map(x=>x.id));node.title=covers.map(x=>codeBy(x.code).name).join(' / ');if(covers.some(x=>x.id===focusClip)){node.dataset.focused='1';node.style.outline='2px solid #2850af'}node.onclick=()=>{if(!getSelection()?.isCollapsed)return;$('docNotes').replaceChildren(...covers.map(x=>clipCard(x,false)));};}
   box.append(node)
  }
  if(focusClip){const x=clips.find(c=>c.id===focusClip);if(x)$('docNotes').append(clipCard(x,false));}
+ drawCodeMargin(d,clips);scroll.scrollTop=keep;
+}
+let marginFrame=0;
+function positionMargin(){
+ const rail=$('codeMargin');
+ if(rail.hidden||!rail.getClientRects().length||matchMedia('(max-width:850px)').matches){rail.style.minHeight='';return;}
+ const base=rail.getBoundingClientRect().top, spans=Array.from($('surface').children);
+ if(!spans.length)return;
+ function nodeAt(offset,isEnd){
+  let lo=0,hi=spans.length-1;
+  while(lo<hi){const m=(lo+hi)>>1;const end=Number(spans[m].dataset.end);if(offset<end||(isEnd&&offset===end))hi=m;else lo=m+1;}
+  const s=spans[lo];return [s.firstChild,offset-Number(s.dataset.start)];
+ }
+ let next=3;
+ const lanes=[0,0,0,0];
+ for(const mark of rail.querySelectorAll('.margin-mark')){
+  const line=mark.nextElementSibling,b=line.nextElementSibling,range=document.createRange();
+  range.setStart(...nodeAt(Number(mark.dataset.start),false));range.setEnd(...nodeAt(Number(mark.dataset.end),true));
+  const rects=Array.from(range.getClientRects()).filter(x=>x.width>0);
+  const bounds=range.getBoundingClientRect(), first=rects[0]??bounds, last=rects.at(-1)??bounds;
+  const start=Math.max(2,first.top-base), end=Math.max(start+8,last.bottom-base);
+  let lane=lanes.findIndex(a=>a<=start);if(lane<0)lane=lanes.indexOf(Math.min(...lanes));lanes[lane]=end;
+  const top=Math.max(next,start-3), mid=(first.top+first.bottom)/2-base;
+  mark.style.setProperty('--lane',(2+lane*5)+'px');
+  mark.style.top=start+'px';mark.style.height=(end-start)+'px';
+  const cy=Math.max(0,mid),dy=top+11,offset=Math.min(cy,dy);
+  line.style.top=offset+'px';line.style.height=(Math.abs(cy-dy)+2)+'px';
+  line.firstChild.setAttribute('d','M'+(7+lane*5)+' '+(cy-offset)+' H'+(13+lane*4)+' V'+(dy-offset)+' H30');
+  // Show the bracket at the actual text range; space labels below one another when codes overlap.
+  b.style.top=top+'px';next=top+27;
+ }
+ rail.style.minHeight=(next+2)+'px';
+}
+function drawCodeMargin(d,clips){
+ const rail=$('codeMargin');
+ rail.hidden=!clips.length;$('readerBody').classList.toggle('has-codes',!!clips.length);
+ const sorted=[...clips].sort((a,b)=>a.start-b.start||b.end-a.end);
+ for(const x of sorted){
+  const c=codeBy(x.code),q=d.text.slice(x.start,x.end).replace(/\s+/g,' ');
+  const mark=mk('span',null,'margin-mark'),line=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  line.classList.add('margin-link');line.append(document.createElementNS(line.namespaceURI,'path'));
+  mark.dataset.start=x.start;mark.dataset.end=x.end;
+  mark.setAttribute('aria-hidden','true');line.setAttribute('aria-hidden','true');
+  const b=button(c.name,()=>{
+   focusClip=x.id;
+   for(const n of $('surface').querySelectorAll('[data-segment-clips]')){
+    const hit=JSON.parse(n.dataset.segmentClips).includes(x.id);
+    if(hit)n.dataset.focused='1';else delete n.dataset.focused;
+    n.style.outline=hit?'2px solid #2850af':'';
+   }
+   for(const item of rail.querySelectorAll('.margin-label'))item.setAttribute('aria-pressed',String(item===b));
+   const target=$('surface').querySelector('[data-focused]');
+   if(target&&matchMedia('(max-width:850px)').matches)target.scrollIntoView({block:'nearest'});
+   $('docNotes').replaceChildren(clipCard(x,false));
+  },'margin-label');
+  b.title=c.name+'：'+q;b.dataset.clipId=x.id;
+  b.setAttribute('aria-label',c.name+'：'+q.slice(0,80));b.setAttribute('aria-pressed',String(x.id===focusClip));
+  b.append(mk('span',q,'margin-snippet'));
+  for(const e of [mark,line,b])e.style.setProperty('--ink','color-mix(in srgb,'+c.color+' 56%, #274260)');
+  b.style.setProperty('--tint',c.color+'38');rail.append(mark,line,b);
+ }
+ cancelAnimationFrame(marginFrame);if(clips.length)marginFrame=requestAnimationFrame(positionMargin);
 }
 function drawResults(){
  if(filter&&!data.codes.some(c=>codeFilter(c.id)===filter)&&!categoryNames().some(c=>categoryFilter(c)===filter)){
@@ -237,7 +331,7 @@ function capture(){
  const d=docBy(activeDoc);
  if(!d||end>d.text.length)return;
  const raw=d.text.slice(start,end);start+=raw.length-raw.trimStart().length;end-=raw.length-raw.trimEnd().length;
- if(end>start){selection={doc:activeDoc,start,end};updateSel();}
+ if(end>start){selection={doc:activeDoc,start,end};updateSel();return true;}
 }
 function updateSel(){
  const d=docBy(activeDoc),s=selection?.doc===activeDoc?selection:null;
@@ -373,7 +467,7 @@ const dropUnder=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('.cod
 surface.addEventListener('pointermove',e=>{
  const p=pointerDrag;if(!p||p.id!==e.pointerId)return;
  if(!p.moved&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<5)return;
- if(!p.moved){p.moved=true;document.body.classList.add('coding-drag');ghost.hidden=false;ghost.textContent=docBy(p.sel.doc).text.slice(p.sel.start,p.sel.end).slice(0,28);}
+ if(!p.moved){hideCodeMenu();p.moved=true;document.body.classList.add('coding-drag');ghost.hidden=false;ghost.textContent=docBy(p.sel.doc).text.slice(p.sel.start,p.sel.end).slice(0,28);}
  ghost.style.left=Math.min(e.clientX+13,innerWidth-237)+'px';ghost.style.top=Math.min(e.clientY+16,innerHeight-38)+'px';
  const b=dropUnder(e);document.querySelectorAll('.text-drop-over').forEach(x=>{if(x!==b)x.classList.remove('text-drop-over')});b?.classList.add('text-drop-over');
 });
@@ -420,10 +514,10 @@ function removeClip(x){
  save('この箇所から「'+c.name+'」を外しました。');return true;
 }
 const cm=$('contextCode');
-let cmRange=null,cmPos=null,cmDelete=[];
+let cmRange=null,cmPos=null,cmDelete=[],cmAuto=false;
 function hideCodeMenu(refocus=false){
  if(cm.hidden)return;
- cm.hidden=true;cm.replaceChildren();cmRange=null;cmPos=null;cmDelete=[];
+ cm.hidden=true;cm.replaceChildren();cmRange=null;cmPos=null;cmDelete=[];cmAuto=false;
  if(refocus)surface.focus({preventScroll:true});
 }
 function positionCodeMenu(){
@@ -431,15 +525,17 @@ function positionCodeMenu(){
  cm.style.left='0px';cm.style.top='0px';
  const r=cm.getBoundingClientRect();
  cm.style.left=Math.max(6,Math.min(x,innerWidth-r.width-8))+'px';
- cm.style.top=Math.max(6,Math.min(y,innerHeight-r.height-8))+'px';
+ const above=cmPos.above;
+ cm.style.top=Math.max(6,Math.min(y+r.height>innerHeight-8&&above!==undefined&&above-r.height>6?above-r.height:y,innerHeight-r.height-8))+'px';
 }
 function menuAction(label,fn){
  const b=button(label,fn);b.setAttribute('role','menuitem');b.tabIndex=-1;return b;
 }
-function drawCodeMenu(view='main'){
+function drawCodeMenu(view='main',takeFocus=true){
  cm.replaceChildren();
  cm.setAttribute('aria-label',view==='apply'?'付与するコードを選ぶ':view==='remove'?'削除するコード付与を選ぶ':'選択した本文の操作');
  if(view==='main'){
+  if(cmAuto)cm.append(mk('div','コードを付与','selection-title'));
   if(cmRange){
    cm.append(menuAction('新規コードを付与',()=>{const range=cmRange;hideCodeMenu();codeEdit(null,id=>applyCode(id,range));}));
   }
@@ -473,7 +569,7 @@ function drawCodeMenu(view='main'){
  }
  cm.hidden=false;positionCodeMenu();
  const buttons=cm.querySelectorAll('[role="menuitem"]');
- (buttons[view!=='main'&&buttons.length>1?1:0])?.focus({preventScroll:true});
+ if(takeFocus)(buttons[view!=='main'&&buttons.length>1?1:0])?.focus({preventScroll:true});
 }
 function menuForSelection(e,byKey=false){
  if(mode!=='read')return;
@@ -481,7 +577,7 @@ function menuForSelection(e,byKey=false){
  const rects=within?Array.from(sel.getRangeAt(0).getClientRects()).filter(r=>r.width>0):[];
  const r=byKey?rects[0]:rects.find(r=>e.clientX>=r.left-2&&e.clientX<=r.right+2&&e.clientY>=r.top-2&&e.clientY<=r.bottom+2);
  if(r){
-  capture();if(!selection||selection.doc!==activeDoc)return;
+  if(!capture()||selection.doc!==activeDoc)return;
   cmRange={...selection};
   cmDelete=data.clips.filter(x=>x.doc===activeDoc&&x.start<cmRange.end&&x.end>cmRange.start);
  }else if(!byKey){
@@ -490,9 +586,47 @@ function menuForSelection(e,byKey=false){
   cmRange=null;cmDelete=data.clips.filter(x=>ids.has(x.id));
   if(!cmDelete.length)return;
  }else return;
- e.preventDefault();cmPos=byKey?{x:r.left,y:r.bottom+6}:{x:e.clientX+4,y:e.clientY+4};drawCodeMenu();
+ e.preventDefault();cmAuto=false;cmPos=byKey?{x:r.left,y:r.bottom+6,above:r.top-6}:{x:e.clientX+4,y:e.clientY+4};drawCodeMenu();
 }
 surface.addEventListener('contextmenu',e=>menuForSelection(e));
+function showQuickCode(){
+ if(mode!=='read'||pointerDrag||dragSelection||$('dlg').open||!capture())return;
+ const rects=Array.from(getSelection().getRangeAt(0).getClientRects()).filter(r=>r.width>0);
+ const scrollBox=$('readerScroll').getBoundingClientRect();
+ const visible=rects.filter(r=>r.bottom>Math.max(0,scrollBox.top)&&r.top<Math.min(innerHeight,scrollBox.bottom));
+ if(!visible.length)return;
+ const first=visible[0],last=visible.at(-1);
+ cmRange={...selection};cmDelete=data.clips.filter(x=>x.doc===activeDoc&&x.start<cmRange.end&&x.end>cmRange.start);
+ cmAuto=true;cmPos={x:last.left,y:Math.min(last.bottom,scrollBox.bottom)+6,above:Math.max(first.top,scrollBox.top)-6};
+ drawCodeMenu('main',false);
+}
+let pressedText=false,lastSelectionInput='',touchTimer=0;
+surface.addEventListener('pointerdown',e=>{
+ if(e.button===0&&!e.ctrlKey){pressedText=true;lastSelectionInput=e.pointerType;}
+});
+document.addEventListener('pointerup',e=>{
+ const wasText=pressedText,isDrag=!!pointerDrag||!!dragSelection;pressedText=false;
+ if(wasText&&!isDrag&&e.button===0&&e.pointerType!=='touch')requestAnimationFrame(showQuickCode);
+},true);
+surface.addEventListener('dblclick',()=>requestAnimationFrame(showQuickCode));
+document.addEventListener('pointercancel',()=>{pressedText=false;});
+document.addEventListener('selectionchange',()=>{
+ const sel=getSelection();
+ if(cmAuto&&!cm.contains(document.activeElement)&&!pressedText&&sel?.isCollapsed){hideCodeMenu();selection=null;updateSel();}
+ if(lastSelectionInput!=='touch'||!cm.hidden&&cm.contains(document.activeElement))return;
+ clearTimeout(touchTimer);
+ if(sel&&!sel.isCollapsed&&surface.contains(sel.anchorNode)&&surface.contains(sel.focusNode))touchTimer=setTimeout(showQuickCode,400);
+});
+surface.addEventListener('keyup',e=>{if(e.shiftKey&&/^(Arrow|End|Home|Page)/.test(e.key))showQuickCode();});
+document.addEventListener('keydown',e=>{
+ if(!cmAuto||cm.hidden||cm.contains(document.activeElement))return;
+ if(e.key==='Escape')hideCodeMenu();
+ if(e.key==='Tab'&&!e.shiftKey&&surface.contains(document.activeElement)){
+  const first=cm.querySelector('[role="menuitem"]');if(first){e.preventDefault();first.focus({preventScroll:true});}
+ }
+});
+document.addEventListener('scroll',e=>{if(cmAuto&&!cm.contains(e.target))hideCodeMenu();},true);
+new ResizeObserver(()=>{cancelAnimationFrame(marginFrame);marginFrame=requestAnimationFrame(positionMargin);}).observe(surface);
 surface.addEventListener('keydown',e=>{if(e.key==='ContextMenu'||(e.key==='F10'&&e.shiftKey))menuForSelection(e,true);});
 document.addEventListener('pointerdown',e=>{if(!cm.hidden&&!cm.contains(e.target))hideCodeMenu();},true);
 document.addEventListener('focusin',e=>{if(!cm.hidden&&!cm.contains(e.target))hideCodeMenu();});
@@ -706,9 +840,9 @@ $('txt').onchange=async e=>{
 };
 
 function dl(bytes,mime,name){const url=URL.createObjectURL(new Blob([bytes],{type:mime}));const a=mk('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
-$('backup').onclick=()=>dl(JSON.stringify(data,null,2),'application/json','質的分析ノート-backup.json');
+$('backup').onclick=()=>dl(JSON.stringify(data,null,2),'application/json',projectFileName()+'-backup.json');
 $('restore').onclick=()=>$('json').click();
-$('json').onchange=async e=>{const f=e.target.files[0],epoch=sessionEpoch;e.target.value='';if(!key||!f)return;try{const p=JSON.parse(await f.text());if(!key||epoch!==sessionEpoch)return;if(!valid(p))throw Error();if(!confirm('現在の作業データをバックアップの内容で置き換えますか？'))return;data=p;filter='';switchDoc(data.docs[0]?.id||'');save('バックアップから復元しました。')}catch{tell('このツールで作成した有効なバックアップを選んでください。')}};
+$('json').onchange=async e=>{const f=e.target.files[0],epoch=sessionEpoch;e.target.value='';if(!key||!f)return;try{const p=JSON.parse(await f.text());if(!key||epoch!==sessionEpoch)return;if(!valid(p))throw Error();if(!confirm('「'+projectName()+'」のデータだけを、このバックアップで置き換えますか？'))return;loadIssue=false;data=p;filter='';switchDoc(data.docs[0]?.id||'');save('バックアップから復元しました。')}catch{tell('このツールで作成した有効なバックアップを選んでください。')}};
 
 
 const XML='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main',REL='http://schemas.openxmlformats.org/officeDocument/2006/relationships', PKG='http://schemas.openxmlformats.org/package/2006/relationships';
@@ -747,19 +881,102 @@ function makeXlsx(){
  sets.forEach(([,rows,widths],i)=>{files['xl/worksheets/sheet'+(i+1)+'.xml']=makeSheet(rows,widths)});
  return zip(files);
 }
-$('xlsx').onclick=()=>{try{dl(makeXlsx(),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','質的分析ノート.xlsx');tell('Excelを出力しました。全文と抜粋が含まれます。共有前に内容を確認してください。')}catch(e){tell('Excelを出力できませんでした。'+e.message)}};
-$('emptyProject').onclick=()=>{if(!confirm('現在のデータをすべて消去し、空の状態から始めます。必要な場合は先にキャンセルしてバックアップを保存してください。'))return;data={v:1,docs:[],codes:[],clips:[]};filter='';switchDoc('');save('空の状態から始めました。')};
-function resetWorkspace(nextKey){
- if(nextKey===key)return;
- sessionEpoch++;key=nextKey;
- hideCodeMenu();finishCardDrag();endCodingDrag();pointerDrag=null;ghost.hidden=true;
- document.querySelectorAll('dialog[open]').forEach(d=>d.close());getSelection()?.removeAllRanges();
- ['surface','docNotes','codeMemo','clips','fields'].forEach(id=>$(id).replaceChildren());
- activeDoc='';filter='';mode='read';selection=null;focusClip='';tell('');
- data={v:1,docs:[],codes:[],clips:[],categories:[]};
- let issue=false;
- if(key){data=sample();try{const raw=localStorage.getItem(key);if(raw){const saved=JSON.parse(raw);if(valid(saved))data=saved;else issue=true;}}catch{issue=true;}activeDoc=data.docs[0]?.id??'';}
- render();if(issue)tell('保存データを読み出せません。必要ならバックアップから復元してください。');
+$('xlsx').onclick=()=>{try{dl(makeXlsx(),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',projectFileName()+'.xlsx');tell('Excelを出力しました。全文と抜粋が含まれます。共有前に内容を確認してください。')}catch(e){tell('Excelを出力できませんでした。'+e.message)}};
+const blankAnalysis=()=>({v:1,docs:[],codes:[],clips:[],categories:[]});
+const projectName=()=>projectList.find(x=>x.id===currentProject)?.name||'研究プロジェクト';
+const projectFileName=()=>projectName().replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').slice(0,70)||'研究プロジェクト';
+const projectKey=id=>id==='legacy'?accountKey:accountKey+':analysis:'+id;
+const catalogKey=()=>accountKey+':analysis-index-v1';
+function writeProjects(list,id){
+ if(catalogIssue)return false;
+ try{localStorage.setItem(catalogKey(),JSON.stringify({v:1,active:id,projects:list}));return true;}catch{return false;}
 }
+function drawProjects(){
+ const bar=$('projectBar'),list=$('projectSelect');bar.hidden=!accountKey;
+ list.replaceChildren();
+ for(const item of projectList){const o=mk('option',item.name);o.value=item.id;list.append(o);}
+ list.value=currentProject;
+ $('projectNew').disabled=$('projectRename').disabled=catalogIssue;
+}
+function loadProject(id){
+ sessionEpoch++;key=accountKey?projectKey(id):null;currentProject=id;loadIssue=false;dirty=false;
+ hideCodeMenu();finishCardDrag();endCodingDrag();pointerDrag=null;ghost.hidden=true;
+ if(key===null)document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+ getSelection()?.removeAllRanges();
+ ['surface','docNotes','codeMemo','clips'].forEach(id=>$(id).replaceChildren());
+ $('readerScroll').scrollTop=0;
+ activeDoc='';filter='';mode='read';selection=null;focusClip='';tell('');
+ data=blankAnalysis();
+ if(key){
+  try{
+   const raw=localStorage.getItem(key);
+   if(raw!==null){const saved=JSON.parse(raw);if(!valid(saved))throw Error();data=saved;}
+   else if(id==='legacy')data=sample();
+  }catch{loadIssue=true;}
+  activeDoc=data.docs[0]?.id??'';
+ }
+ drawProjects();render();
+ if(loadIssue)tell('このプロジェクトの保存データを読み出せません。元のデータは上書きしていません。');
+ else if(catalogIssue)tell('プロジェクト一覧を読み出せなかったため、新規作成・名前変更を停止しています。');
+}
+function resetWorkspace(nextKey){
+ if(nextKey===accountKey)return;
+ accountKey=nextKey;catalogIssue=false;projectList=[];let start='legacy';
+ if(accountKey){
+  let saved=null;
+  try{
+   const raw=localStorage.getItem(catalogKey());
+   if(raw!==null){
+    saved=JSON.parse(raw);
+    const list=saved?.projects;
+    if(saved?.v!==1||!Array.isArray(list)||!list.some(o=>o?.id==='legacy')||
+      list.some(o=>typeof o?.id!=='string'||!/^[a-z0-9-]+$/.test(o.id)||typeof o.name!=='string'||!o.name.trim())||
+      new Set(list.map(o=>o.id)).size!==list.length)throw Error();
+   }
+  }catch{saved=null;catalogIssue=true;}
+  projectList=saved?.projects||[{id:'legacy',name:'最初のプロジェクト'}];
+  if(projectList.some(x=>x.id===saved?.active))start=saved.active;
+ }
+ loadProject(start);
+}
+function leaveCurrentProject(){
+ if(dirty&&!persistAnalysis()){tell('保存できていない変更があります。切り替える前にバックアップを保存してください。');return false;}
+ return true;
+}
+$('projectSelect').onchange=e=>{
+ const id=e.target.value;
+ if(!projectList.some(x=>x.id===id)||!leaveCurrentProject()){e.target.value=currentProject;return;}
+ const remembered=writeProjects(projectList,id);loadProject(id);
+ if(!loadIssue&&!catalogIssue&&!remembered)tell('切り替えましたが、次回開くプロジェクトの設定は保存できませんでした。');
+};
+function editProject(create){
+ if(!accountKey||catalogIssue)return;
+ const input={id:'name',label:'プロジェクト名',val:create?'':projectName(),placeholder:'例：研究A',max:80,required:true};
+ openDialog(create?'新規プロジェクト':'プロジェクト名を変更',[input],v=>{
+  const name=v.name.trim();if(!name)return false;
+  if(projectList.some(x=>x.name===name&&(create||x.id!==currentProject))){tell('この名前のプロジェクトはすでにあります。');return false;}
+  if(!create){
+   const list=projectList.map(x=>x.id===currentProject?{...x,name}:x);
+   if(!writeProjects(list,currentProject)){tell('プロジェクト名を保存できませんでした。');return false;}
+   projectList=list;drawProjects();tell('プロジェクト名を変更しました。');return;
+  }
+  if(!leaveCurrentProject())return false;
+  const id=uid(),newKey=projectKey(id),list=[...projectList,{id,name}];
+  try{
+   if(localStorage.getItem(newKey)!==null)throw Error();
+   localStorage.setItem(newKey,JSON.stringify(blankAnalysis()));
+   if(!writeProjects(list,id)){localStorage.removeItem(newKey);throw Error();}
+  }catch{tell('プロジェクトを保存できませんでした。');return false;}
+  projectList=list;loadProject(id);tell('「'+name+'」を作成しました。');
+ });
+}
+$('projectNew').onclick=()=>editProject(true);
+$('projectRename').onclick=()=>editProject(false);
+$('emptyProject').onclick=()=>{
+ if(!confirm('「'+projectName()+'」の本文・コード・メモをクリアしますか？ 他のプロジェクトのデータは残ります。'))return;
+ loadIssue=false;data=blankAnalysis();filter='';switchDoc('');save('このプロジェクトのデータをクリアしました。');
+};
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+
 render();
 </script><script type="module" src="./auth.js"></script></html>
