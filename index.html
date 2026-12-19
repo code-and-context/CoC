@@ -153,7 +153,10 @@ body.coding-drag #contextCode{visibility:hidden}
 .analysis-memo-view:hover{background:#eef3fb}
 .excerpt-table .code-name-cell:focus-visible{outline:2px solid #7197ed;outline-offset:-3px}
 .project-tools{display:flex;gap:7px;flex-wrap:wrap}
-.project-tools button,#addCategory{font-size:.88rem;padding:6px 8px}
+.project-tools button{font-size:.88rem;padding:6px 8px}
+.code-actions{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px}
+.code-actions button{font-size:.8rem;padding:6px 5px;white-space:nowrap}
+.sidebar #docs .row button:first-child,.sidebar .code-card .code-drop{font-size:.82rem;line-height:1.35}
 #accountLabel{white-space:normal}
 .file-drop{border:1.5px dashed #b9c8e3;border-radius:8px;background:#f9fbff;text-align:center;padding:9px 5px;margin-top:10px}
 .file-drop p{margin:.25rem 0;font-size:.8rem}
@@ -181,7 +184,7 @@ body.coding-drag #contextCode{visibility:hidden}
 <ol>
 <li><strong>プロジェクトを開く：</strong>一覧から新規作成するか、既存のプロジェクトを開きます。</li>
 <li><strong>コードを付ける：</strong>「コーディングモード」でテキストを読み込み、本文を選んでコードを付けます。</li>
-<li><strong>抜粋を見比べる：</strong>「分析モード」でコードやカテゴリを選ぶと、抜粋を一覧で確認できます。「解釈・メモ」はクリックして編集できます。</li>
+<li><strong>抜粋を見比べる：</strong>「分析モード」でコードやカテゴリを選ぶと、抜粋を一覧で確認できます。「解釈・メモ」はクリックして編集できます。コーディング中は、本文右側のコード名を右クリックすると色を変更できます。</li>
 <li><strong>保存・出力する：</strong>作業を続けるための控えは「分析データを保存」（JSON）、閲覧・共有用は「Excel出力」。一覧からは全プロジェクトをまとめて保存できます。</li>
 </ol>
 <p class="guide-note">研究データはこのブラウザにのみ保存され、端末間では同期されません。重要な作業はJSONで控えを取り、共有端末では機密データの利用を避けてください。</p>
@@ -201,7 +204,7 @@ body.coding-drag #contextCode{visibility:hidden}
 <div id="projectEditor" hidden><div id="projectBar" class="projectbar"><strong id="currentProjectName" class="current-name" tabindex="-1"></strong></div>
 <div class="tabs" role="tablist" aria-label="表示"><button id="tabRead" role="tab" aria-selected="true">コーディングモード</button><button id="tabClips" role="tab" aria-selected="false">分析モード</button></div>
 <div class="layout"><div class="sidebar"><aside id="textPanel" class="panel docs"><div class="split"><h2>テキスト</h2><button id="addDoc">追加</button></div><div id="docs" class="sourcelist"></div><div class="inline" style="margin-top:10px"><button id="removeDemo">デモデータを削除</button></div><div id="textDrop" class="file-drop"><p class="sub">ここにファイルをドロップ</p><button id="loadText" type="button">ファイルを読み込む</button><p class="sub">.txt（UTF-8）・.docx・.xlsx</p></div><input type="file" id="txt" accept=".txt,.docx,.xlsx" multiple hidden><input type="file" id="json" accept=".json,application/json" hidden></aside>
-<aside class="panel codepanel" aria-label="コードカード"><div class="split"><h2>コード</h2><button id="addCode">追加</button></div><button id="addCategory" type="button">＋ 新規カテゴリ</button><p class="sub">コード名を押すと抜粋を表示。カードをドラッグして並べ替え・カテゴリ移動ができます。</p><button id="allClips" type="button" hidden>すべてのコードを表示</button><div id="codes"></div></aside></div><main class="panel workspace"><section id="reading"><h2 id="docTitle"></h2><p class="sub">本文を選ぶと、コードをその場で付与できます。右クリックや、左のコードカードへのドラッグも使えます。</p><div class="inline selectionline"><div class="sub" id="selInfo" aria-live="polite">選択なし</div></div><div id="readerScroll" class="reader-scroll"><div id="readerBody" class="reader-body"><div id="surface" class="surface" tabindex="0" aria-label="コーディングする本文"></div><aside id="codeMargin" class="code-margin" aria-label="このテキストに付与したコード" hidden></aside></div></div><div id="docNotes"></div></section>
+<aside class="panel codepanel" aria-label="コードカード"><h2>コード</h2><div class="code-actions"><button id="addCode" type="button">＋新規コード</button><button id="addCategory" type="button">＋新規カテゴリ</button></div><p class="sub">コード名を押すと抜粋を表示。カードをドラッグして並べ替え・カテゴリ移動ができます。</p><button id="allClips" type="button" hidden>すべてのコードを表示</button><div id="codes"></div></aside></div><main class="panel workspace"><section id="reading"><h2 id="docTitle"></h2><p class="sub">本文を選ぶと、コードをその場で付与できます。右クリックや、左のコードカードへのドラッグも使えます。</p><div class="inline selectionline"><div class="sub" id="selInfo" aria-live="polite">選択なし</div></div><div id="readerScroll" class="reader-scroll"><div id="readerBody" class="reader-body"><div id="surface" class="surface" tabindex="0" aria-label="コーディングする本文"></div><aside id="codeMargin" class="code-margin" aria-label="このテキストに付与したコード" hidden></aside></div></div><div id="docNotes"></div></section>
 <section id="results" aria-label="分析モード" hidden><div id="codeMemo"></div><div id="clips"></div></section></main></div>
 <p class="foot sub">Excelは共有・閲覧用です。作業の続きには、保存したJSONの分析データを読み込んでください。共同編集には対応していません。</p></div></div>
 <div id="contextCode" class="context-menu" role="menu" aria-label="選択した本文の操作" hidden></div><dialog id="dlg"><form id="form"><h2 id="dlgTitle"></h2><div id="fields"></div><div class="inline"><button type="button" id="cancel">キャンセル</button><button class="primary" id="saveDialog">保存</button><button type="button" class="danger" id="remove" hidden>削除</button></div></form></dialog></div><script>
@@ -358,13 +361,33 @@ function drawCodeMargin(d,clips){
    if(target&&matchMedia('(max-width:850px)').matches)target.scrollIntoView({block:'nearest'});
    $('docNotes').replaceChildren(clipCard(x,false));
   },'margin-label');
-  b.title=c.name+'：'+q;b.dataset.clipId=x.id;
+  b.title=c.name+'：'+q+'（右クリックで色を変更）';b.dataset.clipId=x.id;
+  b.addEventListener('contextmenu',e=>{e.preventDefault();editCodeColor(c.id);});
+  b.addEventListener('keydown',e=>{if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){e.preventDefault();editCodeColor(c.id);}});
   b.setAttribute('aria-label',c.name+'：'+q.slice(0,80));b.setAttribute('aria-pressed',String(x.id===focusClip));
   b.append(mk('span',q,'margin-snippet'));
   for(const e of [mark,line,b])e.style.setProperty('--ink','color-mix(in srgb,'+paletteColor(c.color)+' 50%, #274260)');
   b.style.setProperty('--tint',paletteColor(c.color)+'60');rail.append(mark,line,b);
  }
  cancelAnimationFrame(marginFrame);if(clips.length)marginFrame=requestAnimationFrame(positionMargin);
+}
+function clearFocusedClip(){
+ if(!focusClip)return;
+ focusClip='';
+ for(const n of $('surface').querySelectorAll('[data-focused]')){delete n.dataset.focused;n.style.outline='';}
+ for(const label of $('codeMargin').querySelectorAll('.margin-label[aria-pressed=true]'))label.setAttribute('aria-pressed','false');
+ $('docNotes').replaceChildren();
+}
+document.addEventListener('click',e=>{
+ if(focusClip&&!e.target.closest('.margin-label,#docNotes,dialog,#contextCode'))clearFocusedClip();
+});
+function editCodeColor(id){
+ const c=codeBy(id);if(!c||$('dlg').open)return;
+ hideCodeMenu();
+ openDialog('「'+c.name+'」の色を変更',[{id:'color',type:'palette',val:c.color}],({color})=>{
+  if(color===paletteColor(c.color))return;
+  c.color=color;render();save('「'+c.name+'」の色を変更しました。');
+ });
 }
 function drawResults(){
  if(filter&&!data.codes.some(c=>codeFilter(c.id)===filter)&&!categoryNames().some(c=>categoryFilter(c)===filter)){
