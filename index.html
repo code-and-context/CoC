@@ -158,7 +158,7 @@ body.coding-drag #contextCode{visibility:hidden}
  <div id="verifyTools" class="inline" hidden><button id="authCheck" type="button">確認済みかチェック</button><button id="authResend" type="button">メールを再送</button><button id="authCancel" type="button">ログアウト</button></div>
  <div id="authStatus" role="status" aria-live="polite" class="status">ログイン機能を読み込んでいます…</div>
  <p class="auth-local sub">認証には Firebase を使用します。研究テキストや分析結果はこのブラウザに保存され、サーバーには送信されません。端末間の同期はありません。</p>
-</main></div><div id="appShell" hidden><header><div><h1>Code &amp; Context</h1><div class="caption">実践研究のための質的分析ツール</div></div><div class="actions"><div id="accountLabel" aria-label="ログイン中のアカウント"></div><button id="authLogout" type="button">ログアウト</button><button id="backup">分析データを保存</button><button id="restore">分析データを読み込む</button><button id="xlsx" class="primary">Excel出力 (.xlsx)</button></div></header>
+</main></div><div id="appShell" hidden><header><div><h1>Code &amp; Context</h1><div class="caption">実践研究のための質的分析ツール</div></div><div class="actions"><div id="accountLabel" aria-label="ログイン中のアカウント"></div><button id="authEditName" type="button">表示名を変更</button><button id="authLogout" type="button">ログアウト</button><button id="backup">分析データを保存</button><button id="restore">分析データを読み込む</button><button id="xlsx" class="primary">Excel出力 (.xlsx)</button></div></header>
 <div class="wrap"><div class="banner">研究データはこのブラウザ内に保存され、外部へ送信されません。端末間の同期はありません。重要な作業はJSONでバックアップし、共有端末では機密データの利用を避けてください。</div>
 <div id="msg" class="status" role="status"></div>
 <section id="projectHome" class="panel project-home" aria-labelledby="projectHomeTitle" hidden>
@@ -1153,4 +1153,4 @@ $('allJson').onchange=async e=>{
 window.addEventListener('beforeunload',e=>{if(dirty&&!persistAnalysis()){e.preventDefault();e.returnValue='';}});
 
 render();
-</script><script type="module" src="./auth.js?v=profile1"></script></html>
+</script><script type="module" src="./auth.js?v=profile2"></script></html>
