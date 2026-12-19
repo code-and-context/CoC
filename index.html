@@ -88,7 +88,7 @@ body.coding-drag .sidebar .code-card.text-drop-over{outline:2px solid #3667c7}
 .layout .reader-body .surface{min-height:155px;max-height:none;overflow:visible;margin:0;border:0;border-radius:0;min-width:0}
 .reader-body .surface:focus-visible{outline:2px solid #7197ed;outline-offset:-2px}
 .code-margin{align-self:stretch;position:relative;min-width:0;border-left:1px solid var(--line);background:#f8fafd}
-.margin-mark{position:absolute;inset-inline-start:var(--lane);width:6px;border:solid var(--ink);border-width:2px 0 2px 2px;border-radius:4px 0 0 4px;pointer-events:none}
+.margin-mark{position:absolute;inset-inline-start:var(--lane);width:12px;overflow:visible;pointer-events:none}.margin-mark path{stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .margin-link{position:absolute;inset-inline-start:0;width:31px;overflow:visible;pointer-events:none}.margin-link path{stroke:var(--ink);fill:none;stroke-width:1}
 .margin-label{position:absolute;inset-inline:30px 8px;padding:2px 5px;border-color:var(--ink);border-left-width:3px;background:var(--tint);font-size:.79rem;line-height:1.35;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-height:23px}
 .margin-label:hover,.margin-label[aria-pressed=true]{background:#fff;outline:2px solid var(--ink);outline-offset:-1px}
@@ -107,6 +107,29 @@ body.coding-drag #contextCode{visibility:hidden}
 .projectbar select{min-width:135px;max-width:min(380px,48vw);font-weight:600}
 .projectbar button{font-size:.88rem;padding:6px 9px}
 @media(max-width:570px){.projectbar label{width:100%;flex:1 0 100%}.projectbar select{flex:1;max-width:none}}
+.project-home{padding:clamp(14px,2.5vw,25px)}
+.project-home .file-top{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.project-home h2{font-size:1.22rem;margin:0}
+.project-files{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.project-file{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.project-file+.project-file{border-top:1px solid var(--line)}
+.project-file:hover{background:#f4f7fe}
+.project-open{width:100%;min-width:0;display:flex;align-items:center;text-align:left;gap:11px;padding:12px;border:0;border-radius:0;background:transparent}
+.project-open:hover{background:transparent}
+.project-open .file-name{font-weight:650;overflow-wrap:anywhere}
+.project-open .recent{font-size:.76rem;color:var(--mut);margin-left:auto;white-space:nowrap}
+.file-icon{flex:0 0 30px;display:grid;place-content:center;width:30px;height:34px;border-radius:6px;background:#e9efff;color:#355b9e;font-size:1.1rem}
+.file-rename{padding:4px 9px;margin-right:9px}
+.projectbar .current-name{min-width:0;font-size:.99rem;color:#173357;overflow-wrap:anywhere}
+.projectbar .current-name+button{margin-left:auto}
+.palette-field{min-inline-size:0;border:0;padding:0;margin:12px 0}
+.palette-field legend{padding:0;margin-bottom:7px}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;padding:4px}
+.swatch{width:32px;height:32px;padding:0;border:1px solid #17294255;background:var(--swatch);border-radius:7px;color:#fff;font-size:16px;font-weight:700;text-shadow:0 0 4px #263343}
+.swatch:hover,.swatch[aria-pressed=true]{background:var(--swatch);outline:2px solid #244071;outline-offset:2px}
+.memo-inline{width:100%;min-height:4em;line-height:1.6;display:block;background:#fbfcff;resize:vertical}
+.memo-inline-status{font-size:.78rem;color:var(--mut);margin:.2rem 0 0}
+@media(max-width:570px){.project-open .recent{display:none}.projectbar .current-name+button{margin-left:0}}
 </style><div class="auth-page" id="authPage">
 <main class="auth-card" aria-labelledby="loginBrand">
  <div class="auth-logo" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="22" height="24" rx="4"/><path d="M10 10h12M10 16h12M10 22h8"/><path d="M7.5 16h4" stroke-width="4"/></svg></div>
@@ -123,19 +146,23 @@ body.coding-drag #contextCode{visibility:hidden}
  <p class="auth-local sub">認証には Firebase を使用します。研究テキストや分析結果はこのブラウザに保存され、サーバーには送信されません。端末間の同期はありません。</p>
 </main></div><div id="appShell" hidden><header><div><h1>Code &amp; Context</h1><div class="caption">実践研究のための質的分析ツール</div></div><div class="actions"><div id="accountLabel" aria-label="ログイン中のアカウント"></div><button id="authLogout" type="button">ログアウト</button><button id="emptyProject">現在の分析をクリア</button><button id="backup">バックアップ</button><button id="restore">復元</button><button id="xlsx" class="primary">Excel出力 (.xlsx)</button></div></header>
 <div class="wrap"><div class="banner">研究データはこのブラウザ内に保存され、外部へ送信されません。端末間の同期はありません。重要な作業はJSONでバックアップし、共有端末では機密データの利用を避けてください。</div>
-<div id="projectBar" class="projectbar" hidden><label>研究プロジェクト<select id="projectSelect"></select></label><button id="projectNew" type="button">新規プロジェクト</button><button id="projectRename" type="button">名前を変更</button></div>
-<div class="tabs" role="tablist" aria-label="表示"><button id="tabRead" role="tab" aria-selected="true">コーディングモード</button><button id="tabClips" role="tab" aria-selected="false">分析モード</button></div>
 <div id="msg" class="status" role="status"></div>
+<section id="projectHome" class="panel project-home" aria-labelledby="projectHomeTitle" hidden>
+ <div class="file-top"><div><h2 id="projectHomeTitle" tabindex="-1">研究プロジェクト</h2><p class="sub">プロジェクトを選ぶと、その研究の分析が開きます。</p></div><button id="projectNew" class="primary" type="button">＋ 新規プロジェクト</button></div>
+ <ul id="projectFiles" class="project-files"></ul>
+</section>
+<div id="projectEditor" hidden><div id="projectBar" class="projectbar"><button id="projectBack" type="button">← プロジェクト一覧</button><strong id="currentProjectName" class="current-name" tabindex="-1"></strong><button id="projectRename" type="button">名前を変更</button></div>
+<div class="tabs" role="tablist" aria-label="表示"><button id="tabRead" role="tab" aria-selected="true">コーディングモード</button><button id="tabClips" role="tab" aria-selected="false">分析モード</button></div>
 <div class="layout"><div class="sidebar"><aside class="panel docs"><div class="split"><h2>テキスト</h2><button id="addDoc">追加</button></div><div id="docs" class="sourcelist"></div><div class="inline" style="margin-top:10px"><button id="removeDemo">デモデータを削除</button></div><button id="loadText" style="margin-top:10px">ファイルを読み込む</button><p class="sub">.txt（UTF-8）・.docx・.xlsx</p><input type="file" id="txt" accept=".txt,.docx,.xlsx" multiple hidden><input type="file" id="json" accept=".json,application/json" hidden></aside>
 <aside class="panel codepanel" aria-label="コードカード"><div class="split"><h2>コード</h2><button id="addCode">追加</button></div><p class="sub">コード名を押すと抜粋を表示。カードをドラッグして並べ替え・カテゴリ移動ができます。</p><button id="allClips" type="button" hidden>すべてのコードを表示</button><div id="codes"></div></aside></div><main class="panel workspace"><section id="reading"><h2 id="docTitle"></h2><p class="sub">本文を選ぶと、コードをその場で付与できます。右クリックや、左のコードカードへのドラッグも使えます。</p><div class="inline selectionline"><div class="sub" id="selInfo" aria-live="polite">選択なし</div></div><div id="readerScroll" class="reader-scroll"><div id="readerBody" class="reader-body"><div id="surface" class="surface" tabindex="0" aria-label="コーディングする本文"></div><aside id="codeMargin" class="code-margin" aria-label="このテキストに付与したコード" hidden></aside></div></div><div id="docNotes"></div></section>
 <section id="results" aria-label="分析モード" hidden><div id="codeMemo"></div><div id="clips"></div></section></main></div>
-<p class="foot sub">Excelは共有・閲覧用です。このツールで作業を再開するにはJSONバックアップを使ってください。共同編集には対応していません。</p></div>
+<p class="foot sub">Excelは共有・閲覧用です。このツールで作業を再開するにはJSONバックアップを使ってください。共同編集には対応していません。</p></div></div>
 <div id="contextCode" class="context-menu" role="menu" aria-label="選択した本文の操作" hidden></div><dialog id="dlg"><form id="form"><h2 id="dlgTitle"></h2><div id="fields"></div><div class="inline"><button type="button" id="cancel">キャンセル</button><button class="primary" id="saveDialog">保存</button><button type="button" class="danger" id="remove" hidden>削除</button></div></form></dialog></div><script>
 
 
 'use strict';
 const $=id=>document.getElementById(id), mk=(tag,s,cl)=>{const e=document.createElement(tag);if(s!=null)e.textContent=s;if(cl)e.className=cl;return e}, button=(s,fn,cl)=>{const e=mk('button',s,cl);e.type='button';e.onclick=fn;return e};
-let key=null,accountKey=null,sessionEpoch=0,currentProject='legacy',projectList=[],dirty=false,loadIssue=false,catalogIssue=false;const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,11), flat=s=>s.replace(/\r\n?/g,'\n');
+let key=null,accountKey=null,sessionEpoch=0,currentProject='legacy',projectList=[],dirty=false,loadIssue=false,catalogIssue=false,projectHomeOpen=true;const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,11), flat=s=>s.replace(/\r\n?/g,'\n');
 const sample=()=>{
  const docs=[{id:'d1',title:'例：授業後の自由記述 A',text:'最初は何を言えばいいか分からず、しばらく黙ってしまった。\n\nペアの相手が先に例を言ってくれて、自分も似た表現で話し始められた。'}, {id:'d2',title:'例：授業後の自由記述 B',text:'考える時間があったので、最初の一文を準備できた。\n\nでも、相手に聞き返されたときは、日本語で言い直してしまった。'}];
  const codes=[{id:'c1',name:'話し始めの難しさ',cat:'つまずき',color:'#f8ce87',memo:'話す前に、内容や表現が浮かばない場面。'},{id:'c2',name:'話し始めを支えるもの',cat:'支え',color:'#a8dec7',memo:''}];
@@ -219,7 +246,7 @@ function drawText(){
  box.hidden=false;const clips=data.clips.filter(x=>x.doc===d.id),points=[...new Set([0,d.text.length,...clips.flatMap(x=>[x.start,x.end])])].sort((a,b)=>a-b);
  for(let i=0;i<points.length-1;i++){const s=points[i],e=points[i+1],covers=clips.filter(x=>x.start<=s&&x.end>=e);
   const node=mk('span',d.text.slice(s,e));node.dataset.start=s;node.dataset.end=e;
-  if(covers.length){const colors=[...new Set(covers.map(x=>codeBy(x.code).color))];node.style.backgroundColor=colors[0];if(colors.length>1)node.style.backgroundImage='linear-gradient(to bottom,'+colors.map((c,i)=>c+' '+i/colors.length*100+'% '+(i+1)/colors.length*100+'%').join(',')+')';node.style.borderRadius='3px';node.dataset.segmentClips=JSON.stringify(covers.map(x=>x.id));node.title=covers.map(x=>codeBy(x.code).name).join(' / ');if(covers.some(x=>x.id===focusClip)){node.dataset.focused='1';node.style.outline='2px solid #2850af'}node.onclick=()=>{if(!getSelection()?.isCollapsed)return;$('docNotes').replaceChildren(...covers.map(x=>clipCard(x,false)));};}
+  if(covers.length){const colors=[...new Set(covers.map(x=>codeBy(x.code).color))].map(c=>'color-mix(in srgb, '+c+' 25%, white)');node.style.backgroundColor=colors[0];if(colors.length>1)node.style.backgroundImage='linear-gradient(to bottom,'+colors.map((c,i)=>c+' '+i/colors.length*100+'% '+(i+1)/colors.length*100+'%').join(',')+')';node.style.borderRadius='3px';node.dataset.segmentClips=JSON.stringify(covers.map(x=>x.id));node.title=covers.map(x=>codeBy(x.code).name).join(' / ');if(covers.some(x=>x.id===focusClip)){node.dataset.focused='1';node.style.outline='2px solid #2850af'}node.onclick=()=>{if(!getSelection()?.isCollapsed)return;$('docNotes').replaceChildren(...covers.map(x=>clipCard(x,false)));};}
   box.append(node)
  }
  if(focusClip){const x=clips.find(c=>c.id===focusClip);if(x)$('docNotes').append(clipCard(x,false));}
@@ -245,12 +272,12 @@ function positionMargin(){
   const bounds=range.getBoundingClientRect(), first=rects[0]??bounds, last=rects.at(-1)??bounds;
   const start=Math.max(2,first.top-base), end=Math.max(start+8,last.bottom-base);
   let lane=lanes.findIndex(a=>a<=start);if(lane<0)lane=lanes.indexOf(Math.min(...lanes));lanes[lane]=end;
-  const top=Math.max(next,start-3), mid=(first.top+first.bottom)/2-base;
-  mark.style.setProperty('--lane',(2+lane*5)+'px');
-  mark.style.top=start+'px';mark.style.height=(end-start)+'px';
+  const mid=(start+end)/2,top=Math.max(next,mid-11),h=end-start,m=h/2,k=Math.min(8,m*0.75),tx=2+lane*3;
+  mark.style.setProperty('--lane',tx+'px');mark.style.top=start+'px';mark.style.height=h+'px';
+  mark.firstChild.setAttribute('d','M1 0 Q6 0 6 '+k+' V'+(m-k)+' Q6 '+m+' 11 '+m+' Q6 '+m+' 6 '+(m+k)+' V'+(h-k)+' Q6 '+h+' 1 '+h);
   const cy=Math.max(0,mid),dy=top+11,offset=Math.min(cy,dy);
   line.style.top=offset+'px';line.style.height=(Math.abs(cy-dy)+2)+'px';
-  line.firstChild.setAttribute('d','M'+(7+lane*5)+' '+(cy-offset)+' H'+(13+lane*4)+' V'+(dy-offset)+' H30');
+  line.firstChild.setAttribute('d','M'+(tx+11)+' '+(cy-offset)+' H'+(24+lane)+' V'+(dy-offset)+' H30');
   // Show the bracket at the actual text range; space labels below one another when codes overlap.
   b.style.top=top+'px';next=top+27;
  }
@@ -262,8 +289,8 @@ function drawCodeMargin(d,clips){
  const sorted=[...clips].sort((a,b)=>a.start-b.start||b.end-a.end);
  for(const x of sorted){
   const c=codeBy(x.code),q=d.text.slice(x.start,x.end).replace(/\s+/g,' ');
-  const mark=mk('span',null,'margin-mark'),line=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  line.classList.add('margin-link');line.append(document.createElementNS(line.namespaceURI,'path'));
+  const svgCls=cls=>{const e=document.createElementNS('http://www.w3.org/2000/svg','svg');e.classList.add(cls);e.append(document.createElementNS(e.namespaceURI,'path'));return e};
+  const mark=svgCls('margin-mark'),line=svgCls('margin-link');
   mark.dataset.start=x.start;mark.dataset.end=x.end;
   mark.setAttribute('aria-hidden','true');line.setAttribute('aria-hidden','true');
   const b=button(c.name,()=>{
@@ -311,10 +338,27 @@ function clipTable(items){
   if(c.cat)code.append(mk('div',c.cat,'sub'));
   code.append(button('コードを外す',()=>removeClip(x),'danger'));
   excerpt.append(mk('div',d.text.slice(x.start,x.end),'excerpt'),mk('div',d.title,'sub'),button('原文を見る',()=>switchDoc(x.doc,x.id)));
-  const m=clipMemo(x);memo.append(mk('div',m||'未記入',m?'memo':'sub'),button(m?'編集':'記入',()=>clipEdit(x)));
+  memo.append(inlineMemo(x));
   tr.append(code,excerpt,memo);body.append(tr);
  }
  return wrapper;
+}
+function inlineMemo(x){
+ const group=mk('div'),box=mk('textarea',null,'memo-inline'),status=mk('p','入力すると自動保存','memo-inline-status'),epoch=sessionEpoch;
+ box.value=clipMemo(x);box.rows=Math.min(7,Math.max(2,box.value.split('\n').length));
+ box.placeholder='解釈や気づきを記入';box.setAttribute('aria-label','解釈・メモ：'+codeBy(x.code).name);
+ status.setAttribute('role','status');group.append(box,status);
+ let timer=0,edited=false;
+ function commit(){
+  clearTimeout(timer);
+  if(!edited||epoch!==sessionEpoch||!data.clips.includes(x))return;
+  if(persistAnalysis()){edited=false;status.textContent='保存済み';}
+  else{status.textContent='保存できません。バックアップを保存してください。';tell('メモを自動保存できませんでした。');}
+ }
+ box.addEventListener('input',()=>{x.interp='';x.memo=box.value;dirty=true;edited=true;status.textContent='保存中…';clearTimeout(timer);timer=setTimeout(commit,450);});
+ box.addEventListener('blur',commit);
+ box.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();commit();}});
+ return group;
 }
 function clipCard(x,withJump){
  const d=docBy(x.doc),c=codeBy(x.code),row=mk('article',null,'clip');row.style.borderLeftColor=c.color;
@@ -638,9 +682,27 @@ cm.addEventListener('keydown',e=>{
 });
 window.addEventListener('resize',()=>{if(!cm.hidden)positionCodeMenu();});
 $('tabRead').onclick=()=>switchDoc(activeDoc);$('tabClips').onclick=()=>showResults(filter);$('allClips').onclick=()=>showResults();
+const CODE_PALETTE=[
+ ['ブルー','#6487DA'],['スカイ','#59ADD2'],['ティール','#3CA9AB'],['グリーン','#5AAA81'],['ライム','#91AE52'],
+ ['イエロー','#E0B83D'],['オレンジ','#E79251'],['コーラル','#DA7774'],['ローズ','#CE78A7'],['パープル','#9A83D6']
+];
+function makePalette(initial){
+ const field=mk('fieldset',null,'palette-field'), swatches=mk('div',null,'swatches'),input=mk('input');input.type='hidden';
+ input.value=initial||CODE_PALETTE[0][1];field.append(mk('legend','色'),swatches,input);
+ const items=CODE_PALETTE.some(x=>x[1].toLowerCase()===input.value.toLowerCase())?CODE_PALETTE:[...CODE_PALETTE,['現在の色',input.value]];
+ for(const [name,color] of items){
+  const b=button('',()=>{input.value=color;refresh();},'swatch');
+  b.title=name;b.setAttribute('aria-label',name);b.style.setProperty('--swatch',color);b.dataset.color=color;swatches.append(b);
+ }
+ function refresh(){
+  for(const b of swatches.children){const active=b.dataset.color.toLowerCase()===input.value.toLowerCase();b.setAttribute('aria-pressed',String(active));b.textContent=active?'✓':'';}
+ }
+ refresh();return {field,input};
+}
 function openDialog(title,fields,onSave,onRemove){
  const box=$('dlg');$('dlgTitle').textContent=title;$('fields').replaceChildren();const controls={};
  for(const f of fields){
+  if(f.type==='palette'){const {field,input}=makePalette(f.val);$('fields').append(field);controls[f.id]=input;continue;}
   const label=mk('label',f.label), input=mk(f.type==='area'?'textarea':'input');
   if(f.type!=='area')input.type=f.type||'text';input.value=f.val||'';input.required=!!f.required;if(f.max)input.maxLength=f.max;
   input.readOnly=!!f.readonly; if(f.placeholder)input.placeholder=f.placeholder;
@@ -660,7 +722,7 @@ function docEdit(d){
 }
 function codeEdit(c,afterCreate){
  categoryNames();
- openDialog(c?'コードの編集':afterCreate?'新規コードを付与':'コードを追加',[{id:'name',label:'コード名',val:c?.name,max:150,required:true},{id:'cat',label:'カテゴリ（既存のカテゴリも選択可）',val:c?.cat,max:150,list:data.codes.map(x=>x.cat)},{id:'color',label:'色',type:'color',val:c?.color||'#b1cdfc'},{id:'memo',label:'コード全体のメモ・定義',type:'area',val:c?.memo}],v=>{
+ openDialog(c?'コードの編集':afterCreate?'新規コードを付与':'コードを追加',[{id:'name',label:'コード名',val:c?.name,max:150,required:true},{id:'cat',label:'カテゴリ（既存のカテゴリも選択可）',val:c?.cat,max:150,list:data.codes.map(x=>x.cat)},{id:'color',label:'色',type:'palette',val:c?.color},{id:'memo',label:'コード全体のメモ・定義',type:'area',val:c?.memo}],v=>{
  v.name=v.name.trim();v.cat=v.cat.trim();if(!v.name)return false;
  if(data.codes.some(x=>x.name===v.name&&x.cat===v.cat&&x.id!==c?.id)){tell('このカテゴリに同じコード名があります。');return false}
  if(c)Object.assign(c,v);else{const id=uid();data.codes.push({id,...v});if(afterCreate){if(!afterCreate(id)){render();save('コードを保存しました。');}return;}}render();save('コードを保存しました。');
@@ -892,12 +954,33 @@ function writeProjects(list,id){
  try{localStorage.setItem(catalogKey(),JSON.stringify({v:1,active:id,projects:list}));return true;}catch{return false;}
 }
 function drawProjects(){
- const bar=$('projectBar'),list=$('projectSelect');bar.hidden=!accountKey;
- list.replaceChildren();
- for(const item of projectList){const o=mk('option',item.name);o.value=item.id;list.append(o);}
- list.value=currentProject;
+ const list=$('projectFiles');$('projectHome').hidden=!accountKey||!projectHomeOpen;$('projectEditor').hidden=!accountKey||projectHomeOpen;
+ for(const id of ['backup','restore','xlsx','emptyProject'])$(id).hidden=!accountKey||projectHomeOpen;
+ $('currentProjectName').textContent=projectName();list.replaceChildren();
+ for(const item of projectList){
+  const li=mk('li',null,'project-file'),open=button('',()=>openProjectFile(item.id),'project-open');
+  const icon=mk('span','▤','file-icon');icon.setAttribute('aria-hidden','true');
+  open.append(icon,mk('span',item.name,'file-name'));
+  if(item.id===currentProject)open.append(mk('span','前回開いたプロジェクト','recent'));
+  open.setAttribute('aria-label',item.name+'を開く');
+  const rename=button('名前を変更',()=>editProject(false,item.id),'file-rename');rename.disabled=catalogIssue;
+  rename.setAttribute('aria-label',item.name+'の名前を変更');li.append(open,rename);list.append(li);
+ }
  $('projectNew').disabled=$('projectRename').disabled=catalogIssue;
 }
+function openProjectFile(id){
+ if(!projectList.some(x=>x.id===id)||!leaveCurrentProject())return;
+ const remembered=writeProjects(projectList,id);
+ projectHomeOpen=false;
+ if(currentProject!==id)loadProject(id);
+ else{drawProjects();render();}
+ $('currentProjectName').focus({preventScroll:true});
+ if(!loadIssue&&!catalogIssue&&!remembered)tell('切り替えましたが、次回開くプロジェクトの設定は保存できませんでした。');
+}
+$('projectBack').onclick=()=>{
+ if(!leaveCurrentProject())return;
+ hideCodeMenu();tell('');projectHomeOpen=true;drawProjects();$('projectHomeTitle').focus({preventScroll:true});
+};
 function loadProject(id){
  sessionEpoch++;key=accountKey?projectKey(id):null;currentProject=id;loadIssue=false;dirty=false;
  hideCodeMenu();finishCardDrag();endCodingDrag();pointerDrag=null;ghost.hidden=true;
@@ -921,7 +1004,7 @@ function loadProject(id){
 }
 function resetWorkspace(nextKey){
  if(nextKey===accountKey)return;
- accountKey=nextKey;catalogIssue=false;projectList=[];let start='legacy';
+ accountKey=nextKey;catalogIssue=false;projectHomeOpen=true;projectList=[];let start='legacy';
  if(accountKey){
   let saved=null;
   try{
@@ -943,20 +1026,14 @@ function leaveCurrentProject(){
  if(dirty&&!persistAnalysis()){tell('保存できていない変更があります。切り替える前にバックアップを保存してください。');return false;}
  return true;
 }
-$('projectSelect').onchange=e=>{
- const id=e.target.value;
- if(!projectList.some(x=>x.id===id)||!leaveCurrentProject()){e.target.value=currentProject;return;}
- const remembered=writeProjects(projectList,id);loadProject(id);
- if(!loadIssue&&!catalogIssue&&!remembered)tell('切り替えましたが、次回開くプロジェクトの設定は保存できませんでした。');
-};
-function editProject(create){
+function editProject(create,idToEdit=currentProject){
  if(!accountKey||catalogIssue)return;
- const input={id:'name',label:'プロジェクト名',val:create?'':projectName(),placeholder:'例：研究A',max:80,required:true};
+ const input={id:'name',label:'プロジェクト名',val:create?'':projectList.find(x=>x.id===idToEdit)?.name,placeholder:'例：研究A',max:80,required:true};
  openDialog(create?'新規プロジェクト':'プロジェクト名を変更',[input],v=>{
   const name=v.name.trim();if(!name)return false;
-  if(projectList.some(x=>x.name===name&&(create||x.id!==currentProject))){tell('この名前のプロジェクトはすでにあります。');return false;}
+  if(projectList.some(x=>x.name===name&&(create||x.id!==idToEdit))){tell('この名前のプロジェクトはすでにあります。');return false;}
   if(!create){
-   const list=projectList.map(x=>x.id===currentProject?{...x,name}:x);
+   const list=projectList.map(x=>x.id===idToEdit?{...x,name}:x);
    if(!writeProjects(list,currentProject)){tell('プロジェクト名を保存できませんでした。');return false;}
    projectList=list;drawProjects();tell('プロジェクト名を変更しました。');return;
   }
@@ -967,7 +1044,7 @@ function editProject(create){
    localStorage.setItem(newKey,JSON.stringify(blankAnalysis()));
    if(!writeProjects(list,id)){localStorage.removeItem(newKey);throw Error();}
   }catch{tell('プロジェクトを保存できませんでした。');return false;}
-  projectList=list;loadProject(id);tell('「'+name+'」を作成しました。');
+  projectList=list;projectHomeOpen=false;loadProject(id);tell('「'+name+'」を作成しました。');
  });
 }
 $('projectNew').onclick=()=>editProject(true);
@@ -976,7 +1053,7 @@ $('emptyProject').onclick=()=>{
  if(!confirm('「'+projectName()+'」の本文・コード・メモをクリアしますか？ 他のプロジェクトのデータは残ります。'))return;
  loadIssue=false;data=blankAnalysis();filter='';switchDoc('');save('このプロジェクトのデータをクリアしました。');
 };
-window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+window.addEventListener('beforeunload',e=>{if(dirty&&!persistAnalysis()){e.preventDefault();e.returnValue='';}});
 
 render();
 </script><script type="module" src="./auth.js"></script></html>
