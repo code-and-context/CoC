@@ -137,6 +137,12 @@ body.coding-drag #contextCode{visibility:hidden}
 .project-tools{display:flex;gap:7px;flex-wrap:wrap}
 .project-tools button,#addCategory{font-size:.88rem;padding:6px 8px}
 #accountLabel{white-space:normal}
+.file-drop{border:1.5px dashed #b9c8e3;border-radius:8px;background:#f9fbff;text-align:center;padding:9px 5px;margin-top:10px}
+.file-drop p{margin:.25rem 0;font-size:.8rem}
+.file-drop button{font-size:.89rem;padding:6px 8px}
+.docs.file-drag-active{outline:2px solid #527ad7;outline-offset:2px;background:#f6f9ff}
+.docs.file-drag-active .file-drop{background:#e8f0ff;border-color:#527ad7}
+.swatch{color:#20375a;text-shadow:none}
 </style><div class="auth-page" id="authPage">
 <main class="auth-card" aria-labelledby="loginBrand">
  <div class="auth-logo" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="22" height="24" rx="4"/><path d="M10 10h12M10 16h12M10 22h8"/><path d="M7.5 16h4" stroke-width="4"/></svg></div>
@@ -161,7 +167,7 @@ body.coding-drag #contextCode{visibility:hidden}
 </section>
 <div id="projectEditor" hidden><div id="projectBar" class="projectbar"><button id="projectBack" type="button">← プロジェクト一覧</button><strong id="currentProjectName" class="current-name" tabindex="-1"></strong><button id="projectRename" type="button">名前を変更</button></div>
 <div class="tabs" role="tablist" aria-label="表示"><button id="tabRead" role="tab" aria-selected="true">コーディングモード</button><button id="tabClips" role="tab" aria-selected="false">分析モード</button></div>
-<div class="layout"><div class="sidebar"><aside class="panel docs"><div class="split"><h2>テキスト</h2><button id="addDoc">追加</button></div><div id="docs" class="sourcelist"></div><div class="inline" style="margin-top:10px"><button id="removeDemo">デモデータを削除</button></div><button id="loadText" style="margin-top:10px">ファイルを読み込む</button><p class="sub">.txt（UTF-8）・.docx・.xlsx</p><input type="file" id="txt" accept=".txt,.docx,.xlsx" multiple hidden><input type="file" id="json" accept=".json,application/json" hidden></aside>
+<div class="layout"><div class="sidebar"><aside id="textPanel" class="panel docs"><div class="split"><h2>テキスト</h2><button id="addDoc">追加</button></div><div id="docs" class="sourcelist"></div><div class="inline" style="margin-top:10px"><button id="removeDemo">デモデータを削除</button></div><div id="textDrop" class="file-drop"><p class="sub">ここにファイルをドロップ</p><button id="loadText" type="button">ファイルを読み込む</button><p class="sub">.txt（UTF-8）・.docx・.xlsx</p></div><input type="file" id="txt" accept=".txt,.docx,.xlsx" multiple hidden><input type="file" id="json" accept=".json,application/json" hidden></aside>
 <aside class="panel codepanel" aria-label="コードカード"><div class="split"><h2>コード</h2><button id="addCode">追加</button></div><button id="addCategory" type="button">＋ 新規カテゴリ</button><p class="sub">コード名を押すと抜粋を表示。カードをドラッグして並べ替え・カテゴリ移動ができます。</p><button id="allClips" type="button" hidden>すべてのコードを表示</button><div id="codes"></div></aside></div><main class="panel workspace"><section id="reading"><h2 id="docTitle"></h2><p class="sub">本文を選ぶと、コードをその場で付与できます。右クリックや、左のコードカードへのドラッグも使えます。</p><div class="inline selectionline"><div class="sub" id="selInfo" aria-live="polite">選択なし</div></div><div id="readerScroll" class="reader-scroll"><div id="readerBody" class="reader-body"><div id="surface" class="surface" tabindex="0" aria-label="コーディングする本文"></div><aside id="codeMargin" class="code-margin" aria-label="このテキストに付与したコード" hidden></aside></div></div><div id="docNotes"></div></section>
 <section id="results" aria-label="分析モード" hidden><div id="codeMemo"></div><div id="clips"></div></section></main></div>
 <p class="foot sub">Excelは共有・閲覧用です。作業の続きには、保存したJSONの分析データを読み込んでください。共同編集には対応していません。</p></div></div>
@@ -236,9 +242,9 @@ function render(){
   if(!list.length)grid.append(mk('div','コードなし','empty-category'));
   for(const c of list){
    const row=mk('div',null,'row code-card');
-   row.dataset.cardId=c.id;row.style.setProperty('--card-tint',c.color+'38');row.style.setProperty('--card-edge',c.color+'a0');
+   row.dataset.cardId=c.id;row.style.setProperty('--card-tint',paletteColor(c.color)+'60');row.style.setProperty('--card-edge',paletteColor(c.color)+'d0');
    const b=button(c.name+' ('+data.clips.filter(t=>t.code===c.id).length+')',()=>showResults(codeFilter(c.id)),(mode==='results'&&(codeFilter(c.id)===filter||categoryFilter(c.cat)===filter)?'active':''));
-   b.classList.add('code-drop');b.prepend(dot(c.color));enableCodeDrop(row,c.id);const e=button('…',()=>codeEdit(c));e.setAttribute('aria-label',c.name+'の編集');e.classList.add('card-edit');row.append(b,e);bindCardMove(row,b,c);grid.append(row);
+   b.classList.add('code-drop');b.prepend(dot(paletteColor(c.color)));enableCodeDrop(row,c.id);const e=button('…',()=>codeEdit(c));e.setAttribute('aria-label',c.name+'の編集');e.classList.add('card-edit');row.append(b,e);bindCardMove(row,b,c);grid.append(row);
   }
  }
  if(!data.codes.length)$('codes').append(mk('div','コードはまだありません。','empty'));
@@ -254,7 +260,7 @@ function drawText(){
  box.hidden=false;const clips=data.clips.filter(x=>x.doc===d.id),points=[...new Set([0,d.text.length,...clips.flatMap(x=>[x.start,x.end])])].sort((a,b)=>a-b);
  for(let i=0;i<points.length-1;i++){const s=points[i],e=points[i+1],covers=clips.filter(x=>x.start<=s&&x.end>=e);
   const node=mk('span',d.text.slice(s,e));node.dataset.start=s;node.dataset.end=e;
-  if(covers.length){const colors=[...new Set(covers.map(x=>codeBy(x.code).color))].map(c=>'color-mix(in srgb, '+c+' 25%, white)');node.style.backgroundColor=colors[0];if(colors.length>1)node.style.backgroundImage='linear-gradient(to bottom,'+colors.map((c,i)=>c+' '+i/colors.length*100+'% '+(i+1)/colors.length*100+'%').join(',')+')';node.style.borderRadius='3px';node.dataset.segmentClips=JSON.stringify(covers.map(x=>x.id));node.title=covers.map(x=>codeBy(x.code).name).join(' / ');if(covers.some(x=>x.id===focusClip)){node.dataset.focused='1';node.style.outline='2px solid #2850af'}node.onclick=()=>{if(!getSelection()?.isCollapsed)return;$('docNotes').replaceChildren(...covers.map(x=>clipCard(x,false)));};}
+  if(covers.length){const colors=[...new Set(covers.map(x=>paletteColor(codeBy(x.code).color)))].map(c=>'color-mix(in srgb, '+c+' 48%, white)');node.style.backgroundColor=colors[0];if(colors.length>1)node.style.backgroundImage='linear-gradient(to bottom,'+colors.map((c,i)=>c+' '+i/colors.length*100+'% '+(i+1)/colors.length*100+'%').join(',')+')';node.style.borderRadius='3px';node.dataset.segmentClips=JSON.stringify(covers.map(x=>x.id));node.title=covers.map(x=>codeBy(x.code).name).join(' / ');if(covers.some(x=>x.id===focusClip)){node.dataset.focused='1';node.style.outline='2px solid #2850af'}node.onclick=()=>{if(!getSelection()?.isCollapsed)return;$('docNotes').replaceChildren(...covers.map(x=>clipCard(x,false)));};}
   box.append(node)
  }
  if(focusClip){const x=clips.find(c=>c.id===focusClip);if(x)$('docNotes').append(clipCard(x,false));}
@@ -316,8 +322,8 @@ function drawCodeMargin(d,clips){
   b.title=c.name+'：'+q;b.dataset.clipId=x.id;
   b.setAttribute('aria-label',c.name+'：'+q.slice(0,80));b.setAttribute('aria-pressed',String(x.id===focusClip));
   b.append(mk('span',q,'margin-snippet'));
-  for(const e of [mark,line,b])e.style.setProperty('--ink','color-mix(in srgb,'+c.color+' 56%, #274260)');
-  b.style.setProperty('--tint',c.color+'38');rail.append(mark,line,b);
+  for(const e of [mark,line,b])e.style.setProperty('--ink','color-mix(in srgb,'+paletteColor(c.color)+' 50%, #274260)');
+  b.style.setProperty('--tint',paletteColor(c.color)+'60');rail.append(mark,line,b);
  }
  cancelAnimationFrame(marginFrame);if(clips.length)marginFrame=requestAnimationFrame(positionMargin);
 }
@@ -326,7 +332,7 @@ function drawResults(){
   filter='';$('allClips').setAttribute('aria-pressed','true');
  }
  $('codeMemo').replaceChildren();
- const c=filter.startsWith('code:')?codeBy(filter.slice(5)):null;if(c){const h=mk('p',null,'inline');const title=mk('span',c.cat?c.cat+' / '+c.name:c.name,'pill');title.prepend(dot(c.color));h.append(title,button('コードメモを編集',()=>codeEdit(c)));$('codeMemo').append(h);if(c.memo)$('codeMemo').append(mk('p',c.memo,'memo'))}
+ const c=filter.startsWith('code:')?codeBy(filter.slice(5)):null;if(c){const h=mk('p',null,'inline');const title=mk('span',c.cat?c.cat+' / '+c.name:c.name,'pill');title.prepend(dot(paletteColor(c.color)));h.append(title,button('コードメモを編集',()=>codeEdit(c)));$('codeMemo').append(h);if(c.memo)$('codeMemo').append(mk('p',c.memo,'memo'))}
  $('clips').replaceChildren();const all=data.clips.filter(x=>!filter||(filter.startsWith('cat:')?codeBy(x.code).cat===filter.slice(4):x.code===filter.slice(5)));$('clips').append(mk('p',all.length+'件の抜粋'+(all.length?'　右クリックでコードを外す':'') ,'sub'));
  if(all.length)$('clips').append(clipTable(all));else $('clips').append(mk('p','該当する抜粋はまだありません。','empty'));
 }
@@ -341,8 +347,8 @@ function clipTable(items){
  for(const x of items){
   const d=docBy(x.doc),c=codeBy(x.code),tr=mk('tr');
   const code=mk('td',null,'code-name-cell'),excerpt=mk('td'),memo=mk('td'),name=mk('strong',c.name);
-  code.style.setProperty('--code-tint',c.color+'34');
-  name.prepend(dot(c.color));code.append(name);
+  code.style.setProperty('--code-tint',paletteColor(c.color)+'60');
+  name.prepend(dot(paletteColor(c.color)));code.append(name);
   if(c.cat)code.append(mk('div',c.cat,'sub'));
   code.tabIndex=0;code.title='右クリックでコードを外す';
   tr.addEventListener('contextmenu',e=>{
@@ -394,7 +400,7 @@ function openAnalysisMenu(e,clip,target,keys=false){
  cm.hidden=false;positionCodeMenu();cm.querySelector('button')?.focus({preventScroll:true});
 }
 function clipCard(x,withJump){
- const d=docBy(x.doc),c=codeBy(x.code),row=mk('article',null,'clip');row.style.borderLeftColor=c.color;
+ const d=docBy(x.doc),c=codeBy(x.code),row=mk('article',null,'clip');row.style.borderLeftColor=paletteColor(c.color);
  row.append(mk('div',d.title+' · '+c.name,'sub'),mk('div',d.text.slice(x.start,x.end),'excerpt'));
  const combined=clipMemo(x);if(combined)row.append(mk('p','解釈・メモ：'+combined,'memo'));
  const bs=mk('div',null,'inline');bs.append(button('解釈・メモを編集',()=>clipEdit(x)));if(withJump)bs.append(button('原文を見る',()=>switchDoc(x.doc,x.id)));bs.append(button('コードを外す',()=>removeClip(x),'danger'));row.append(bs);return row;
@@ -626,7 +632,7 @@ function drawCodeMenu(view='main',takeFocus=true){
   for(const x of cmDelete){
    const c=codeBy(x.code),d=docBy(x.doc),q=d.text.slice(x.start,x.end).replace(/\s+/g,' ');
    const b=menuAction(c.name,()=>{hideCodeMenu();removeClip(x);surface.focus({preventScroll:true});});
-   b.classList.add('remove-choice');b.prepend(dot(c.color));
+   b.classList.add('remove-choice');b.prepend(dot(paletteColor(c.color)));
    b.append(mk('span',q.slice(0,55)+(q.length>55?'…':''),'menu-preview'));cm.append(b);
   }
  }
@@ -638,7 +644,7 @@ function drawCodeMenu(view='main',takeFocus=true){
    g.append(mk('div',cat||'未分類','group'));
    for(const c of items){
     const b=menuAction(c.name,()=>{const range=cmRange;hideCodeMenu();applyCode(c.id,range);surface.focus({preventScroll:true});});
-    b.prepend(dot(c.color));g.append(b);
+    b.prepend(dot(paletteColor(c.color)));g.append(b);
    }
    cm.append(g);
   }
@@ -716,12 +722,14 @@ cm.addEventListener('keydown',e=>{
 window.addEventListener('resize',()=>{if(!cm.hidden)positionCodeMenu();});
 $('tabRead').onclick=()=>switchDoc(activeDoc);$('tabClips').onclick=()=>showResults(filter);$('allClips').onclick=()=>showResults();
 const CODE_PALETTE=[
- ['ブルー','#6487DA'],['スカイ','#59ADD2'],['ティール','#3CA9AB'],['グリーン','#5AAA81'],['ライム','#91AE52'],
- ['イエロー','#E0B83D'],['オレンジ','#E79251'],['コーラル','#DA7774'],['ローズ','#CE78A7'],['パープル','#9A83D6']
+ ['ブルー','#A0BDFF'],['スカイ','#A0DFFF'],['アクア','#88E6E8'],['ミント','#9CE8C4'],['ライム','#C9ED9D'],
+ ['イエロー','#FFE798'],['ピーチ','#FFC6A0'],['コーラル','#FFAEAD'],['ピンク','#F8B5DE'],['ラベンダー','#D6C0FC']
 ];
+const previousPalette=['#6487da','#59add2','#3ca9ab','#5aaa81','#91ae52','#e0b83d','#e79251','#da7774','#ce78a7','#9a83d6'];
+const paletteColor=color=>CODE_PALETTE[previousPalette.indexOf(color.toLowerCase())]?.[1]||color;
 function makePalette(initial){
  const field=mk('fieldset',null,'palette-field'), swatches=mk('div',null,'swatches'),input=mk('input');input.type='hidden';
- input.value=initial||CODE_PALETTE[0][1];field.append(mk('legend','色'),swatches,input);
+ input.value=initial?paletteColor(initial):CODE_PALETTE[0][1];field.append(mk('legend','色'),swatches,input);
  const items=CODE_PALETTE.some(x=>x[1].toLowerCase()===input.value.toLowerCase())?CODE_PALETTE:[...CODE_PALETTE,['現在の色',input.value]];
  for(const [name,color] of items){
   const b=button('',()=>{input.value=color;refresh();},'swatch');
@@ -914,9 +922,26 @@ function chooseRows(book,filename){
  d.showModal();switchSheet();
  });
 }
+const fileDropPanel=$('textPanel');
+const carriesFiles=e=>Array.from(e.dataTransfer?.types||[]).includes('Files');
+const canDropFiles=()=>!!key&&!projectHomeOpen&&mode==='read'&&!$('dlg').open&&!$('loadText').disabled;
+function clearFileDrop(){fileDropPanel.classList.remove('file-drag-active');}
+for(const type of ['dragenter','dragover'])fileDropPanel.addEventListener(type,e=>{
+ if(!carriesFiles(e))return;
+ e.preventDefault();e.dataTransfer.dropEffect=canDropFiles()?'copy':'none';
+ fileDropPanel.classList.toggle('file-drag-active',canDropFiles());
+});
+fileDropPanel.addEventListener('dragleave',e=>{if(!fileDropPanel.contains(e.relatedTarget))clearFileDrop();});
+fileDropPanel.addEventListener('drop',e=>{
+ if(!carriesFiles(e))return;
+ e.preventDefault();clearFileDrop();if(canDropFiles())void importTextFiles(Array.from(e.dataTransfer.files));
+});
+document.addEventListener('dragover',e=>{if(key&&carriesFiles(e)&&!fileDropPanel.contains(e.target)){e.preventDefault();e.dataTransfer.dropEffect='none';clearFileDrop();}});
+document.addEventListener('drop',e=>{if(key&&carriesFiles(e)){e.preventDefault();clearFileDrop();}});
 $('loadText').onclick=()=>$('txt').click();
-$('txt').onchange=async e=>{
- const f=[...e.target.files], epoch=sessionEpoch;e.target.value='';if(!key||!f.length)return;
+$('txt').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';void importTextFiles(files);};
+async function importTextFiles(f){
+ const epoch=sessionEpoch;if(!canDropFiles()||!f.length)return;
  $('loadText').disabled=true;
  const out=[], errors=[];
  try{for(const file of f){
@@ -924,7 +949,7 @@ $('txt').onchange=async e=>{
  if(file.size>25*1024*1024)throw Error('25 MB以下のファイルを選んでください。');
  const ext=file.name.split('.').pop().toLowerCase(), name=file.name.replace(/\.[^.]+$/,'');
  if(ext==='xlsx'){
- const book=await readWorkbook(file);const selected=await chooseRows(book,file.name);if(selected?.length)out.push(...selected);continue;
+ const book=await readWorkbook(file);if(epoch!==sessionEpoch||projectHomeOpen)return;const selected=await chooseRows(book,file.name);if(selected?.length)out.push(...selected);continue;
  }
  let s;if(ext==='docx'){const read=await officeZip(file);const word=await read('word/document.xml');if(!word)throw Error('Wordの本文が見つかりません。');s=wordBody(word);}
  else if(ext==='txt'){try{s=flat(utf.decode(await file.arrayBuffer()));}catch{throw Error('UTF-8のテキストを選んでください。');}}
@@ -933,7 +958,7 @@ $('txt').onchange=async e=>{
  out.push({id:uid(),title:name.slice(0,200)||file.name,text:s});
  }catch(e){errors.push(file.name+'：'+e.message);}
  }
- if(epoch!==sessionEpoch||!key)return;
+ if(epoch!==sessionEpoch||!key||projectHomeOpen)return;
  if(out.length){data.docs.push(...out);switchDoc(out[0].id);save(out.length+'件のテキストを追加しました。'+(errors.length?' 取り込めなかったファイル：'+errors.join(' ／ '):''));}
  else if(errors.length)tell(errors.join(' ／ '));else tell('読み込みをキャンセルしました。');
  }finally{$('loadText').disabled=false;}
@@ -969,8 +994,8 @@ function zip(files){
 }
 function makeXlsx(){
  const sets=[
- ['コード付き抜粋',[['抜粋ID','テキスト','カテゴリ','コード','色','抜粋','解釈・メモ','開始（オフセット）','終了（オフセット）'],...data.clips.map(x=>{const d=docBy(x.doc),c=codeBy(x.code);return [x.id,d.title,c.cat,c.name,c.color,d.text.slice(x.start,x.end),clipMemo(x),x.start,x.end]})],[22,28,17,25,12,50,48,22,22]],
- ['コード一覧',[['コードID','カテゴリ','コード','色','コード全体のメモ','付与件数'],...data.codes.map(c=>[c.id,c.cat,c.name,c.color,c.memo,data.clips.filter(x=>x.code===c.id).length])],[22,22,28,12,55,12]],
+ ['コード付き抜粋',[['抜粋ID','テキスト','カテゴリ','コード','色','抜粋','解釈・メモ','開始（オフセット）','終了（オフセット）'],...data.clips.map(x=>{const d=docBy(x.doc),c=codeBy(x.code);return [x.id,d.title,c.cat,c.name,paletteColor(c.color),d.text.slice(x.start,x.end),clipMemo(x),x.start,x.end]})],[22,28,17,25,12,50,48,22,22]],
+ ['コード一覧',[['コードID','カテゴリ','コード','色','コード全体のメモ','付与件数'],...data.codes.map(c=>[c.id,c.cat,c.name,paletteColor(c.color),c.memo,data.clips.filter(x=>x.code===c.id).length])],[22,22,28,12,55,12]],
  ['テキスト一覧',[['テキストID','テキスト名','本文'],...data.docs.map(d=>[d.id,d.title,d.text])],[22,30,90]]];
  const files={
  '[Content_Types].xml':XML+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>',
