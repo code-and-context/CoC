@@ -17,7 +17,7 @@ const failMessage=e=>({
  'auth/invalid-api-key':'認証サービスを利用できません。運営者にお問い合わせください。'
 })[e?.code]??'操作を完了できませんでした。少し時間をおいてお試しください。';
 function controls(){
- for(const id of ['authSubmit','authSwitch','authReset','authCheck','authResend','authCancel','authLogout','authEditName'])A(id).disabled=!ready||busy;
+ for(const id of ['authSubmit','authSwitch','authReset','authCheck','authResend','authCancel','authLogout'])A(id).disabled=!ready||busy;
 }
 function ui(next,info=''){
  mode=next;const verify=next==='verify';const pass=next!=='reset'&&!verify;
@@ -47,23 +47,6 @@ function showSession(user){
  }
 }
 async function work(fn){if(!ready||busy)return;busy=true;controls();try{await fn();}catch(e){message(failMessage(e));}finally{busy=false;controls();}}
-A('authEditName').onclick=()=>{
- const user=auth.currentUser;if(!ready||busy||!user?.emailVerified)return;
- openDialog('表示名を変更',[{id:'name',label:'表示名',val:user.displayName||'',required:true,max:40}],values=>{
-  const displayName=values.name.trim();if(!displayName||displayName.length>40)return false;
-  const dlg=A('dlg'),submit=A('saveDialog'),cancel=A('cancel');
-  const error=document.createElement('p');error.setAttribute('role','status');A('fields').querySelector('p[role="status"]')?.remove();A('fields').append(error);
-  submit.disabled=cancel.disabled=true;dlg.oncancel=e=>e.preventDefault();
-  void work(async()=>{
-   try{
-    await sdk.updateProfile(user,{displayName});
-    if(auth.currentUser?.uid===user.uid){paintProfile(user);dlg.close();tell('表示名を「'+displayName+'」に変更しました。');}
-   }catch(e){error.textContent=failMessage(e);}
-   finally{submit.disabled=cancel.disabled=false;dlg.oncancel=null;}
-  });
-  return false;
- });
-};
 A('authSwitch').onclick=()=>ui(mode==='login'?'signup':'login');
 A('authReset').onclick=()=>ui('reset');
 A('authForm').onsubmit=e=>{

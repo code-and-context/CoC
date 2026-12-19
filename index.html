@@ -124,7 +124,17 @@ body.coding-drag #contextCode{visibility:hidden}
 .project-file:hover{background:#f4f7fe}
 .project-open{width:100%;min-width:0;display:flex;align-items:center;text-align:left;gap:11px;padding:12px;border:0;border-radius:0;background:transparent}
 .project-open:hover{background:transparent}
+.file-info{min-width:0;display:grid;gap:3px}
 .project-open .file-name{font-weight:650;overflow-wrap:anywhere}
+.file-updated{font-size:.76rem;color:#52647c;font-weight:400}
+.app-actions{justify-content:flex-end}
+#accountLabel{padding-left:6px}
+.app-guide{margin-top:0}
+.app-guide summary{font-weight:650}
+.app-guide ol{padding-inline-start:1.6em;margin:.55em 0}
+.app-guide li{margin:.35em 0}
+.app-guide .guide-note{border-top:1px solid #b7c9e6;padding-top:.65em;margin-top:.65em}
+@media(max-width:570px){.app-actions{justify-content:flex-start}#accountLabel{padding-left:2px}}
 .project-open .recent{font-size:.76rem;color:var(--mut);margin-left:auto;white-space:nowrap}
 .file-icon{flex:0 0 30px;display:grid;place-content:center;width:30px;height:34px;border-radius:6px;background:#e9efff;color:#355b9e;font-size:1.1rem}
 .file-rename{padding:4px 9px;margin-right:9px}
@@ -166,8 +176,16 @@ body.coding-drag #contextCode{visibility:hidden}
  <div id="verifyTools" class="inline" hidden><button id="authCheck" type="button">確認済みかチェック</button><button id="authResend" type="button">メールを再送</button><button id="authCancel" type="button">ログアウト</button></div>
  <div id="authStatus" role="status" aria-live="polite" class="status">ログイン機能を読み込んでいます…</div>
  <p class="auth-local sub">認証には Firebase を使用します。研究テキストや分析結果はこのブラウザに保存され、サーバーには送信されません。端末間の同期はありません。</p>
-</main></div><div id="appShell" hidden><header><div><h1>Code &amp; Context</h1><div class="caption">実践研究のための質的分析ツール</div></div><div class="actions"><div id="accountLabel" aria-label="ログイン中のアカウント"></div><button id="authEditName" type="button">表示名を変更</button><button id="authLogout" type="button">ログアウト</button><button id="backup">分析データを保存</button><button id="restore">分析データを読み込む</button><button id="xlsx" class="primary">Excel出力 (.xlsx)</button></div></header>
-<div class="wrap"><div class="banner">研究データはこのブラウザ内に保存され、外部へ送信されません。端末間の同期はありません。重要な作業はJSONでバックアップし、共有端末では機密データの利用を避けてください。</div>
+</main></div><div id="appShell" hidden><header><div><h1>Code &amp; Context</h1><div class="caption">実践研究のための質的分析ツール</div></div><div class="actions app-actions"><button id="projectBack" type="button" hidden>プロジェクト一覧</button><button id="authLogout" type="button">ログアウト</button><button id="backup">分析データを保存</button><button id="restore">分析データを読み込む</button><button id="xlsx" class="primary">Excel出力 (.xlsx)</button><div id="accountLabel" aria-label="ログイン中のアカウント"></div></div></header>
+<div class="wrap"><details class="banner app-guide"><summary>使い方</summary>
+<ol>
+<li><strong>プロジェクトを開く：</strong>一覧から新規作成するか、既存のプロジェクトを開きます。</li>
+<li><strong>コードを付ける：</strong>「コーディングモード」でテキストを読み込み、本文を選んでコードを付けます。</li>
+<li><strong>抜粋を見比べる：</strong>「分析モード」でコードやカテゴリを選ぶと、抜粋を一覧で確認できます。「解釈・メモ」はクリックして編集できます。</li>
+<li><strong>保存・出力する：</strong>作業を続けるための控えは「分析データを保存」（JSON）、閲覧・共有用は「Excel出力」。一覧からは全プロジェクトをまとめて保存できます。</li>
+</ol>
+<p class="guide-note">研究データはこのブラウザにのみ保存され、端末間では同期されません。重要な作業はJSONで控えを取り、共有端末では機密データの利用を避けてください。</p>
+</details>
 <div id="msg" class="status" role="status"></div>
 <section id="projectHome" class="panel project-home" aria-labelledby="projectHomeTitle" hidden>
  <div class="file-top"><div><h2 id="projectHomeTitle" tabindex="-1">研究プロジェクト</h2><p class="sub">プロジェクトを選ぶと、その研究の分析が開きます。</p></div><div class="project-tools"><button id="projectNew" class="primary" type="button">＋ 新規プロジェクト</button><button id="allBackup" type="button">全プロジェクトを保存</button><button id="allRestore" type="button">一括データを読み込む</button><button id="deleteSelectedProjects" class="danger" type="button" disabled>選択したプロジェクトを削除</button><input id="allJson" type="file" accept=".json,application/json" hidden></div></div>
@@ -180,7 +198,7 @@ body.coding-drag #contextCode{visibility:hidden}
   <div class="inline"><button id="cancelProjectDeletion" type="button" autofocus>キャンセル</button><button id="deleteProjectsConfirm" type="button">削除する</button></div>
  </dialog>
 </section>
-<div id="projectEditor" hidden><div id="projectBar" class="projectbar"><button id="projectBack" type="button">← プロジェクト一覧</button><strong id="currentProjectName" class="current-name" tabindex="-1"></strong><button id="projectRename" type="button">名前を変更</button></div>
+<div id="projectEditor" hidden><div id="projectBar" class="projectbar"><strong id="currentProjectName" class="current-name" tabindex="-1"></strong></div>
 <div class="tabs" role="tablist" aria-label="表示"><button id="tabRead" role="tab" aria-selected="true">コーディングモード</button><button id="tabClips" role="tab" aria-selected="false">分析モード</button></div>
 <div class="layout"><div class="sidebar"><aside id="textPanel" class="panel docs"><div class="split"><h2>テキスト</h2><button id="addDoc">追加</button></div><div id="docs" class="sourcelist"></div><div class="inline" style="margin-top:10px"><button id="removeDemo">デモデータを削除</button></div><div id="textDrop" class="file-drop"><p class="sub">ここにファイルをドロップ</p><button id="loadText" type="button">ファイルを読み込む</button><p class="sub">.txt（UTF-8）・.docx・.xlsx</p></div><input type="file" id="txt" accept=".txt,.docx,.xlsx" multiple hidden><input type="file" id="json" accept=".json,application/json" hidden></aside>
 <aside class="panel codepanel" aria-label="コードカード"><div class="split"><h2>コード</h2><button id="addCode">追加</button></div><button id="addCategory" type="button">＋ 新規カテゴリ</button><p class="sub">コード名を押すと抜粋を表示。カードをドラッグして並べ替え・カテゴリ移動ができます。</p><button id="allClips" type="button" hidden>すべてのコードを表示</button><div id="codes"></div></aside></div><main class="panel workspace"><section id="reading"><h2 id="docTitle"></h2><p class="sub">本文を選ぶと、コードをその場で付与できます。右クリックや、左のコードカードへのドラッグも使えます。</p><div class="inline selectionline"><div class="sub" id="selInfo" aria-live="polite">選択なし</div></div><div id="readerScroll" class="reader-scroll"><div id="readerBody" class="reader-body"><div id="surface" class="surface" tabindex="0" aria-label="コーディングする本文"></div><aside id="codeMargin" class="code-margin" aria-label="このテキストに付与したコード" hidden></aside></div></div><div id="docNotes"></div></section>
@@ -211,7 +229,9 @@ function persistAnalysis(){
  try{
   const raw=localStorage.getItem(catalogKey());
   if(raw!==null&&!JSON.parse(raw).projects.some(p=>p.id===currentProject))return false;
-  localStorage.setItem(key,JSON.stringify(data));dirty=false;return true;
+  localStorage.setItem(key,JSON.stringify(data));dirty=false;
+  try{localStorage.setItem(projectModifiedKey(currentProject),String(Date.now()));}catch{}
+  return true;
  }catch{return false;}
 }
 function save(s){if(!key)return;dirty=true;if(persistAnalysis())tell(s);else tell(s+' 自動保存できません。バックアップを保存してください。');}
@@ -1031,6 +1051,13 @@ const projectName=()=>projectList.find(x=>x.id===currentProject)?.name||'研究�
 const projectFileName=()=>projectName().replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').slice(0,70)||'研究プロジェクト';
 const projectKey=id=>id==='legacy'?accountKey:accountKey+':analysis:'+id;
 const catalogKey=()=>accountKey+':analysis-index-v1';
+const projectModifiedKey=id=>projectKey(id)+':modified-v1';
+const dateFormatter=new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit'});
+function projectUpdated(item){
+ let edited=0;try{edited=Number(localStorage.getItem(projectModifiedKey(item.id)));}catch{}
+ const time=Math.max(Number(item.updatedAt)||0,edited||0);
+ return Number.isFinite(time)&&time>0&&time<=8.64e15?time:0;
+}
 let catalogRaw=null;
 const projectSelection=new Set();
 function writeProjects(list,id){
@@ -1043,12 +1070,16 @@ function writeProjects(list,id){
 }
 function drawProjects(){
  const list=$('projectFiles');$('projectHome').hidden=!accountKey||!projectHomeOpen;$('projectEditor').hidden=!accountKey||projectHomeOpen;
- for(const id of ['backup','restore','xlsx'])$(id).hidden=!accountKey||projectHomeOpen;
+ for(const id of ['backup','restore','xlsx','projectBack'])$(id).hidden=!accountKey||projectHomeOpen;
  $('currentProjectName').textContent=projectName();list.replaceChildren();
  for(const item of projectList){
   const li=mk('li',null,'project-file'),open=button('',()=>openProjectFile(item.id),'project-open');
   const icon=mk('span','▤','file-icon');icon.setAttribute('aria-hidden','true');
-  open.append(icon,mk('span',item.name,'file-name'));
+  const info=mk('span',null,'file-info');const time=projectUpdated(item);
+  const updated=time?mk('time','最終更新日：'+dateFormatter.format(time),'file-updated'):mk('span','最終更新日：—','file-updated');
+  if(time)updated.dateTime=new Date(time).toISOString();
+  updated.id='updated-'+item.id;open.setAttribute('aria-describedby',updated.id);
+  info.append(mk('span',item.name,'file-name'),updated);open.append(icon,info);
   if(item.id===currentProject)open.append(mk('span','前回開いたプロジェクト','recent'));
   open.setAttribute('aria-label',item.name+'を開く');
   const rename=button('名前を変更',()=>editProject(false,item.id),'file-rename');rename.disabled=catalogIssue;
@@ -1059,7 +1090,7 @@ function drawProjects(){
   check.onchange=()=>{if(check.checked)projectSelection.add(item.id);else projectSelection.delete(item.id);updateProjectSelection();};
   toggle.append(check);li.append(toggle,open,rename);list.append(li);
  }
- $('projectNew').disabled=$('projectRename').disabled=$('allRestore').disabled=catalogIssue;
+ $('projectNew').disabled=$('allRestore').disabled=catalogIssue;
  $('allBackup').disabled=catalogIssue||!projectList.length;
  $('projectEmpty').hidden=!!projectList.length;
  list.hidden=!projectList.length;
@@ -1090,7 +1121,7 @@ $('deleteProjectsConfirm').onclick=()=>{
   tell('削除できませんでした。別のタブを使っている場合は、一覧を再読み込みしてください。');return;
  }
  let cleanupFailed=false;
- for(const p of selected){try{localStorage.removeItem(projectKey(p.id));}catch{cleanupFailed=true;}}
+ for(const p of selected){try{localStorage.removeItem(projectKey(p.id));localStorage.removeItem(projectModifiedKey(p.id));}catch{cleanupFailed=true;}}
  projectList=remaining;projectSelection.clear();
  if(currentProject!==active)loadProject(active);else drawProjects();
  $('projectHomeTitle').focus({preventScroll:true});
@@ -1163,12 +1194,12 @@ function editProject(create,idToEdit=currentProject){
   const name=v.name.trim();if(!name)return false;
   if(projectList.some(x=>x.name===name&&(create||x.id!==idToEdit))){tell('この名前のプロジェクトはすでにあります。');return false;}
   if(!create){
-   const list=projectList.map(x=>x.id===idToEdit?{...x,name}:x);
+   const list=projectList.map(x=>x.id===idToEdit?{...x,name,updatedAt:Date.now()}:x);
    if(!writeProjects(list,currentProject)){tell('プロジェクト名を保存できませんでした。');return false;}
    projectList=list;drawProjects();tell('プロジェクト名を変更しました。');return;
   }
   if(!leaveCurrentProject())return false;
-  const id=uid(),newKey=projectKey(id),list=[...projectList,{id,name}];
+  const id=uid(),newKey=projectKey(id),list=[...projectList,{id,name,updatedAt:Date.now()}];
   try{
    if(localStorage.getItem(newKey)!==null)throw Error();
    localStorage.setItem(newKey,JSON.stringify(blankAnalysis()));
@@ -1178,7 +1209,6 @@ function editProject(create,idToEdit=currentProject){
  });
 }
 $('projectNew').onclick=()=>editProject(true);
-$('projectRename').onclick=()=>editProject(false);
 const ALL_FORMAT='code-and-context-projects';
 $('allBackup').onclick=()=>{
  if(!accountKey||catalogIssue)return;
@@ -1210,7 +1240,7 @@ $('allJson').onchange=async e=>{
    for(const p of list){
     const base=p.name.trim();let n=base,k=2;while(names.has(n)){const suffix=' ('+k+++')';n=base.slice(0,80-suffix.length)+suffix;}names.add(n);
     let id;do{id=uid();}while(used.has(id)||localStorage.getItem(projectKey(id))!==null);used.add(id);
-    const k2=projectKey(id);localStorage.setItem(k2,JSON.stringify(p.data));written.push(k2);next.push({id,name:n});
+    const k2=projectKey(id);localStorage.setItem(k2,JSON.stringify(p.data));written.push(k2);next.push({id,name:n,updatedAt:Date.now()});
    }
    if(!writeProjects(next,currentProject))throw Error();
   }catch{for(const k of written){try{localStorage.removeItem(k);}catch{}}throw Error('保存容量などの問題で読み込めませんでした。既存のプロジェクトは変更していません。');}
@@ -1220,4 +1250,4 @@ $('allJson').onchange=async e=>{
 window.addEventListener('beforeunload',e=>{if(dirty&&!persistAnalysis()){e.preventDefault();e.returnValue='';}});
 
 render();
-</script><script type="module" src="./auth.js?v=profile2"></script></html>
+</script><script type="module" src="./auth.js?v=header3"></script></html>
