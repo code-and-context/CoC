@@ -3,7 +3,7 @@
 *{box-sizing:border-box}body{margin:0}header{padding:22px clamp(16px,4vw,58px);background:#152c4d;color:white;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:center}h1{font-size:1.7rem;margin:0 0 6px}p{margin:.45rem 0;line-height:1.6}.caption{color:#cddbf1}.actions,.inline,.tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}button,input,select,textarea{font:inherit}button{background:white;color:#1a365d;border:1px solid #c7d3e3;border-radius:8px;padding:8px 12px;cursor:pointer}button:hover{background:#e8eefb}button:focus-visible,select:focus-visible{outline:3px solid #7197ed;outline-offset:2px}.primary{background:var(--blue);color:white;border-color:var(--blue)}.primary:hover{background:#20438f}.sub{font-size:.88rem;color:var(--mut)}.wrap{max-width:1510px;margin:auto;padding:18px clamp(12px,3vw,38px) 36px}.banner{padding:9px 12px;margin-bottom:14px;font-size:.9rem;border-radius:9px;background:#e5edf9;color:#304769}.tabs{margin-bottom:12px}.tabs [aria-selected=true]{background:#dce8fc;border-color:#a4bae4;font-weight:700}.layout{display:grid;grid-template-columns:minmax(185px,220px) minmax(350px,1fr) minmax(218px,285px);gap:14px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px;min-width:0}.panel h2{font-size:1.05rem;margin:0 0 12px;color:#173357}.split{display:flex;gap:8px;align-items:center;justify-content:space-between}.row{display:flex;gap:5px;margin:5px 0;align-items:center}.row button:first-child{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}.row button.active{background:#e7eefc;border-color:#86a0d5;font-weight:700}.dot{width:12px;height:12px;display:inline-block;border-radius:50%;margin-right:7px;border:1px solid #64748b66;vertical-align:baseline}.group{margin:16px 0 3px;font-size:.83rem;font-weight:700;color:#536783}.surface{white-space:pre-wrap;overflow-wrap:anywhere;min-height:240px;line-height:2.1;padding:14px;border:1px solid var(--line);border-radius:9px;margin:12px 0 0;user-select:text;-webkit-user-select:text}.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.toolbar select{max-width:100%}select,input:not([type=color]),textarea{border:1px solid #b8c9e0;border-radius:7px;padding:8px;color:#172b43;background:white;min-width:0}.clip{border:1px solid var(--line);border-left:5px solid #597dbe;border-radius:8px;padding:12px;margin-top:12px}.excerpt{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;margin:.6rem 0;font-weight:550}.memo{white-space:pre-wrap;overflow-wrap:anywhere;color:#465970}.pill{border:1px solid var(--line);border-radius:100px;padding:3px 8px;font-size:.86rem}.status{min-height:1.4em;color:#22478d;font-size:.9rem;margin:.55rem 0}.empty{color:#586a7f;padding:9px 0}.danger{color:#9b293c}dialog{padding:22px;border:1px solid var(--line);border-radius:12px;width:min(540px,calc(100% - 24px));max-height:90vh}dialog::backdrop{background:#10244270}dialog h2{margin-top:0;font-size:1.15rem}label{display:grid;gap:5px;margin:10px 0}textarea{resize:vertical;min-height:110px}.bar{overflow-wrap:anywhere}summary{cursor:pointer}details{margin-top:14px}.foot{margin-top:16px}.sourcelist{max-height:55vh;overflow:auto}[hidden]{display:none!important}
 @media(max-width:900px){.layout{grid-template-columns:minmax(150px,1fr) minmax(340px,2.6fr)}.codepanel{grid-column:1/-1}}@media(max-width:570px){.layout{display:flex;flex-direction:column}.layout>.panel{width:100%}.sourcelist{max-height:160px}.workspace{order:2}.codepanel{order:3}.wrap{padding-top:12px}.surface{min-height:140px}.panel{padding:12px}.actions button{font-size:.88rem}}
 
-.selectionline{height:38px;flex-wrap:nowrap}.selectionline #selInfo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.selectionline button{flex-shrink:0}.drag-ghost{position:fixed;z-index:99;pointer-events:none;max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#2850af;color:white;border-radius:7px;padding:6px 10px;font-size:.85rem}
+.drag-ghost{position:fixed;z-index:99;pointer-events:none;max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#2850af;color:white;border-radius:7px;padding:6px 10px;font-size:.85rem}
 #dragSelection{cursor:grab;border-style:dashed;font-size:.88rem}
 #dragSelection:active{cursor:grabbing}
 body.coding-drag .code-drop{border-color:#7d9cdd;border-style:dashed}
@@ -27,6 +27,17 @@ body.coding-drag .code-drop.drop-over{outline:2px solid #3667c7;background:#dce8
 .context-menu button.remove-choice{display:block}
 
 .excerpt-table .code-name-cell{background-color:var(--code-tint,white)}
+.excerpt-table .excerpt-cell{background:#f8f9fb}
+#codeMemo .code-memo-edit{font-size:.82rem;padding:4px 8px}
+.reading-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.reading-heading h2{overflow-wrap:anywhere}
+#backToAnalysis{font-size:.85rem;padding:5px 9px;margin-bottom:8px}
+#docs .data-row{border:1px solid var(--line);border-radius:9px;gap:3px;padding:3px;background:#f9fbfe}
+#docs .data-row.is-active{background:#e7eefc;border-color:#86a0d5}
+#docs .data-row button:first-child{background:transparent;border-color:transparent;padding:5px 6px}
+#docs .data-row button:first-child:hover{background:#ffffffa6}
+#docs .data-settings{flex:0 0 auto;font-size:.82rem;padding:3px 7px;background:#ffffffb8}
+
 #removeDemo{font-size:.87rem;background:#f9fbfe}
 
 .layout{grid-template-columns:minmax(170px,220px) minmax(0,1fr);align-items:start}
@@ -203,8 +214,8 @@ body.coding-drag #contextCode{visibility:hidden}
 </section>
 <div id="projectEditor" hidden><div id="projectBar" class="projectbar"><strong id="currentProjectName" class="current-name" tabindex="-1"></strong></div>
 <div class="tabs" role="tablist" aria-label="表示"><button id="tabRead" role="tab" aria-selected="true">コーディングモード</button><button id="tabClips" role="tab" aria-selected="false">分析モード</button></div>
-<div class="layout"><div class="sidebar"><aside id="textPanel" class="panel docs"><div class="split"><h2>テキスト</h2><button id="addDoc">追加</button></div><div id="docs" class="sourcelist"></div><div class="inline" style="margin-top:10px"><button id="removeDemo">デモデータを削除</button></div><div id="textDrop" class="file-drop"><p class="sub">ここにファイルをドロップ</p><button id="loadText" type="button">ファイルを読み込む</button><p class="sub">.txt（UTF-8）・.docx・.xlsx</p></div><input type="file" id="txt" accept=".txt,.docx,.xlsx" multiple hidden><input type="file" id="json" accept=".json,application/json" hidden></aside>
-<aside class="panel codepanel" aria-label="コードカード"><h2>コード</h2><div class="code-actions"><button id="addCode" type="button">＋新規コード</button><button id="addCategory" type="button">＋新規カテゴリ</button></div><p class="sub">コード名を押すと抜粋を表示。カードをドラッグして並べ替え・カテゴリ移動ができます。</p><button id="allClips" type="button" hidden>すべてのコードを表示</button><div id="codes"></div></aside></div><main class="panel workspace"><section id="reading"><h2 id="docTitle"></h2><p class="sub">本文を選ぶと、コードをその場で付与できます。右クリックや、左のコードカードへのドラッグも使えます。</p><div class="inline selectionline"><div class="sub" id="selInfo" aria-live="polite">選択なし</div></div><div id="readerScroll" class="reader-scroll"><div id="readerBody" class="reader-body"><div id="surface" class="surface" tabindex="0" aria-label="コーディングする本文"></div><aside id="codeMargin" class="code-margin" aria-label="このテキストに付与したコード" hidden></aside></div></div><div id="docNotes"></div></section>
+<div class="layout"><div class="sidebar"><aside id="textPanel" class="panel docs"><div class="split"><h2>データ一覧</h2><button id="addDoc">追加</button></div><div id="docs" class="sourcelist"></div><div class="inline" style="margin-top:10px"><button id="removeDemo">デモデータを削除</button></div><div id="textDrop" class="file-drop"><p class="sub">ここにファイルをドロップ</p><button id="loadText" type="button">ファイルを読み込む</button><p class="sub">.txt（UTF-8）・.docx・.xlsx</p></div><input type="file" id="txt" accept=".txt,.docx,.xlsx" multiple hidden><input type="file" id="json" accept=".json,application/json" hidden></aside>
+<aside class="panel codepanel" aria-label="コード一覧"><h2>コード一覧</h2><div class="code-actions"><button id="addCode" type="button">＋新規コード</button><button id="addCategory" type="button">＋新規カテゴリ</button></div><p class="sub">コード名を押すと抜粋を表示。カードをドラッグして並べ替え・カテゴリ移動ができます。</p><button id="allClips" type="button" hidden>すべてのコードを表示</button><div id="codes"></div></aside></div><main class="panel workspace"><section id="reading"><div class="reading-heading"><h2 id="docTitle"></h2><button id="backToAnalysis" type="button" hidden>← 分析モードに戻る</button></div><p class="sub">本文を選ぶと、コードをその場で付与できます。右クリックや、左のコードカードへのドラッグも使えます。</p><div id="readerScroll" class="reader-scroll"><div id="readerBody" class="reader-body"><div id="surface" class="surface" tabindex="0" aria-label="コーディングする本文"></div><aside id="codeMargin" class="code-margin" aria-label="このテキストに付与したコード" hidden></aside></div></div><div id="docNotes"></div></section>
 <section id="results" aria-label="分析モード" hidden><div id="codeMemo"></div><div id="clips"></div></section></main></div>
 <p class="foot sub">Excelは共有・閲覧用です。作業の続きには、保存したJSONの分析データを読み込んでください。共同編集には対応していません。</p></div></div>
 <div id="contextCode" class="context-menu" role="menu" aria-label="選択した本文の操作" hidden></div><dialog id="dlg"><form id="form"><h2 id="dlgTitle"></h2><div id="fields"></div><div class="inline"><button type="button" id="cancel">キャンセル</button><button class="primary" id="saveDialog">保存</button><button type="button" class="danger" id="remove" hidden>削除</button></div></form></dialog></div><script>
@@ -264,15 +275,33 @@ $('removeDemo').onclick=()=>{
 };
 function dot(color){const e=mk('span',null,'dot');e.style.backgroundColor=color;return e}
 function switchDoc(id,clip=''){hideCodeMenu();if(activeDoc!==id)$('readerScroll').scrollTop=0;activeDoc=id;mode='read';focusClip=clip;selection=null;getSelection()?.removeAllRanges();render();if(clip){$('surface').querySelector('[data-focused]')?.scrollIntoView({block:'nearest'});}}
-function showResults(id=''){hideCodeMenu();mode='results';filter=id;selection=null;render();}
+let analysisReturn=null;
+function showResults(id=''){analysisReturn=null;focusClip='';hideCodeMenu();mode='results';filter=id;selection=null;render();}
+function viewSourceFromAnalysis(clip){
+ analysisReturn={clipId:clip.id,filter,top:window.scrollY,left:$('clips').querySelector('.excerpt-scroll')?.scrollLeft||0};
+ switchDoc(clip.doc,clip.id);
+ $('backToAnalysis').focus({preventScroll:true});
+}
+function returnToAnalysis(){
+ const previous=analysisReturn;
+ if(!previous){showResults(filter);return;}
+ showResults(previous.filter);
+ const table=$('clips').querySelector('.excerpt-scroll');
+ const origin=Array.from($('clips').querySelectorAll('[data-source-clip]')).find(b=>b.dataset.sourceClip===previous.clipId);
+ if(table)table.scrollLeft=previous.left;
+ window.scrollTo({top:previous.top,behavior:'instant'});
+ (origin||$('tabClips')).focus({preventScroll:true});
+}
+$('backToAnalysis').onclick=returnToAnalysis;
 function render(){
+ $('backToAnalysis').hidden=mode!=='read'||!analysisReturn;
  $('reading').hidden=mode!=='read';$('results').hidden=mode!=='results';document.querySelector('.docs').hidden=mode==='results';
  $('tabRead').setAttribute('aria-selected',mode==='read');$('tabClips').setAttribute('aria-selected',mode==='results');
  $('allClips').hidden=mode!=='results';$('addCategory').hidden=mode!=='read';
  $('allClips').setAttribute('aria-pressed',String(mode==='results'&&!filter));
  const demo=demoTargets();$('removeDemo').hidden=!demo.docs.size&&!demo.codes.size;
  $('docs').replaceChildren();
- for(const d of data.docs){const row=mk('div',null,'row');const b=button(d.title,()=>switchDoc(d.id),(d.id===activeDoc?'active':''));const e=button('…',()=>docEdit(d));e.setAttribute('aria-label',d.title+'の設定');row.append(b,e);$('docs').append(row)}
+ for(const d of data.docs){const row=mk('div',null,'row data-row'+(d.id===activeDoc?' is-active':''));const b=button(d.title,()=>switchDoc(d.id),(d.id===activeDoc?'active':''));const e=button('…',()=>docEdit(d),'data-settings');e.setAttribute('aria-label',d.title+'の設定');row.append(b,e);$('docs').append(row)}
  if(!data.docs.length)$('docs').append(mk('div','テキストはまだありません。','empty'));
  $('codes').replaceChildren();const groups=new Map(categoryNames().map(c=>[c,[]]));
  for(const c of data.codes){if(!groups.has(c.cat))groups.set(c.cat,[]);groups.get(c.cat).push(c)}
@@ -292,7 +321,7 @@ function render(){
  if(!data.codes.length)$('codes').append(mk('div','コードはまだありません。','empty'));
  if(data.codes.length&&!groups.has('')){const u=mk('div','ここにドロップして未分類にする','code-group uncategorized-target');u.dataset.cardCategory='';u.hidden=true;$('codes').append(u);}
  if(mode==='read')drawText();else drawResults();
- updateSel();
+ 
 }
 function drawText(){
  const d=docBy(activeDoc), box=$('surface'), margin=$('codeMargin'), scroll=$('readerScroll'), keep=scroll.scrollTop;
@@ -379,7 +408,7 @@ function clearFocusedClip(){
  $('docNotes').replaceChildren();
 }
 document.addEventListener('click',e=>{
- if(focusClip&&!e.target.closest('.margin-label,#docNotes,dialog,#contextCode'))clearFocusedClip();
+ if(focusClip&&!e.target.closest('.margin-label,#docNotes,dialog,#contextCode,[data-source-clip]'))clearFocusedClip();
 });
 function editCodeColor(id){
  const c=codeBy(id);if(!c||$('dlg').open)return;
@@ -394,7 +423,7 @@ function drawResults(){
   filter='';$('allClips').setAttribute('aria-pressed','true');
  }
  $('codeMemo').replaceChildren();
- const c=filter.startsWith('code:')?codeBy(filter.slice(5)):null;if(c){const h=mk('p',null,'inline');const title=mk('span',c.cat?c.cat+' / '+c.name:c.name,'pill');title.prepend(dot(paletteColor(c.color)));h.append(title,button('コードメモを編集',()=>codeEdit(c)));$('codeMemo').append(h);if(c.memo)$('codeMemo').append(mk('p',c.memo,'memo'))}
+ const c=filter.startsWith('code:')?codeBy(filter.slice(5)):null;if(c){const h=mk('p',null,'inline');const title=mk('span',c.cat?c.cat+' / '+c.name:c.name,'pill');title.prepend(dot(paletteColor(c.color)));h.append(title,button('コードメモを編集',()=>codeEdit(c),'code-memo-edit'));$('codeMemo').append(h);if(c.memo)$('codeMemo').append(mk('p',c.memo,'memo'))}
  $('clips').replaceChildren();const all=data.clips.filter(x=>!filter||(filter.startsWith('cat:')?codeBy(x.code).cat===filter.slice(4):x.code===filter.slice(5)));$('clips').append(mk('p',all.length+'件の抜粋'+(all.length?'　右クリックでコードを外す':'') ,'sub'));
  if(all.length)$('clips').append(clipTable(all));else $('clips').append(mk('p','該当する抜粋はまだありません。','empty'));
 }
@@ -408,7 +437,7 @@ function clipTable(items){
  head.append(hr);table.append(head,body);wrapper.append(table);
  for(const x of items){
   const d=docBy(x.doc),c=codeBy(x.code),tr=mk('tr');
-  const code=mk('td',null,'code-name-cell'),excerpt=mk('td'),memo=mk('td'),name=mk('strong',c.name);
+  const code=mk('td',null,'code-name-cell'),excerpt=mk('td',null,'excerpt-cell'),memo=mk('td'),name=mk('strong',c.name);
   code.style.setProperty('--code-tint',paletteColor(c.color)+'60');
   name.prepend(dot(paletteColor(c.color)));code.append(name);
   if(c.cat)code.append(mk('div',c.cat,'sub'));
@@ -420,7 +449,8 @@ function clipTable(items){
   code.addEventListener('keydown',e=>{
    if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10'))openAnalysisMenu(e,x,code,true);
   });
-  excerpt.append(mk('div',d.text.slice(x.start,x.end),'excerpt'),mk('div',d.title,'sub'),button('原文を見る',()=>switchDoc(x.doc,x.id)));
+  const source=button('原文を見る',()=>viewSourceFromAnalysis(x));source.dataset.sourceClip=x.id;
+  excerpt.append(mk('div',d.text.slice(x.start,x.end),'excerpt'),mk('div',d.title,'sub'),source);
   memo.append(inlineMemo(x));
   tr.append(code,excerpt,memo);body.append(tr);
  }
@@ -476,11 +506,7 @@ function capture(){
  const d=docBy(activeDoc);
  if(!d||end>d.text.length)return;
  const raw=d.text.slice(start,end);start+=raw.length-raw.trimStart().length;end-=raw.length-raw.trimEnd().length;
- if(end>start){selection={doc:activeDoc,start,end};updateSel();return true;}
-}
-function updateSel(){
- const d=docBy(activeDoc),s=selection?.doc===activeDoc?selection:null;
- $('selInfo').textContent=s&&d?'選択中：「'+d.text.slice(s.start,s.end).slice(0,40).replace(/\n/g,' ')+'」':'選択なし';
+ if(end>start){selection={doc:activeDoc,start,end};return true;}
 }
 function applyCode(id,s){
  const c=codeBy(id);if(!s||s.doc!==activeDoc||!c){tell('本文を選択してからコードを選んでください。');return false}
@@ -511,9 +537,9 @@ $('surface').addEventListener('pointerdown',e=>{
  }
  if(inside&&(e.button===2||(e.button===0&&e.ctrlKey))){capture();return;}
  if(inside&&e.pointerType==='mouse'&&e.button===0){capture();if(!selection)return;e.preventDefault();pointerDrag={id:e.pointerId,x:e.clientX,y:e.clientY,sel:{...selection},moved:false};$('surface').setPointerCapture(e.pointerId);return;}
- if(!inside){selection=null;updateSel();}
+ if(!inside){selection=null;}
 });
-$('surface').addEventListener('pointerup',()=>{if(!dragSelection&&getSelection()?.isCollapsed){selection=null;updateSel()}else capture()});
+$('surface').addEventListener('pointerup',()=>{if(!dragSelection&&getSelection()?.isCollapsed){selection=null;}else capture()});
 const cardCenters=()=>new Map(Array.from(document.querySelectorAll('.code-card[data-card-id]'),e=>[e.dataset.cardId,e.getBoundingClientRect()]));
 function moveCodeCard(id,category,targetId='',after=false){
  const c=codeBy(id);if(!c||id===targetId)return false;
@@ -620,7 +646,7 @@ surface.addEventListener('pointerup',e=>{
  const p=pointerDrag;if(!p||p.id!==e.pointerId)return;
  const b=p.moved?dropUnder(e):null;pointerDrag=null;ghost.hidden=true;endCodingDrag();
  if(b)applyCode(b.dataset.codeId,p.sel);
- else if(!p.moved){getSelection()?.removeAllRanges();selection=null;updateSel();}
+ else if(!p.moved){getSelection()?.removeAllRanges();selection=null;}
 });
 surface.addEventListener('lostpointercapture',()=>{pointerDrag=null;ghost.hidden=true;endCodingDrag();});
 
@@ -757,7 +783,7 @@ surface.addEventListener('dblclick',()=>requestAnimationFrame(showQuickCode));
 document.addEventListener('pointercancel',()=>{pressedText=false;});
 document.addEventListener('selectionchange',()=>{
  const sel=getSelection();
- if(cmAuto&&!cm.contains(document.activeElement)&&!pressedText&&sel?.isCollapsed){hideCodeMenu();selection=null;updateSel();}
+ if(cmAuto&&!cm.contains(document.activeElement)&&!pressedText&&sel?.isCollapsed){hideCodeMenu();selection=null;}
  if(lastSelectionInput!=='touch'||!cm.hidden&&cm.contains(document.activeElement))return;
  clearTimeout(touchTimer);
  if(sel&&!sel.isCollapsed&&surface.contains(sel.anchorNode)&&surface.contains(sel.focusNode))touchTimer=setTimeout(showQuickCode,400);
@@ -782,7 +808,7 @@ cm.addEventListener('keydown',e=>{
  if(next!==undefined){e.preventDefault();items[next]?.focus();}
 });
 window.addEventListener('resize',()=>{if(!cm.hidden)positionCodeMenu();});
-$('tabRead').onclick=()=>switchDoc(activeDoc);$('tabClips').onclick=()=>showResults(filter);$('allClips').onclick=()=>showResults();
+$('tabRead').onclick=()=>switchDoc(activeDoc);$('tabClips').onclick=returnToAnalysis;$('allClips').onclick=()=>showResults();
 const CODE_PALETTE=[
  ['ブルー','#A0BDFF'],['スカイ','#A0DFFF'],['アクア','#88E6E8'],['ミント','#9CE8C4'],['ライム','#C9ED9D'],
  ['イエロー','#FFE798'],['ピーチ','#FFC6A0'],['コーラル','#FFAEAD'],['ピンク','#F8B5DE'],['ラベンダー','#D6C0FC']
@@ -1162,7 +1188,7 @@ function openProjectFile(id){
 }
 $('projectBack').onclick=()=>{
  if(!leaveCurrentProject())return;
- hideCodeMenu();tell('');projectHomeOpen=true;drawProjects();$('projectHomeTitle').focus({preventScroll:true});
+ analysisReturn=null;hideCodeMenu();tell('');projectHomeOpen=true;drawProjects();$('projectHomeTitle').focus({preventScroll:true});
 };
 function loadProject(id){
  sessionEpoch++;key=accountKey&&id!==null?projectKey(id):null;currentProject=id;loadIssue=false;dirty=false;
@@ -1171,7 +1197,7 @@ function loadProject(id){
  getSelection()?.removeAllRanges();
  ['surface','docNotes','codeMemo','clips'].forEach(id=>$(id).replaceChildren());
  $('readerScroll').scrollTop=0;
- activeDoc='';filter='';mode='read';selection=null;focusClip='';tell('');
+ activeDoc='';filter='';mode='read';selection=null;focusClip='';analysisReturn=null;tell('');
  data=blankAnalysis();
  if(key){
   try{
