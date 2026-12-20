@@ -220,10 +220,15 @@ body.coding-drag #contextCode{visibility:hidden}
 .account-options{position:absolute;z-index:25;right:0;top:calc(100% + 5px);min-width:185px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px;box-shadow:0 4px 16px #10244224}
 .account-options button{display:block;width:100%;text-align:left;border:0;white-space:nowrap}
 @media(max-width:570px){.account-options{right:auto;left:0}}
+/* One mark for the login and workspace titles. */
+.brand-title{display:flex;align-items:center;gap:10px}
+.brand-title .auth-logo{flex:none;width:38px;height:38px;border-radius:9px}
+.brand-title .auth-logo svg{display:block;width:25px;height:25px}
+header .brand-title .auth-logo{width:34px;height:34px}
+header .brand-title .auth-logo svg{width:22px;height:22px}
 </style><div class="auth-page" id="authPage">
 <main class="auth-card" aria-labelledby="loginBrand">
- <div class="auth-logo" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="22" height="24" rx="4"/><path d="M10 10h12M10 16h12M10 22h8"/><path d="M7.5 16h4" stroke-width="4"/></svg></div>
- <h1 id="loginBrand">Code &amp; Context</h1><p class="sub">実践研究のための質的分析ツール</p>
+ <h1 id="loginBrand" class="brand-title"><span class="auth-logo" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="22" height="24" rx="4"/><path d="M10 10h12M10 16h12M10 22h8"/><path d="M7.5 16h4" stroke-width="4"/></svg></span><span>Code &amp; Context</span></h1><p class="sub">実践研究のための質的分析ツール</p>
  <h2 id="authHeading">ログイン</h2>
  <form id="authForm">
   <div id="userNameRow" hidden><label>ユーザー名<input id="authName" type="text" autocomplete="nickname" maxlength="40"></label></div>
@@ -235,7 +240,7 @@ body.coding-drag #contextCode{visibility:hidden}
  <div id="verifyTools" class="inline" hidden><button id="authCheck" type="button">確認済みかチェック</button><button id="authResend" type="button">メールを再送</button><button id="authCancel" type="button">ログアウト</button></div>
  <div id="authStatus" role="status" aria-live="polite" class="status">ログイン機能を読み込んでいます…</div>
  <p class="auth-local sub">認証には Firebase を使用します。研究データは標準ではこのブラウザ内にのみ保存します。端末間同期をオンにしたプロジェクトだけ、分析データを Firebase に保存します。</p>
-</main></div><div id="appShell" hidden><header><div><h1>Code &amp; Context</h1><div class="caption">実践研究のための質的分析ツール</div></div><div class="actions app-actions"><button id="projectBack" type="button" hidden>プロジェクト一覧</button><button id="backup">分析データを保存</button><button id="restore">分析データを読み込む</button><button id="xlsx" class="primary">Excel出力 (.xlsx)</button><details id="accountMenu" class="account-menu"><summary id="accountLabel">アカウント</summary><div class="account-options"><button id="changeDisplayName" type="button">ユーザー名を変更</button><button id="authLogout" type="button">ログアウト</button></div></details><dialog id="profileDialog" aria-labelledby="profileTitle"><form id="profileForm"><h2 id="profileTitle">ユーザー名を変更</h2><label>ユーザー名<input id="profileName" autocomplete="nickname" maxlength="40" required></label><p id="profileMessage" class="sub" role="status"></p><div class="inline"><button id="profileCancel" type="button">キャンセル</button><button id="profileSave" class="primary" type="submit">保存</button></div></form></dialog></div></header>
+</main></div><div id="appShell" hidden><header><div><h1 class="brand-title"><span class="auth-logo" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="22" height="24" rx="4"/><path d="M10 10h12M10 16h12M10 22h8"/><path d="M7.5 16h4" stroke-width="4"/></svg></span><span>Code &amp; Context</span></h1><div class="caption">実践研究のための質的分析ツール</div></div><div class="actions app-actions"><button id="projectBack" type="button" hidden>プロジェクト一覧</button><button id="backup">分析データを保存</button><button id="restore">分析データを読み込む</button><button id="xlsx" class="primary">Excel出力 (.xlsx)</button><details id="accountMenu" class="account-menu"><summary id="accountLabel">アカウント</summary><div class="account-options"><button id="changeDisplayName" type="button">ユーザー名を変更</button><button id="authLogout" type="button">ログアウト</button></div></details><dialog id="profileDialog" aria-labelledby="profileTitle"><form id="profileForm"><h2 id="profileTitle">ユーザー名を変更</h2><label>ユーザー名<input id="profileName" autocomplete="nickname" maxlength="40" required></label><p id="profileMessage" class="sub" role="status"></p><div class="inline"><button id="profileCancel" type="button">キャンセル</button><button id="profileSave" class="primary" type="submit">保存</button></div></form></dialog></div></header>
 <div class="wrap"><details class="banner app-guide"><summary>使い方</summary>
 <ol>
 <li><strong>プロジェクトを開く：</strong>一覧から新規作成するか、既存のプロジェクトを開きます。</li>
