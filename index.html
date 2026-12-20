@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Code &amp; Context</title><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firestore.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'"><style>
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Code &amp; Context</title><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'"><link rel="icon" href="./icon.svg" type="image/svg+xml"><style>
 :root{font:16px system-ui,"Hiragino Sans",sans-serif;color:#182839;background:#f0f3f7;--blue:#2850af;--line:#dce3ee;--mut:#516276}
 *{box-sizing:border-box}body{margin:0}header{padding:22px clamp(16px,4vw,58px);background:#152c4d;color:white;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:center}h1{font-size:1.7rem;margin:0 0 6px}p{margin:.45rem 0;line-height:1.6}.caption{color:#cddbf1}.actions,.inline,.tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}button,input,select,textarea{font:inherit}button{background:white;color:#1a365d;border:1px solid #c7d3e3;border-radius:8px;padding:8px 12px;cursor:pointer}button:hover{background:#e8eefb}button:focus-visible,select:focus-visible{outline:3px solid #7197ed;outline-offset:2px}.primary{background:var(--blue);color:white;border-color:var(--blue)}.primary:hover{background:#20438f}.sub{font-size:.88rem;color:var(--mut)}.wrap{max-width:1510px;margin:auto;padding:18px clamp(12px,3vw,38px) 36px}.banner{padding:9px 12px;margin-bottom:14px;font-size:.9rem;border-radius:9px;background:#e5edf9;color:#304769}.tabs{margin-bottom:12px}.tabs [aria-selected=true]{background:#dce8fc;border-color:#a4bae4;font-weight:700}.layout{display:grid;grid-template-columns:minmax(185px,220px) minmax(350px,1fr) minmax(218px,285px);gap:14px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px;min-width:0}.panel h2{font-size:1.05rem;margin:0 0 12px;color:#173357}.split{display:flex;gap:8px;align-items:center;justify-content:space-between}.row{display:flex;gap:5px;margin:5px 0;align-items:center}.row button:first-child{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}.row button.active{background:#e7eefc;border-color:#86a0d5;font-weight:700}.dot{width:12px;height:12px;display:inline-block;border-radius:50%;margin-right:7px;border:1px solid #64748b66;vertical-align:baseline}.group{margin:16px 0 3px;font-size:.83rem;font-weight:700;color:#536783}.surface{white-space:pre-wrap;overflow-wrap:anywhere;min-height:240px;line-height:1.9;padding:14px;border:1px solid var(--line);border-radius:9px;margin:12px 0 0;user-select:text;-webkit-user-select:text}.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.toolbar select{max-width:100%}select,input:not([type=color]),textarea{border:1px solid #b8c9e0;border-radius:7px;padding:8px;color:#172b43;background:white;min-width:0}.clip{border:1px solid var(--line);border-left:5px solid #597dbe;border-radius:8px;padding:12px;margin-top:12px}.excerpt{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:.6rem 0;font-weight:550}.memo{white-space:pre-wrap;overflow-wrap:anywhere;color:#465970}.pill{border:1px solid var(--line);border-radius:100px;padding:3px 8px;font-size:.86rem}.status{min-height:1.4em;color:#22478d;font-size:.9rem;margin:.55rem 0}.empty{color:#586a7f;padding:9px 0}.danger{color:#9b293c}dialog{padding:22px;border:1px solid var(--line);border-radius:12px;width:min(540px,calc(100% - 24px));max-height:90vh}dialog::backdrop{background:#10244270}dialog h2{margin-top:0;font-size:1.15rem}label{display:grid;gap:5px;margin:10px 0}textarea{resize:vertical;min-height:110px}.bar{overflow-wrap:anywhere}summary{cursor:pointer}details{margin-top:14px}.foot{margin-top:16px}.sourcelist{max-height:55vh;overflow:auto}[hidden]{display:none!important}
 @media(max-width:900px){.layout{grid-template-columns:minmax(150px,1fr) minmax(340px,2.6fr)}.codepanel{grid-column:1/-1}}@media(max-width:570px){.layout{display:flex;flex-direction:column}.layout>.panel{width:100%}.sourcelist{max-height:160px}.workspace{order:2}.codepanel{order:3}.wrap{padding-top:12px}.surface{min-height:140px}.panel{padding:12px}.actions button{font-size:.88rem}}
@@ -236,69 +236,33 @@ header .brand-title .auth-logo{width:34px;height:34px}
 header .brand-title .auth-logo svg{width:22px;height:22px}
 .project-list-note{margin:.8rem 0;color:var(--mut);font-size:.84rem}
 .delete-warning{margin:.75rem 0;padding:.6rem .75rem;background:#fff2f2;color:#821b30;border-radius:7px}
-</style><div class="auth-page" id="authPage">
-<main class="auth-card" aria-labelledby="loginBrand">
- <h1 id="loginBrand" class="brand-title"><span class="auth-logo" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="22" height="24" rx="4"/><path d="M10 10h12M10 16h12M10 22h8"/><path d="M7.5 16h4" stroke-width="4"/></svg></span><span>Code &amp; Context</span></h1><p class="sub">実践研究のための質的分析ツール</p>
- <h2 id="authHeading">ログイン</h2>
- <form id="authForm">
-  <div id="userNameRow" hidden><label>ユーザー名<input id="authName" type="text" autocomplete="nickname" maxlength="40"></label></div>
- <label>メールアドレス<input id="authEmail" type="email" autocomplete="username" maxlength="254" required></label>
-  <div id="passwordRow"><label>パスワード<input id="authPassword" type="password" autocomplete="current-password" maxlength="256" required></label></div>
-  <button class="primary" id="authSubmit" disabled>ログイン</button>
- </form>
- <div id="authLinks" class="inline"><button id="authSwitch" type="button" disabled>新規登録</button><button id="authReset" type="button" disabled>パスワードを忘れた</button></div>
- <div id="verifyTools" class="inline" hidden><button id="authCheck" type="button">確認済みかチェック</button><button id="authResend" type="button">メールを再送</button><button id="authCancel" type="button">ログアウト</button></div>
- <div id="authStatus" role="status" aria-live="polite" class="status">ログイン機能を読み込んでいます…</div>
- <p class="auth-local sub">研究データはこのブラウザに保存されます。同期をオンにしたプロジェクトだけ、クラウドにも保存されます。</p>
-</main></div><div id="appShell" hidden><header><div><h1 class="brand-title"><span class="auth-logo" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="22" height="24" rx="4"/><path d="M10 10h12M10 16h12M10 22h8"/><path d="M7.5 16h4" stroke-width="4"/></svg></span><span>Code &amp; Context</span></h1><div class="caption">実践研究のための質的分析ツール</div></div><div class="actions app-actions"><button id="projectBack" type="button" hidden>プロジェクト一覧</button><button id="backup">バックアップを保存</button><button id="restore">バックアップを読み込む</button><button id="xlsx" class="primary">Excel出力 (.xlsx)</button><details id="accountMenu" class="account-menu"><summary id="accountLabel">アカウント</summary><div class="account-options"><button id="changeDisplayName" type="button">ユーザー名を変更</button><button id="authLogout" type="button">ログアウト</button></div></details><dialog id="profileDialog" aria-labelledby="profileTitle"><form id="profileForm"><h2 id="profileTitle">ユーザー名を変更</h2><label>ユーザー名<input id="profileName" autocomplete="nickname" maxlength="40" required></label><p id="profileMessage" class="sub" role="status"></p><div class="inline"><button id="profileCancel" type="button">キャンセル</button><button id="profileSave" class="primary" type="submit">保存</button></div></form></dialog></div></header>
-<div class="wrap"><details id="appGuide" class="banner app-guide" hidden><summary>使い方</summary>
+.app-mark{flex:none;border-radius:8px}.projectbar #renameAnalysis{font-size:.82rem;padding:4px 8px}.projectbar #storageState{margin-left:auto}#replaceAnalysisStatus:empty{display:none}
+</style><div id="appShell"><header><div><h1 class="brand-title"><img class="app-mark" src="./icon.svg" width="36" height="36" alt=""><span>Code &amp; Context</span></h1><div class="caption">実践研究のための質的分析ツール</div></div><div class="actions app-actions"><button id="newAnalysis" type="button">新しい分析</button><button id="backup" type="button">バックアップを保存</button><button id="restore" type="button">バックアップを読み込む</button><button id="xlsx" class="primary" type="button">Excel出力 (.xlsx)</button></div></header>
+<div class="wrap"><details id="appGuide" class="banner app-guide"><summary>使い方</summary>
 <ol>
-<li><strong>プロジェクトを開く：</strong>初めてなら「デモプロジェクト」で、データ・コード・抜粋を試せます。「＋ 新規プロジェクト」は空から始まります。</li>
-<li><strong>データを読み込む：</strong>「コーディング」の左にある「データ一覧」で、テキスト・Word（.docx）・Excel（.xlsx）を読み込むか、ファイルをドロップします。「追加」から直接貼り付けることもできます。</li>
-<li><strong>コードを付ける：</strong>本文を選択すると、その場で新規コードや既存コードを付けられます。右クリックや、選んだ本文をコードカードへドラッグする方法も使えます。本文の右に付けたコードが表示され、右クリックで色の変更やその箇所のコードの取り外しができます。</li>
-<li><strong>抜粋を比べる：</strong>「コード別分析」は左のコード・カテゴリで絞り込み、「データ別分析」は左の「データ一覧」で切り替えます。「マトリックス」はコード×データで見比べる画面です。セルを押すと表示する抜粋を選べます。「解釈・メモ」はその場で編集でき、「原文を見る」から文脈を確認できます。</li>
-<li><strong>バックアップ・Excel出力：</strong>普段の作業は自動で保存されます。「バックアップを保存」は、原文・コード・抜粋・メモを含む控え（JSON）を手元に残すためのボタンです。「バックアップを読み込む」は、確認後に今開いているプロジェクトをその控えで置き換えます。全プロジェクトの一括保存・読み込みは、プロジェクト一覧からできます。「Excel出力」は閲覧・共有用です。コード別分析・データ別分析・マトリックスのほか、原文やメモも含むので、共有前に内容を確認してください。</li>
+<li><strong>データを読み込む：</strong>「コーディング」の左の「データ一覧」で、テキスト・Word（.docx）・Excel（.xlsx）を読み込むか、ファイルをドロップします。「本文を貼り付け」から直接入力することもできます。</li>
+<li><strong>コードを付ける：</strong>本文を選ぶと、その場で新規コードや既存コードを付けられます。右クリックや、選択した本文をコードカードにドラッグする方法も使えます。</li>
+<li><strong>抜粋を比べる：</strong>「コード別分析」「データ別分析」「マトリックス」で比較できます。「コードメモ」はコード全体、「解釈・メモ」は個々の抜粋について記入する欄です。</li>
+<li><strong>保存・引き継ぎ：</strong>作業中の分析は1件だけ、このブラウザに自動保存されます。別端末で続けるときや別の研究に切り替えるときは、「バックアップを保存」で .coc ファイルを作り、「バックアップを読み込む」から開いてください。旧版の .json も読み込めます。「Excel出力」は閲覧・共有用です。</li>
 </ol>
-<p class="guide-note"><strong>保存と同期：</strong>標準は作業したブラウザ内への保存です。他の端末でも使うプロジェクトだけ、新規作成時に「端末間で同期する」を選ぶか、一覧で1件選択して「端末間で同期…」を押します。一度オンにすると以後は自動で、同じアカウントの別端末にも表示されます。同期したデータ（原文・コード・抜粋・メモ）は Firebase（東京）に保存されます。クラウド保存が許可されたデータだけを同期し、大事な作業は別途バックアップしてください。</p>
-<p>同期済みのプロジェクトも、一覧でチェックを入れて「選択したプロジェクトを削除」から削除できます。同期済みのものは、クラウドと同期中の全端末から削除されます。オフラインだった端末には次回オンラインで開いたときに反映されます。未同期の変更がある端末では、別の控えとして残ります。書き出したバックアップや別プロジェクトには影響しません。</p>
-<p><strong>アカウント：</strong>右上の名前から、ユーザー名の変更やログアウトができます。</p>
+<p class="guide-note"><strong>データの取り扱い：</strong>ログインや端末間同期はなく、研究データを外部サーバーに送信しません。ブラウザのデータを消すと、保存済みの分析も消えます。重要な分析はバックアップを取り、共有ブラウザでの機密データの取り扱いに注意してください。バックアップやExcelには原文・メモが含まれます。</p>
 </details>
+<div class="projectbar"><strong id="currentProjectName" class="current-name" tabindex="-1">未タイトルの分析</strong><button id="renameAnalysis" type="button">名前を変更</button><span id="storageState" class="sub">このブラウザに自動保存</span></div>
 <div id="msg" class="status" role="status"></div>
-<section id="projectHome" class="panel project-home" aria-labelledby="projectHomeTitle" hidden>
- <div class="file-top"><div><h2 id="projectHomeTitle" tabindex="-1">研究プロジェクト</h2><p class="sub">プロジェクトを選ぶと、その研究の分析が開きます。</p></div><div class="project-tools"><button id="projectNew" class="primary" type="button">＋ 新規プロジェクト</button><button id="allBackup" type="button">全プロジェクトを保存</button><button id="allRestore" type="button">一括データを読み込む</button><input id="allJson" type="file" accept=".json,application/json" hidden></div></div>
- <div class="project-list-note">
-  <p><strong>削除：</strong>「端末間同期」のプロジェクトはすべての同期先から、「この端末のみ」のプロジェクトはこのブラウザからだけ消えます。</p>
-  <p><strong>バックアップ：</strong>「全プロジェクトを保存」でまとめて控え（JSON）を取れます。別端末でまだ開いたことがない同期プロジェクトは、一度開いてから保存してください。</p>
- </div>
- <div class="project-tools project-selection-tools" aria-label="選択したプロジェクトの操作">
-  <button id="renameSelectedProject" type="button" hidden>プロジェクト名を変更</button>
-  <button id="syncSelectedProject" type="button" hidden>端末間で同期…</button>
-  <button id="deleteSelectedProjects" class="danger" type="button" disabled>選択したプロジェクトを削除</button>
- </div>
- <ul id="projectFiles" class="project-files"></ul>
- <p id="projectEmpty" class="empty project-empty" hidden>プロジェクトがありません。「新規プロジェクト」から始められます。</p>
- <dialog id="syncProjectDialog" aria-labelledby="syncProjectTitle" aria-describedby="syncProjectNotice">
-  <h2 id="syncProjectTitle">端末間同期をオンにしますか？</h2>
-  <p id="syncProjectName"></p>
-  <p id="syncProjectNotice">このプロジェクトの原文・コード・抜粋・メモを Firebase（東京）に保存します。クラウド保存が許可されたデータだけを同期してください。</p>
-  <div class="inline"><button id="cancelProjectSync" type="button" autofocus>キャンセル</button><button id="confirmProjectSync" class="primary" type="button">同期をオンにする</button></div>
- </dialog>
- <dialog id="deleteProjectsDialog" aria-labelledby="deleteProjectsTitle" aria-describedby="deleteProjectsNotice deleteCloudWarning">
-  <h2 id="deleteProjectsTitle"></h2>
-  <p id="deleteProjectsNotice">選択したプロジェクトのテキスト、コード、メモも削除されます。元に戻せません。</p>
-  <p id="deleteCloudWarning" class="delete-warning" hidden></p>
-  <ul id="deleteProjectNames"></ul>
-  <div class="inline"><button id="cancelProjectDeletion" type="button" autofocus>キャンセル</button><button id="deleteProjectsConfirm" type="button">削除する</button></div>
- </dialog>
-</section>
-<div id="projectEditor" hidden><div id="projectBar" class="projectbar"><strong id="currentProjectName" class="current-name" tabindex="-1"></strong><span id="cloudState" class="sub"></span><div class="project-tools"><button id="cloudUpload" type="button" hidden>競合した版を確認</button></div></div>
+<div id="projectEditor">
 <div class="tabs workspace-tabs" role="group" aria-label="作業画面の切り替え"><button type="button" id="tabRead" aria-pressed="true">コーディング</button><button type="button" id="byCode" aria-pressed="false">コード別分析</button><button type="button" id="byData" aria-pressed="false">データ別分析</button><button type="button" id="byMatrix" aria-pressed="false">マトリックス</button></div>
-<div class="layout" id="analysisLayout"><div class="sidebar" id="analysisSidebar"><aside id="textPanel" class="panel docs"><div class="split"><h2>データ一覧</h2><button id="addDoc">追加</button></div><div id="docs" class="sourcelist"></div><div class="inline" style="margin-top:10px"><button id="removeDemo">デモデータを削除</button></div><div id="textDrop" class="file-drop"><p class="sub">ここにファイルをドロップ</p><button id="loadText" type="button">ファイルを読み込む</button><p class="sub">.txt（UTF-8）・.docx・.xlsx</p></div><input type="file" id="txt" accept=".txt,.docx,.xlsx" multiple hidden><input type="file" id="json" accept=".json,application/json" hidden></aside>
+<div class="layout" id="analysisLayout"><div class="sidebar" id="analysisSidebar"><aside id="textPanel" class="panel docs"><div class="split"><h2>データ一覧</h2><button id="addDoc">本文を貼り付け</button></div><div id="docs" class="sourcelist"></div><div class="inline" style="margin-top:10px"><button id="removeDemo">デモデータを削除</button></div><div id="textDrop" class="file-drop"><p class="sub">ここにファイルをドロップ</p><button id="loadText" type="button">ファイルを読み込む</button><p class="sub">.txt（UTF-8）・.docx・.xlsx</p></div><input type="file" id="txt" accept=".txt,.docx,.xlsx" multiple hidden><input type="file" id="json" accept=".coc,.json" hidden><div class="inline"><button id="loadDemo" type="button" hidden>デモを試す</button></div></aside>
 <aside id="codePanel" class="panel codepanel" aria-label="コード一覧"><h2>コード一覧</h2><div class="code-actions"><button id="addCode" type="button">＋新規コード</button><button id="addCategory" type="button">＋新規カテゴリ</button></div><p id="codeListHint" class="sub">コード名をクリックして変更。カードをドラッグして並べ替え・カテゴリ移動ができます。</p><button id="allClips" type="button" hidden>すべてのコードを表示</button><div id="codes"></div></aside></div><main class="panel workspace"><section id="reading"><div class="reading-heading"><h2 id="docTitle"></h2><button id="backToAnalysis" type="button" hidden>← コード別分析に戻る</button></div><p class="sub">本文を選ぶと、コードをその場で付与できます。右クリックや、左のコードカードへのドラッグも使えます。</p><div id="readerScroll" class="reader-scroll"><div id="readerBody" class="reader-body"><div id="surface" class="surface" tabindex="0" aria-label="コーディングする本文"></div><aside id="codeMargin" class="code-margin" aria-label="このテキストに付与したコード" hidden></aside></div></div><div id="docNotes"></div></section>
 <section id="results" aria-label="分析結果" hidden>
 
 <div id="analysisDataControls" class="analysis-data-controls" hidden></div><div id="codeMemo"></div><div id="clips"></div></section></main></div>
-<p class="foot sub">Excelは共有・閲覧用です。作業の続きには、「バックアップを読み込む」から保存したJSONを選んでください。共同編集には対応していません。</p></div></div>
+<p class="foot sub">Excelは閲覧・共有用です。別のブラウザで作業を続けるには、.coc のバックアップを使ってください。</p></div></div>
+<dialog id="replaceAnalysisDialog" aria-labelledby="replaceAnalysisTitle">
+<h2 id="replaceAnalysisTitle">現在の分析を置き換えますか？</h2><p id="replaceAnalysisNote"></p>
+<p id="replaceAnalysisStatus" class="sub" role="status"></p>
+<div class="inline"><button type="button" id="replaceCancel" autofocus>キャンセル</button><button type="button" id="replaceBackup">今のバックアップを保存</button><button type="button" id="replaceConfirm" class="danger">置き換える</button></div>
+</dialog>
+<dialog id="backupChoice" aria-labelledby="backupChoiceTitle"><form id="backupChoiceForm"><h2 id="backupChoiceTitle">読み込む分析を選ぶ</h2><label>このバックアップに含まれる分析<select id="backupEntries" required></select></label><div class="inline"><button type="button" id="backupChoiceCancel">キャンセル</button><button class="primary" type="submit">次へ</button></div></form></dialog>
 <div id="contextCode" class="context-menu" role="menu" aria-label="選択した本文の操作" hidden></div><dialog id="matrixChoice" aria-labelledby="matrixChoiceTitle" aria-describedby="matrixChoiceMeta"><form id="matrixChoiceForm">
 <h2 id="matrixChoiceTitle">表示する抜粋を選ぶ</h2><p id="matrixChoiceMeta" class="sub"></p>
 <div id="matrixOptions" role="radiogroup" aria-label="表示する抜粋"></div>
@@ -308,7 +272,9 @@ header .brand-title .auth-logo svg{width:22px;height:22px}
 
 'use strict';
 const $=id=>document.getElementById(id), mk=(tag,s,cl)=>{const e=document.createElement(tag);if(s!=null)e.textContent=s;if(cl)e.className=cl;return e}, button=(s,fn,cl)=>{const e=mk('button',s,cl);e.type='button';e.onclick=fn;return e};
-let key=null,accountKey=null,sessionEpoch=0,currentProject='legacy',projectList=[],dirty=false,loadIssue=false,catalogIssue=false,projectHomeOpen=true;const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,11), flat=s=>s.replace(/\r\n?/g,'\n');
+const key='code-and-context:local-workspace-v1', WORKSPACE='code-and-context-workspace';
+let sessionEpoch=0,dirty=false,loadIssue=false,lastRaw=null,analysisName='未タイトルの分析';
+const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,11), flat=s=>s.replace(/\r\n?/g,'\n');
 const sample=()=>{
  const docs=[{id:'d1',title:'例：授業後の自由記述 A',text:'最初は何を言えばいいか分からず、しばらく黙ってしまった。\n\nペアの相手が先に例を言ってくれて、自分も似た表現で話し始められた。'}, {id:'d2',title:'例：授業後の自由記述 B',text:'考える時間があったので、最初の一文を準備できた。\n\nでも、相手に聞き返されたときは、日本語で言い直してしまった。'}];
  const codes=[{id:'c1',name:'話し始めの難しさ',cat:'つまずき',color:'#f8ce87',memo:'話す前に、内容や表現が浮かばない場面。'},{id:'c2',name:'話し始めを支えるもの',cat:'支え',color:'#a8dec7',memo:''}];
@@ -325,16 +291,11 @@ function valid(p){
 let data={v:1,docs:[],codes:[],clips:[],categories:[]},activeDoc='',filter='',mode='read',selection=null,focusClip='';
 function tell(s){$('msg').textContent=s;}
 function persistAnalysis(){
- if(!key||loadIssue)return false;
+ if(loadIssue)return false;
  try{
-  const raw=localStorage.getItem(catalogKey());
-  if(raw!==null&&!JSON.parse(raw).projects.some(p=>p.id===currentProject))return false;
-  if(cloudItem(currentProject)?.cloudId)localStorage.setItem(pendingKey(currentProject),'1');
-  localStorage.setItem(key,JSON.stringify(data));dirty=false;
-  scheduleCloud(currentProject);
-  if(cloudItem(currentProject)?.cloudId)updateCloudControls();
-  try{localStorage.setItem(projectModifiedKey(currentProject),String(Date.now()));}catch{}
-  return true;
+  if(localStorage.getItem(key)!==lastRaw)return false;
+  const next=JSON.stringify({format:WORKSPACE,v:1,name:analysisName,data});
+  localStorage.setItem(key,next);lastRaw=next;dirty=false;return true;
  }catch{return false;}
 }
 function save(s){if(!key)return;dirty=true;if(persistAnalysis())tell(s);else tell(s+' 自動保存できません。バックアップを保存してください。');}
@@ -405,7 +366,7 @@ function render(){
  $('allClips').hidden=mode!=='results';$('addCategory').hidden=mode!=='read';
  $('codeListHint').textContent=(mode==='read'?'コード名をクリックして変更（Enterで保存）。':'コード名をクリックして抜粋を表示。')+' カードはドラッグで移動できます。';
  $('allClips').setAttribute('aria-pressed',String(mode==='results'&&!filter));
- const demo=demoTargets();$('removeDemo').hidden=byData||(!demo.docs.size&&!demo.codes.size);
+ const demo=demoTargets();$('removeDemo').hidden=byData||(!demo.docs.size&&!demo.codes.size);$('loadDemo').hidden=byData||hasWork();
  $('docs').replaceChildren();
  for(const d of data.docs){
   const selected=d.id===(byData?analysisDoc:activeDoc);
@@ -440,7 +401,7 @@ function drawText(){
  const d=docBy(activeDoc), box=$('surface'), margin=$('codeMargin'), scroll=$('readerScroll'), keep=scroll.scrollTop;
  box.replaceChildren();margin.replaceChildren();margin.style.minHeight='';$('docNotes').replaceChildren();$('docTitle').textContent=d?.title||'テキストを追加';
  scroll.hidden=!d;margin.hidden=true;$('readerBody').classList.remove('has-codes');
- if(!d){box.hidden=true;$('docNotes').append(mk('p','左の「追加」から貼り付けるか、テキスト・Word・Excelのファイルを読み込めます。','empty'));return}
+ if(!d){box.hidden=true;$('docNotes').append(mk('p','左の「本文を貼り付け」から入力するか、テキスト・Word・Excelのファイルを読み込めます。','empty'));return}
  box.hidden=false;const clips=data.clips.filter(x=>x.doc===d.id),points=[...new Set([0,d.text.length,...clips.flatMap(x=>[x.start,x.end])])].sort((a,b)=>a-b);
  for(let i=0;i<points.length-1;i++){const s=points[i],e=points[i+1],covers=clips.filter(x=>x.start<=s&&x.end>=e);
   const node=mk('span',d.text.slice(s,e));node.dataset.start=s;node.dataset.end=e;
@@ -1289,7 +1250,7 @@ function chooseRows(book,filename){
 }
 const fileDropPanel=$('textPanel');
 const carriesFiles=e=>Array.from(e.dataTransfer?.types||[]).includes('Files');
-const canDropFiles=()=>!!key&&!projectHomeOpen&&mode==='read'&&!$('dlg').open&&!$('loadText').disabled;
+const canDropFiles=()=>!!key&&mode==='read'&&!$('dlg').open&&!$('loadText').disabled;
 function clearFileDrop(){fileDropPanel.classList.remove('file-drag-active');}
 for(const type of ['dragenter','dragover'])fileDropPanel.addEventListener(type,e=>{
  if(!carriesFiles(e))return;
@@ -1314,7 +1275,7 @@ async function importTextFiles(f){
  if(file.size>25*1024*1024)throw Error('25 MB以下のファイルを選んでください。');
  const ext=file.name.split('.').pop().toLowerCase(), name=file.name.replace(/\.[^.]+$/,'');
  if(ext==='xlsx'){
- const book=await readWorkbook(file);if(epoch!==sessionEpoch||projectHomeOpen)return;const selected=await chooseRows(book,file.name);if(selected?.length)out.push(...selected);continue;
+ const book=await readWorkbook(file);if(epoch!==sessionEpoch)return;const selected=await chooseRows(book,file.name);if(selected?.length)out.push(...selected);continue;
  }
  let s;if(ext==='docx'){const read=await officeZip(file);const word=await read('word/document.xml');if(!word)throw Error('Wordの本文が見つかりません。');s=wordBody(word);}
  else if(ext==='txt'){try{s=flat(utf.decode(await file.arrayBuffer()));}catch{throw Error('UTF-8のテキストを選んでください。');}}
@@ -1323,18 +1284,13 @@ async function importTextFiles(f){
  out.push({id:uid(),title:name.slice(0,200)||file.name,text:s});
  }catch(e){errors.push(file.name+'：'+e.message);}
  }
- if(epoch!==sessionEpoch||!key||projectHomeOpen)return;
+ if(epoch!==sessionEpoch||!key)return;
  if(out.length){data.docs.push(...out);switchDoc(out[0].id);save(out.length+'件のテキストを追加しました。'+(errors.length?' 取り込めなかったファイル：'+errors.join(' ／ '):''));}
  else if(errors.length)tell(errors.join(' ／ '));else tell('読み込みをキャンセルしました。');
  }finally{$('loadText').disabled=false;}
 };
 
 function dl(bytes,mime,name){const url=URL.createObjectURL(new Blob([bytes],{type:mime}));const a=mk('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
-$('backup').onclick=()=>dl(JSON.stringify(data,null,2),'application/json',projectFileName()+'-backup.json');
-$('restore').onclick=()=>$('json').click();
-$('json').onchange=async e=>{const f=e.target.files[0],epoch=sessionEpoch;e.target.value='';if(!key||!f)return;try{const p=JSON.parse(await f.text());if(!key||epoch!==sessionEpoch)return;if(!valid(p))throw Error();if(!confirm('「'+projectName()+'」のデータだけを、このバックアップで置き換えますか？'))return;loadIssue=false;data=p;filter='';switchDoc(data.docs[0]?.id||'');save('バックアップから復元しました。')}catch{tell('プロジェクト単体のJSONを選んでください。一括ファイルはプロジェクト一覧から読み込めます。')}};
-
-
 const XML='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main',REL='http://schemas.openxmlformats.org/officeDocument/2006/relationships', PKG='http://schemas.openxmlformats.org/package/2006/relationships';
 const esc=s=>String(s??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 function col(i){let s='';for(i++;i;i=Math.floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s}
@@ -1394,539 +1350,94 @@ function makeXlsx(){
  return zip(files);
 }
 $('xlsx').onclick=()=>{try{dl(makeXlsx(),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',projectFileName()+'.xlsx');tell('Excelを出力しました。3種類の分析・原文・コード一覧を収録しています。共有前に内容を確認してください。')}catch(e){tell('Excelを出力できませんでした。'+e.message)}};
-const DEMO_PROJECT_ID='built-in-demo', DEMO_PROJECT_NAME='デモプロジェクト';
 const blankAnalysis=()=>({v:1,docs:[],codes:[],clips:[],categories:[]});
-const projectName=()=>projectList.find(x=>x.id===currentProject)?.name||'研究プロジェクト';
-const projectFileName=()=>projectName().replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').slice(0,70)||'研究プロジェクト';
-const projectKey=id=>id==='legacy'?accountKey:accountKey+':analysis:'+id;
-const catalogKey=()=>accountKey+':analysis-index-v1';
-const projectModifiedKey=id=>projectKey(id)+':modified-v1';
-const dateFormatter=new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit'});
-function projectUpdated(item){
- let edited=0;try{edited=Number(localStorage.getItem(projectModifiedKey(item.id)));}catch{}
- const time=Math.max(Number(item.updatedAt)||0,edited||0);
- return Number.isFinite(time)&&time>0&&time<=8.64e15?time:0;
-}
-let catalogRaw=null;
-const projectSelection=new Set();
-function writeProjects(list,id){
- if(catalogIssue)return false;
+const projectFileName=()=>analysisName.replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').slice(0,70)||'Code-and-Context';
+const hasWork=()=>!!(data.docs.length||data.codes.length||data.clips.length||data.categories?.some(Boolean));
+const validEntry=p=>typeof p?.name==='string'&&!!p.name.trim()&&p.name.length<=150&&valid(p.data);
+const showName=()=>$('currentProjectName').textContent=analysisName;
+function backup(){
+ if(loadIssue)return false;
  try{
-  if(!accountKey||localStorage.getItem(catalogKey())!==catalogRaw)return false;
-  const next=JSON.stringify({v:1,active:id,demoInitialized:true,projects:list});
-  localStorage.setItem(catalogKey(),next);catalogRaw=next;return true;
+  dl(JSON.stringify({format:WORKSPACE,v:1,name:analysisName,data},null,2),'application/octet-stream',projectFileName()+'.coc');
+  return true;
+ }catch{tell('バックアップを保存できませんでした。');return false;}
+}
+$('backup').onclick=()=>{if(backup())tell('バックアップ（.coc）を保存しました。');};
+$('restore').onclick=()=>$('json').click();
+const replaceDialog=$('replaceAnalysisDialog'), choice=$('backupChoice');
+let replacement=null,entries=[];
+function replaceAnalysis(entry){
+ let next;
+ try{
+  if(localStorage.getItem(key)!==lastRaw)throw Error();
+  next=JSON.stringify({format:WORKSPACE,v:1,name:entry.name,data:entry.data});
+  localStorage.setItem(key,next);
  }catch{return false;}
+ lastRaw=next;sessionEpoch++;analysisName=entry.name;data=entry.data;loadIssue=false;dirty=false;
+ analysisReturn=null;analysisView='code';analysisDoc='';matrixCode='';filter='';showName();
+ $('storageState').textContent='このブラウザに自動保存';$('backup').disabled=false;
+ switchDoc(data.docs[0]?.id??'');return true;
 }
-function drawProjects(){
- const list=$('projectFiles');$('projectHome').hidden=!accountKey||!projectHomeOpen;$('projectEditor').hidden=!accountKey||projectHomeOpen;
- for(const id of ['backup','restore','xlsx','projectBack','appGuide'])$(id).hidden=!accountKey||projectHomeOpen;
- $('currentProjectName').textContent=projectName();list.replaceChildren();
- for(const item of projectList){
-  const li=mk('li',null,'project-file'),open=button('',()=>openProjectFile(item.id),'project-open');
-  const icon=mk('span',item.cloudId?'☁':'▤','file-icon');icon.setAttribute('aria-hidden','true');
-  const info=mk('span',null,'file-info');const time=projectUpdated(item);
-  const updated=time?mk('time','最終更新日：'+dateFormatter.format(time),'file-updated'):mk('span','最終更新日：—','file-updated');
-  if(time)updated.dateTime=new Date(time).toISOString();
-  updated.id='updated-'+item.id;open.setAttribute('aria-describedby',updated.id);
-  info.append(mk('span',item.name,'file-name'),updated);
-  info.append(mk('span',item.cloudId?(pending(item.id)?'端末間同期・同期待ち':'端末間同期'):'この端末のみ','file-updated'));open.append(icon,info);
-  if(item.id===currentProject)open.append(mk('span','前回開いたプロジェクト','recent'));
-  open.setAttribute('aria-label',item.name+'を開く');
-  const toggle=mk('label',null,'project-select'),check=mk('input');
-  check.type='checkbox';check.checked=projectSelection.has(item.id);check.disabled=catalogIssue;
-  check.setAttribute('aria-label',item.name+'を選択');
-  check.onchange=()=>{if(check.checked)projectSelection.add(item.id);else projectSelection.delete(item.id);updateProjectSelection();};
-  toggle.append(check);li.append(toggle,open);list.append(li);
+function requestReplacement(entry){
+ if(!loadIssue&&!hasWork()&&!dirty){
+  if(replaceAnalysis(entry))tell('「'+entry.name+'」を開きました。');
+  else tell('このブラウザに保存できません。空き容量や、別のタブで開いていないかを確認してください。');
+  return;
  }
- $('projectNew').disabled=$('allRestore').disabled=catalogIssue;
- $('allBackup').disabled=catalogIssue||!projectList.length;
- $('projectEmpty').hidden=!!projectList.length;
- list.hidden=!projectList.length;
- updateProjectSelection();updateCloudControls();
+ replacement=entry;
+ $('replaceAnalysisNote').textContent=loadIssue?'ブラウザ内の分析を読み出せません。続けると、読み出せなかった保存データを「'+entry.name+'」で置き換えます。':'「'+analysisName+'」を「'+entry.name+'」で置き換えます。今の分析を残すには、先にバックアップを保存してください。';
+ $('replaceBackup').hidden=loadIssue;
+ $('replaceAnalysisStatus').textContent='';replaceDialog.showModal();
 }
-const selectedProjects=()=>projectList.filter(p=>projectSelection.has(p.id));
-const singleSelectedProject=()=>{const selected=selectedProjects();return selected.length===1?selected[0]:null;};
-function updateProjectSelection(){
- const selected=selectedProjects(),cloud=selected.some(p=>p.cloudId),one=selected.length===1?selected[0]:null;
- const rename=$('renameSelectedProject'),sync=$('syncSelectedProject');
- rename.hidden=!one;rename.disabled=catalogIssue||!!(one?.cloudId&&(!cloudSync||cloudOp||pending(one.id)));
- rename.title=one?.cloudId&&pending(one.id)?'未同期の変更を反映してから名前を変更してください。':one?.cloudId&&!cloudSync?'同期に接続してから名前を変更してください。':'';
- sync.hidden=!one||!!one.cloudId||one.id===DEMO_PROJECT_ID;
- sync.disabled=!cloudSync||cloudOp||catalogIssue;
- sync.title=!cloudSync?'ネットワークに接続し、メールアドレスを確認してください。':'';
- const b=$('deleteSelectedProjects');
- b.disabled=catalogIssue||!selected.length||(cloud&&(!cloudSync||cloudOp));
- b.title=cloud&&!cloudSync?'同期に接続してから削除してください。':'';
-}
-$('renameSelectedProject').onclick=()=>{const one=singleSelectedProject();if(one&&!$('renameSelectedProject').disabled)editProject(false,one.id);};
-$('syncSelectedProject').onclick=()=>{const one=singleSelectedProject();if(one&&!$('syncSelectedProject').disabled)changeProjectSync(one.id);};
-const deleteProjectsDialog=$('deleteProjectsDialog');
-let deleteTargets=[];
-$('deleteSelectedProjects').onclick=()=>{
- const selected=projectList.filter(p=>projectSelection.has(p.id));
- const cloudCount=selected.filter(p=>p.cloudId).length;
- if(!accountKey||catalogIssue||!selected.length||(cloudCount&&(!cloudSync||cloudOp)))return;
- if(cloudCount>100){tell('同期済みのものは一度に100件まで削除できます。選択を分けてください。');return;}
- deleteTargets=selected.map(p=>({id:p.id,name:p.name,cloudId:p.cloudId??null}));
- $('deleteProjectsTitle').textContent=selected.length+'件のプロジェクトを削除しますか？';
- $('deleteProjectsNotice').textContent='消したデータは元に戻せません。この端末のみのプロジェクトは、このブラウザから削除されます。';
- const warning=$('deleteCloudWarning');
- warning.hidden=!cloudCount;
- warning.textContent=cloudCount?'同期済みの'+cloudCount+'件は、クラウドとすべての同期先の端末から削除されます。オフラインの端末には次回の同期時に反映されます。未同期の編集だけは端末の控えとして残ります。':'';
- $('deleteProjectNames').replaceChildren(...selected.map(p=>mk('li',p.name+(p.cloudId?'（全端末）':'（この端末のみ）'))));
- $('deleteProjectsConfirm').textContent=cloudCount?'確認して削除する':'削除する';
- deleteProjectsDialog.showModal();
+$('replaceBackup').onclick=()=>{if(backup())$('replaceAnalysisStatus').textContent='今の分析のバックアップをダウンロードしました。';};
+$('replaceCancel').onclick=()=>replaceDialog.close();
+$('replaceConfirm').onclick=()=>{
+ if(!replacement||!replaceDialog.open)return;
+ if(!replaceAnalysis(replacement)){$('replaceAnalysisStatus').textContent='保存できなかったため、現在の分析は変更していません。空き容量や、別のタブで開いていないかを確認してください。';return;}
+ replaceDialog.close();tell('「'+analysisName+'」を開きました。');$('currentProjectName').focus();
 };
-$('cancelProjectDeletion').onclick=()=>deleteProjectsDialog.close();
-$('deleteProjectsConfirm').onclick=()=>{
- if(!accountKey||catalogIssue||!deleteProjectsDialog.open||!projectHomeOpen||!deleteTargets.length)return;
- const targets=deleteTargets;
- const clouds=targets.filter(p=>p.cloudId),local=new Set(targets.filter(p=>!p.cloudId).map(p=>p.id));
- const same=()=>targets.every(p=>{const q=cloudItem(p.id);return q&&q.name===p.name&&(q.cloudId??null)===p.cloudId;});
- if(!same()||(clouds.length&&(!cloudSync||cloudOp))){
-  deleteProjectsDialog.close();tell('一覧の状態が変わったため、もう一度選択してください。');return;
- }
- if(!leaveCurrentProject())return;
- deleteProjectsDialog.close();
- const finish=()=>{
-  const r=applyCloudDeletions(new Set(clouds.map(p=>p.id)),local);
-  let info=targets.length+'件のプロジェクトを削除しました。';
-  if(r.kept)info+='未同期の変更は端末の控えとして残しました。';
-  if(r.cleanupFailed)info+='ブラウザ内に一部のデータが残っている可能性があります。';
-  tell(info);$('projectHomeTitle').focus({preventScroll:true});
- };
- if(!clouds.length){try{finish();}catch(e){tell(cloudError(e));}return;}
- syncAction(async(api,check)=>{
-  const versions=await api.list();check();
-  if(!same()||localStorage.getItem(catalogKey())!==catalogRaw)throw Error('local');
-  const byId=new Map(versions.map(r=>[r.id,r.revision]));
-  try{await api.deleteEverywhereMany(clouds.map(p=>[p.cloudId,byId.get(p.cloudId)??null]));}
-  catch(e){if(e?.message==='conflict'){tell('別端末で更新されたため、削除しませんでした。もう一度選択してください。');return;}throw e;}
-  check();finish();
- });
-};
-async function openProjectFile(id){
- if(!projectList.some(x=>x.id===id)||!leaveCurrentProject())return;
- const account=accountKey;
- if(cloudItem(id)?.cloudId&&cloudSync&&!cloudOp){
-  await syncAction(async(api,check)=>{
-   await downloadCloud(id,api,check,false);
-   await uploadCloud(id,api,check);
-  },id);
- }
- if(account!==accountKey||!projectHomeOpen||!cloudItem(id))return;
- if(cloudItem(id)?.cloudId&&localPayload(id)===null){tell('このプロジェクトの同期データを読み込めませんでした。オンラインで開き直してください。');return;}
- const remembered=writeProjects(projectList,id);
- if(!remembered&&!catalogIssue){tell('一覧を再読み込みしてから、もう一度開いてください。');return;}
- projectSelection.clear();projectHomeOpen=false;
- if(currentProject!==id||cloudItem(id)?.cloudId)loadProject(id);
- else{drawProjects();render();}
- $('currentProjectName').focus({preventScroll:true});
- if(cloudItem(id)?.cloudId)runAutoSync();
- if(!loadIssue&&!catalogIssue&&!remembered)tell('切り替えましたが、次回開くプロジェクトの設定は保存できませんでした。');
-}
-$('projectBack').onclick=()=>{
- if(!leaveCurrentProject())return;
- analysisReturn=null;hideCodeMenu();tell('');projectHomeOpen=true;drawProjects();syncAction(refreshCloud);$('projectHomeTitle').focus({preventScroll:true});
-};
-function loadProject(id){
- sessionEpoch++;key=accountKey&&id!==null?projectKey(id):null;currentProject=id;loadIssue=false;dirty=false;
- hideCodeMenu();finishCardDrag();endCodingDrag();pointerDrag=null;ghost.hidden=true;
- if(key===null)document.querySelectorAll('dialog[open]').forEach(d=>d.close());
- getSelection()?.removeAllRanges();
- ['surface','docNotes','codeMemo','clips'].forEach(id=>$(id).replaceChildren());
- $('readerScroll').scrollTop=0;
- activeDoc='';filter='';mode='read';selection=null;focusClip='';analysisReturn=null;analysisView='code';analysisDoc='';matrixCode='';tell('');
- data=blankAnalysis();
- if(key){
-  try{
-   const raw=localStorage.getItem(key);
-   if(raw!==null){const saved=JSON.parse(raw);if(!valid(saved))throw Error();data=saved;}
-   else if(id===DEMO_PROJECT_ID)data=sample();
-  }catch{loadIssue=true;}
-  activeDoc=data.docs[0]?.id??'';
- }
- drawProjects();render();
- if(loadIssue)tell('このプロジェクトの保存データを読み出せません。元のデータは上書きしていません。');
- else if(catalogIssue)tell('プロジェクト一覧を読み出せなかったため、新規作成・名前変更を停止しています。');
-}
-function resetWorkspace(nextKey){
- if(nextKey===accountKey)return;
- deleteProjectsDialog.close();syncProjectDialog.close();projectSelection.clear();
- accountKey=nextKey;catalogRaw=null;catalogIssue=false;projectHomeOpen=true;projectList=[];let start=null;
- if(accountKey){
-  let saved=null;
-  try{
-   const raw=localStorage.getItem(catalogKey());catalogRaw=raw;
-   if(raw!==null){
-    saved=JSON.parse(raw);
-    const list=saved?.projects;
-    if(saved?.v!==1||!Array.isArray(list)||
-      list.some(o=>typeof o?.id!=='string'||!/^[a-z0-9-]+$/.test(o.id)||typeof o.name!=='string'||!o.name.trim()||(o.cloudId!=null&&!cloudIdPattern.test(o.cloudId))||(o.cloudRevision!=null&&!cloudIdPattern.test(o.cloudRevision)))||
-      new Set(list.map(o=>o.id)).size!==list.length)throw Error();
-   }
-  }catch{saved=null;catalogIssue=true;}
-  if(!catalogIssue){
-   projectList=saved?.projects??(localStorage.getItem(projectKey('legacy'))!==null?[{id:'legacy',name:'最初のプロジェクト'}]:[]);
-   if(!saved?.demoInitialized){
-    // Replace an untouched seed placeholder only; preserve cached, renamed, and cloud projects.
-    const list=projectList.filter(o=>o.id!=='legacy'||o.cloudId||o.name!=='最初のプロジェクト'||localStorage.getItem(projectKey(o.id))!==null);
-    if(!list.some(o=>o.id===DEMO_PROJECT_ID))list.push({id:DEMO_PROJECT_ID,name:DEMO_PROJECT_NAME});
-    const next=list.some(o=>o.id===saved?.active)?saved.active:(list[0]?.id??null);
-    if(writeProjects(list,next))projectList=list;
-    else if(!saved){projectList=[];catalogIssue=true;}
-   }
-  }
-  start=projectList.some(x=>x.id===saved?.active)?saved.active:(projectList[0]?.id??null);
- }
- loadProject(start);
-}
-function leaveCurrentProject(){
- if(dirty&&!persistAnalysis()){tell('保存できていない変更があります。切り替える前にバックアップを保存してください。');return false;}
- return true;
-}
-function editProject(create,idToEdit=currentProject){
- const original=cloudItem(idToEdit);
- if(!accountKey||catalogIssue||(!create&&(!original||(original.cloudId&&(!cloudSync||cloudOp||pending(idToEdit))))))return;
- const input={id:'name',label:'プロジェクト名',val:create?'':projectList.find(x=>x.id===idToEdit)?.name,placeholder:'例：研究A',max:80,required:true};
- const canSync=!!cloudSync&&navigator.onLine!==false;
- const syncChoice={id:'syncOnCreate',type:'checkbox',label:'端末間で同期する',disabled:!canSync,
-  hint:canSync?'チェックを入れると、このプロジェクトの原文・コード・抜粋・メモがクラウドにも保存され、同じアカウントで別の端末から使えます。クラウドに保存してよいデータだけを同期してください。':'同期に接続できません。この端末に作成し、あとから一覧で同期をオンにできます。'};
- openDialog(create?'新規プロジェクト':'プロジェクト名を変更',create?[input,syncChoice]:[input],v=>{
-  const name=v.name.trim();if(!name)return false;
-  if(projectList.some(x=>x.name===name&&(create||x.id!==idToEdit))){tell('この名前のプロジェクトはすでにあります。');return false;}
-  if(!create){
-   const latest=cloudItem(idToEdit);
-   if(!latest||latest.name!==original.name||latest.cloudId!==original.cloudId){tell('一覧が更新されました。もう一度選んでください。');return false;}
-   if(name===latest.name)return;
-   if(latest.cloudId){
-    if(!cloudSync||cloudOp||pending(idToEdit)){tell('同期が完了してからもう一度お試しください。');return false;}
-    syncAction(async(api,check)=>{
-     const remote=await api.read(latest.cloudId);check();
-     if(!remote||remote.revision===DELETED_REVISION)throw Error('missing');
-     if(remote.name!==latest.name){await refreshCloud(api,check);tell('別端末で名前が変わりました。最新の一覧からもう一度お試しください。');return;}
-     if(pending(idToEdit)||localStorage.getItem(catalogKey())!==catalogRaw)throw Error('local');
-     if(typeof remote.payload!=='string'||!valid(JSON.parse(remote.payload)))throw Error('corrupt');
-     try{await api.write(latest.cloudId,remote.revision,name,remote.payload);}
-     catch(e){if(e?.message==='conflict'){await refreshCloud(api,check);tell('別端末で更新されました。もう一度お試しください。');return;}throw e;}
-     check();replaceCloudItem(idToEdit,{name,updatedAt:Date.now()});drawProjects();
-     tell('プロジェクト名を変更しました。別の端末にも同期されます。');
-    });
-    return;
-   }
-   const list=projectList.map(x=>x.id===idToEdit?{...x,name,updatedAt:Date.now()}:x);
-   if(!writeProjects(list,currentProject)){tell('プロジェクト名を保存できませんでした。');return false;}
-   projectList=list;drawProjects();tell('プロジェクト名を変更しました。');return;
-  }
-  if(!leaveCurrentProject())return false;
-  const id=uid(),newKey=projectKey(id),list=[...projectList,{id,name,updatedAt:Date.now()}],syncRequested=!!v.syncOnCreate;
-  try{
-   if(localStorage.getItem(newKey)!==null)throw Error();
-   localStorage.setItem(newKey,JSON.stringify(blankAnalysis()));
-   if(!writeProjects(list,id)){localStorage.removeItem(newKey);throw Error();}
-  }catch{tell('プロジェクトを保存できませんでした。');return false;}
-  projectList=list;projectSelection.clear();projectHomeOpen=false;loadProject(id);tell('「'+name+'」を作成しました。');
-  if(syncRequested){
-   const account=accountKey;
-   if(!cloudSync||cloudOp||navigator.onLine===false){
-    tell('「'+name+'」をこの端末に作成しました。同期はまだオンになっていません。一覧から設定できます。');
-   }else enableProjectSync(id).then(result=>{
-    if(!result&&accountKey===account&&currentProject===id&&!projectHomeOpen&&!cloudItem(id)?.cloudId){
-     const reason=$('msg').textContent;
-     tell('「'+name+'」はこの端末に作成しましたが、同期はオンになりませんでした。一覧から再度お試しください。'+(reason?' '+reason:''));
-    }
-   });
-  }
- });
-}
-$('projectNew').onclick=()=>editProject(true);
-const ALL_FORMAT='code-and-context-projects';
-$('allBackup').onclick=()=>{
- if(!accountKey||catalogIssue)return;
+$('newAnalysis').onclick=()=>openDialog('新しい分析',[{id:'name',label:'分析名',val:'',placeholder:'例：授業後の自由記述',max:150,required:true}],v=>{
+ const name=v.name.trim();if(!name)return false;setTimeout(()=>requestReplacement({name,data:blankAnalysis()}),0);
+});
+$('renameAnalysis').onclick=()=>openDialog('分析名を変更',[{id:'name',label:'分析名',val:analysisName,max:150,required:true}],v=>{
+ const name=v.name.trim();if(!name)return false;
+ const old=analysisName,wasDirty=dirty;analysisName=name;dirty=true;
+ if(!persistAnalysis()){analysisName=old;dirty=wasDirty;tell('分析名を保存できませんでした。');return false;}
+ showName();tell('分析名を変更しました。');
+});
+$('loadDemo').onclick=()=>requestReplacement({name:'デモ分析',data:sample()});
+$('json').onchange=async e=>{
+ const f=e.target.files[0],epoch=sessionEpoch;e.target.value='';if(!f)return;
  try{
-  const entries=projectList.map(item=>{
-   const raw=localStorage.getItem(projectKey(item.id));
-   const dataset=item.id===currentProject&&!projectHomeOpen?(loadIssue?null:data):raw!==null?JSON.parse(raw):item.id===DEMO_PROJECT_ID?sample():item.id==='legacy'&&!item.cloudId?blankAnalysis():null;
-   if(!dataset&&item.cloudId)throw Error('「'+item.name+'」を一度開いてから、一括保存してください。');
-   if(!valid(dataset))throw Error('「'+item.name+'」を読み出せないため、一括保存を中止しました。');
-   return {name:item.name,data:dataset};
-  });
-  dl(JSON.stringify({format:ALL_FORMAT,v:1,projects:entries},null,2),'application/json','Code-and-Context_全プロジェクト.json');
-  tell(entries.length+'件のプロジェクトを1つのJSONにまとめました。原文とメモも含まれています。');
- }catch(e){tell(e.message||'全プロジェクトを保存できませんでした。');}
+  if(f.size>30*1024*1024)throw Error();
+  const p=JSON.parse((await f.text()).replace(/^\uFEFF/,''));
+  if(epoch!==sessionEpoch)return;
+  if(p?.format===WORKSPACE&&p.v===1&&validEntry(p)){requestReplacement({name:p.name.trim(),data:p.data});return;}
+  if(valid(p)){requestReplacement({name:f.name.replace(/(?:-backup)?\.(?:coc|json)$/i,'').trim().slice(0,150)||'読み込んだ分析',data:p});return;}
+  if(p?.format==='code-and-context-projects'&&p.v===1&&Array.isArray(p.projects)&&p.projects.length&&p.projects.every(validEntry)){
+   entries=p.projects;
+   $('backupEntries').replaceChildren(...entries.map((entry,i)=>{const option=mk('option',entry.name);option.value=String(i);return option;}));
+   choice.showModal();return;
+  }
+  throw Error();
+ }catch{tell('読み込めませんでした。Code & Contextで保存した .coc または旧形式の .json を選んでください。');}
 };
-$('allRestore').onclick=()=>$('allJson').click();
-$('allJson').onchange=async e=>{
- const f=e.target.files[0],epoch=sessionEpoch;e.target.value='';
- if(!f||!accountKey||catalogIssue)return;
- try{
-  if(f.size>30*1024*1024)throw Error('一括データが大きすぎます。');
-  let file;try{file=JSON.parse(await f.text());}catch{throw Error('一括保存したJSONファイルを選んでください。');}
-  if(epoch!==sessionEpoch||!accountKey||!projectHomeOpen)return;
-  const list=file?.projects;
-  if(file?.format!==ALL_FORMAT||file?.v!==1||!Array.isArray(list)||!list.length||
-   !list.every(o=>typeof o?.name==='string'&&o.name.trim()&&o.name.length<=80&&valid(o.data)))throw Error('一括保存したJSONファイルを選んでください。');
-  if(!confirm(list.length+'件を別のプロジェクトとして追加します。既存のプロジェクトは上書きしません。続けますか？'))return;
-  const names=new Set(projectList.map(x=>x.name)),used=new Set(projectList.map(x=>x.id)),next=[...projectList],written=[];
-  try{
-   for(const p of list){
-    const base=p.name.trim();let n=base,k=2;while(names.has(n)){const suffix=' ('+k+++')';n=base.slice(0,80-suffix.length)+suffix;}names.add(n);
-    let id;do{id=uid();}while(used.has(id)||localStorage.getItem(projectKey(id))!==null);used.add(id);
-    const k2=projectKey(id);localStorage.setItem(k2,JSON.stringify(p.data));written.push(k2);next.push({id,name:n,updatedAt:Date.now()});
-   }
-   if(!writeProjects(next,currentProject))throw Error();
-  }catch{for(const k of written){try{localStorage.removeItem(k);}catch{}}throw Error('保存容量などの問題で読み込めませんでした。既存のプロジェクトは変更していません。');}
-  projectList=next;drawProjects();tell(list.length+'件のプロジェクトを追加しました。');
- }catch(e){tell(e.message||'一括データを読み込めませんでした。');}
-};
+$('backupChoiceCancel').onclick=()=>choice.close();
+$('backupChoiceForm').onsubmit=e=>{e.preventDefault();const entry=entries[Number($('backupEntries').value)];choice.close();if(entry)requestReplacement(entry);};
 window.addEventListener('beforeunload',e=>{if(dirty&&!persistAnalysis()){e.preventDefault();e.returnValue='';}});
-
-let cloudSync=null, cloudOp=false, cloudGeneration=0, cloudTimer=null, nextCloudAt=0;
-const DELETED_REVISION="00000000-0000-0000-0000-000000000000";
-const cloudConflicts=new Set();
-const cloudIdPattern=/^[0-9a-f-]{36}$/;
-const cloudItem=id=>projectList.find(p=>p.id===id);
-const pendingKey=id=>projectKey(id)+':cloud-pending';
-const pending=id=>{try{return localStorage.getItem(pendingKey(id))==='1';}catch{return false;}};
-const localPayload=id=>localStorage.getItem(projectKey(id));
-function setCloudSession(api){
- cloudGeneration++;cloudSync=api;cloudOp=false;clearTimeout(cloudTimer);cloudTimer=null;nextCloudAt=0;cloudConflicts.clear();
- drawProjects();
- if(api)runAutoSync();
-}
-function updateCloudControls(){
- const item=cloudItem(currentProject);
- $('cloudUpload').hidden=!item?.cloudId||!cloudConflicts.has(item.id);
- $('cloudUpload').disabled=!cloudSync||cloudOp||catalogIssue||loadIssue;
- updateProjectSelection();
- const waiting=!!item?.cloudId&&pending(item.id);
- $('cloudState').hidden=!waiting;
- $('cloudState').textContent=waiting?'端末に保存済み・同期待ち':'';
-
-}
-function cloudError(e){
- switch(e?.message){
-  case 'size':return '同期できる容量を超えました。この端末のデータは残っています。';
-  case 'conflict':return '別の端末にも変更があります。どちらも上書きしていません。「競合した版を確認」から確認できます。';
-  case 'corrupt':return 'クラウドの版を確認できません。端末のデータは上書きしていません。';
-  case 'missing':return 'このプロジェクトのクラウド版は削除されました。保存済みの端末データだけが残ります。';
-  case 'cleanup':return '同期設定を保存できず、クラウドの控えの削除も確認できません。一覧に戻って確認してください。';
-  case 'local':return '端末内のデータを保存できませんでした。別のタブを閉じて一覧を再読み込みしてください。';
-  default:return '同期に接続できませんでした。端末に保存したデータは残っています。接続を確認して再度お試しください。';
+window.addEventListener('storage',e=>{
+ if((e.key===key||e.key===null)&&localStorage.getItem(key)!==lastRaw){
+  $('storageState').textContent='別のタブで分析が更新されました';
+  tell(dirty?'現在の編集をバックアップしてから再読み込みしてください。':'続きは、このページを再読み込みしてから編集してください。');
  }
-}
-async function syncAction(fn,projectId=null,quiet=false){
- if(!cloudSync||cloudOp||catalogIssue)return;
- const generation=cloudGeneration,api=cloudSync,check=()=>{if(generation!==cloudGeneration)throw Error('session');};
- cloudOp=true;updateCloudControls();
- try{return await fn(api,check);}
- catch(e){if(generation===cloudGeneration){if(e?.message==='conflict'&&projectId)cloudConflicts.add(projectId);if(!quiet||['conflict','corrupt','missing','local','size'].includes(e?.message))tell(cloudError(e));}}
- finally{if(generation===cloudGeneration){cloudOp=false;updateCloudControls();if(!projectHomeOpen&&cloudItem(currentProject)?.cloudId&&pending(currentProject)&&cloudTimer==='again'){cloudTimer=null;scheduleCloud(currentProject);}else if(cloudTimer==='again')cloudTimer=null;}}
-}
-function replaceCloudItem(id,fields){
- const next=projectList.map(p=>p.id===id?{...p,...fields}:p);
- if(!writeProjects(next,currentProject))throw Error('local');
- projectList=next;
-}
-function projectListAfterCloudRemoval(ids){
- return projectList.flatMap(p=>!ids.has(p.id)?[p]:localPayload(p.id)!==null
-  ?[{...p,cloudId:null,cloudRevision:null}]:[]);
-}
-function commitCloudList(next,detached){
- const active=next.some(p=>p.id===currentProject)?currentProject:(next[0]?.id??null);
- if(!writeProjects(next,active))throw Error('local');
- projectList=next;
- for(const id of detached){
-  try{localStorage.removeItem(pendingKey(id));}catch{}
-  cloudConflicts.delete(id);projectSelection.delete(id);
+});
+try{
+ lastRaw=localStorage.getItem(key);
+ if(lastRaw!==null){
+  const p=JSON.parse(lastRaw);if(p?.format!==WORKSPACE||p.v!==1||!validEntry(p))throw Error();
+  analysisName=p.name;data=p.data;activeDoc=data.docs[0]?.id??'';
  }
- if(active!==currentProject){projectHomeOpen=true;loadProject(active);}else drawProjects();
-}
-function detachCloudProject(id){
- const detached=new Set([id]),hasLocal=localPayload(id)!==null;
- commitCloudList(projectListAfterCloudRemoval(detached),detached);
- return hasLocal;
-}
-function applyCloudDeletions(ids,localOnly=new Set()){
- if(!ids.size&&!localOnly.size)return {kept:0,cleanupFailed:false};
- const keep=new Set(),remove=new Set();
- const suffix='（未同期の控え）';
- const next=projectList.flatMap(p=>{
-  if(localOnly.has(p.id)&&!p.cloudId){remove.add(p.id);return [];}
-  if(!ids.has(p.id))return [p];
-  if(p.id===currentProject&&!projectHomeOpen&&!canAutoReceive())return [p];
-  if(pending(p.id)){
-   // Keep the pending payload under its original local key, but detach it from cloud.
-   keep.add(p.id);
-   return [{...p,name:p.name.slice(0,80-suffix.length)+suffix,cloudId:null,cloudRevision:null}];
-  }
-  remove.add(p.id);return [];
- });
- const changed=new Set([...keep,...remove]);
- if(!changed.size)return {kept:0,cleanupFailed:false};
- commitCloudList(next,changed);
- let cleanupFailed=false;
- for(const id of remove){
-  try{localStorage.removeItem(projectKey(id));localStorage.removeItem(projectModifiedKey(id));}
-  catch{cleanupFailed=true;}
- }
- if(keep.size)tell('別端末から削除されたプロジェクトの未同期の変更を「未同期の控え」として残しました。');
- else if(cleanupFailed)tell('一覧から削除しましたが、ブラウザ内の一部のデータは消去できませんでした。');
- else tell('削除をこの端末にも反映しました。');
- return {kept:keep.size,cleanupFailed};
-}
-async function refreshCloud(api,check){
- const records=await api.list(),deleted=new Set(records.filter(r=>r.revision===DELETED_REVISION).map(r=>r.id));check();
- applyCloudDeletions(new Set(projectList.filter(p=>deleted.has(p.cloudId)).map(p=>p.id)));
- const live=records.filter(r=>!deleted.has(r.id)),remoteIds=new Set(live.map(r=>r.id));
- const detached=new Set(projectList.filter(p=>p.cloudId&&!deleted.has(p.cloudId)&&!remoteIds.has(p.cloudId)).map(p=>p.id));
- const seen=new Set(projectList.map(p=>p.cloudId));
- const extra=live.filter(r=>cloudIdPattern.test(r.id)&&typeof r.name==='string'&&r.name.trim()&&!seen.has(r.id))
-  .map(r=>({id:uid(),name:r.name,updatedAt:r.updatedAt,cloudId:r.id,cloudRevision:null}));
- const byCloud=new Map(live.map(r=>[r.id,r]));
- let renamed=false;
- const known=projectListAfterCloudRemoval(detached).map(p=>{
-  const r=byCloud.get(p.cloudId);
-  if(!r||pending(p.id)||r.name===p.name||typeof r.name!=='string'||!r.name.trim())return p;
-  renamed=true;return {...p,name:r.name,updatedAt:r.updatedAt};
- });
- if(extra.length||detached.size||renamed)commitCloudList([...known,...extra],detached);
-}
-async function downloadCloud(id,api,check,allowConflict,automatic=false){
- const p=cloudItem(id);if(!p?.cloudId)return;
- const remote=await api.read(p.cloudId);check();
- if(automatic&&(currentProject!==id||projectHomeOpen||!canAutoReceive()))return;
- if(remote?.revision===DELETED_REVISION){applyCloudDeletions(new Set([id]));return;}
- if(!remote){detachCloudProject(id);throw Error('missing');}
- if(!cloudIdPattern.test(remote.revision)||typeof remote.name!=='string'||!remote.name.trim()||
-    typeof remote.payload!=='string'||!valid(JSON.parse(remote.payload)))throw Error('corrupt');
- if(remote.revision===p.cloudRevision)return;
- if(pending(id)||(id===currentProject&&dirty)){
-  if(!allowConflict)throw Error('conflict');
-  if(!leaveCurrentProject())throw Error('local');
-  if(!confirm('端末の変更と別端末の版が競合しています。この端末の版を別プロジェクトとして残し、同期対象を別端末の版に切り替えますか？'))return;
-  check();
-  const copyId=uid(),suffix='（端末の控え）',copy={id:copyId,name:p.name.slice(0,80-suffix.length)+suffix,updatedAt:Date.now()};
-  const copyPayload=localPayload(id);if(!copyPayload||!valid(JSON.parse(copyPayload)))throw Error('local');
-  localStorage.setItem(projectKey(copyId),copyPayload);
-  const next=[...projectList,copy];
-  if(!writeProjects(next,currentProject)){localStorage.removeItem(projectKey(copyId));throw Error('local');}
-  projectList=next;
- }
- if(localStorage.getItem(catalogKey())!==catalogRaw)throw Error('local');
- const previous=localPayload(id);
- try{
-  localStorage.setItem(projectKey(id),remote.payload);
-  replaceCloudItem(id,{name:remote.name,cloudRevision:remote.revision,updatedAt:remote.updatedAt});
- }catch(e){if(previous===null)localStorage.removeItem(projectKey(id));else localStorage.setItem(projectKey(id),previous);throw e;}
- localStorage.removeItem(pendingKey(id));cloudConflicts.delete(id);
- if(currentProject===id&&!projectHomeOpen)loadProject(id);
-}
-async function uploadCloud(id,api,check){
- const p=cloudItem(id);if(!p?.cloudId||!p.cloudRevision||!pending(id))return;
- const payload=localPayload(id);
- if(typeof payload!=='string'||!valid(JSON.parse(payload)))throw Error('local');
- let revision;
- try{revision=await api.write(p.cloudId,p.cloudRevision,p.name,payload);}
- catch(e){
-  if(e?.message==='conflict'){
-   const revision=await api.head(p.cloudId);check();
-   if(revision===DELETED_REVISION){applyCloudDeletions(new Set([id]));return;}
-   if(revision===null){detachCloudProject(id);throw Error('missing');}
-  }
-  throw e;
- }
- check();cloudConflicts.delete(id);
- const latest=cloudItem(id);
- replaceCloudItem(id,{cloudRevision:revision});
- if(localPayload(id)===payload&&latest.name===p.name)localStorage.removeItem(pendingKey(id));
- else cloudTimer='again';
-}
-function scheduleCloud(id){
- if(!cloudSync||!cloudItem(id)?.cloudId||cloudConflicts.has(id))return;
- clearTimeout(cloudTimer);
- if(cloudOp){cloudTimer='again';return;}
- cloudTimer=setTimeout(()=>{cloudTimer=null;syncAction((api,check)=>uploadCloud(id,api,check),id);},750);
-}
-function canAutoReceive(){
- const field=document.activeElement;
- return !dirty&&!document.querySelector('dialog[open]')&&
-  !field?.matches('input,textarea,select,[contenteditable=true]')&&
-  (getSelection()?.isCollapsed??true)&&!pointerDrag;
-}
-function runAutoSync(){
- if(!cloudSync||cloudOp||catalogIssue||document.hidden||navigator.onLine===false||Date.now()<nextCloudAt)return;
- if(projectHomeOpen){nextCloudAt=Date.now()+2500;syncAction(refreshCloud,null,true);return;}
- const id=currentProject,p=cloudItem(id);
- if(!p?.cloudId||loadIssue||cloudConflicts.has(id))return;
- nextCloudAt=Date.now()+2500;
- syncAction(async(api,check)=>{
-  if(pending(id)){if(!dirty)await uploadCloud(id,api,check);return;}
-  if(!canAutoReceive())return;
-  const version=await api.head(p.cloudId);check();
-  if(currentProject!==id||projectHomeOpen||!canAutoReceive())return;
-  if(version===DELETED_REVISION){applyCloudDeletions(new Set([id]));return;}
-  if(version===null){detachCloudProject(id);throw Error('missing');}
-  if(currentProject===id&&!projectHomeOpen&&canAutoReceive()&&version!==cloudItem(id)?.cloudRevision){
-   const lastDoc=activeDoc,lastView=mode,lastAnalysis=analysisView,lastFilter=filter,lastAnalysisDoc=analysisDoc,lastMatrixCode=matrixCode,scroll=$('readerScroll').scrollTop;
-   await downloadCloud(id,api,check,false,true);
-   if(currentProject===id&&!projectHomeOpen&&cloudItem(id)?.cloudRevision===version){
-    if(docBy(lastDoc))activeDoc=lastDoc;
-    mode=lastView;analysisView=lastAnalysis;filter=lastFilter;analysisDoc=lastAnalysisDoc;matrixCode=lastMatrixCode;render();
-    $('readerScroll').scrollTop=scroll;
-    tell('別の端末の更新を反映しました。');
-   }
-  }
- },id,true);
-}
-$('cloudUpload').onclick=()=>{
- if(!leaveCurrentProject())return;
- const id=currentProject;
- syncAction(async(api,check)=>{
-  await downloadCloud(id,api,check,true);
-  await uploadCloud(id,api,check);
-  if(cloudItem(id)?.cloudId&&!pending(id))tell('同期を確認しました。');
- },id);
-};
-const syncProjectDialog=$('syncProjectDialog');
-let projectToSync=null;
-function changeProjectSync(id){
- const p=cloudItem(id);
- if(!p||p.cloudId||p.id===DEMO_PROJECT_ID||!projectHomeOpen||!cloudSync||cloudOp||catalogIssue)return;
- projectToSync={id,name:p.name};$('syncProjectName').textContent=p.name;syncProjectDialog.showModal();
-}
-$('cancelProjectSync').onclick=()=>syncProjectDialog.close();
-$('confirmProjectSync').onclick=()=>{
- if(!syncProjectDialog.open||!projectToSync)return;
- const {id,name}=projectToSync,p=cloudItem(id);
- if(!p||p.name!==name||p.cloudId||p.id===DEMO_PROJECT_ID||!projectHomeOpen||!cloudSync||cloudOp||catalogIssue){
-  syncProjectDialog.close();tell('このプロジェクトを同期できません。接続や一覧の状態を確認して、もう一度お試しください。');return;
- }
- if(!leaveCurrentProject())return;
- syncProjectDialog.close();
- enableProjectSync(id);
-};
-function enableProjectSync(id){
- const p=cloudItem(id);
- if(!p||p.cloudId||p.id===DEMO_PROJECT_ID)return Promise.resolve(false);
- return syncAction(async(api,check)=>{
-  if(localStorage.getItem(catalogKey())!==catalogRaw)throw Error('local');
-  const cloudId=crypto.randomUUID(),raw=localPayload(id);
-  const payload=raw??(id==='legacy'&&!loadIssue?JSON.stringify(blankAnalysis()):null);
-  if(payload===null||!valid(JSON.parse(payload)))throw Error('local');
-  if(raw===null)localStorage.setItem(projectKey(id),payload);
-  const revision=await api.write(cloudId,null,p.name,payload);check();
-  try{replaceCloudItem(id,{cloudId,cloudRevision:revision});}
-  catch(e){try{await api.remove(cloudId,revision);}catch{throw Error('cleanup');}throw e;}
-  if(localPayload(id)!==payload){localStorage.setItem(pendingKey(id),'1');await uploadCloud(id,api,check);}
-  drawProjects();tell('端末間同期をオンにしました。同じアカウントで別の端末から開けます。');return true;
- });
-}
-window.addEventListener('online',runAutoSync);
-window.addEventListener('focus',runAutoSync);
-window.addEventListener('pageshow',runAutoSync);
-document.addEventListener('visibilitychange',runAutoSync);
-setInterval(runAutoSync,45000);
-
+}catch{loadIssue=true;$('storageState').textContent='保存済みの分析を読み出せません';$('backup').disabled=true;tell('元のブラウザデータは上書きしていません。バックアップを読み込むか、新しい分析を作成できます。');}
+showName();
 render();
-</script><script type="module" src="./auth.js?v=batch-delete1"></script></html>
+</script></html>
