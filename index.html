@@ -185,7 +185,7 @@ body.coding-drag #contextCode{visibility:hidden}
 @media(max-width:570px){.app-actions{justify-content:flex-start}#accountLabel{padding-left:2px}}
 .project-open .recent{font-size:.76rem;color:var(--mut);margin-left:auto;white-space:nowrap}
 .file-icon{flex:0 0 30px;display:grid;place-content:center;width:30px;height:34px;border-radius:6px;background:#e9efff;color:#355b9e;font-size:1.1rem}
-.file-rename{padding:4px 9px;margin-right:9px}
+.project-selection-tools{margin:.65rem 0 .25rem}
 .projectbar .current-name{min-width:0;font-size:.99rem;color:#173357;overflow-wrap:anywhere}
 .projectbar .current-name+button{margin-left:auto}
 .palette-field{min-inline-size:0;border:0;padding:0;margin:12px 0}
@@ -244,7 +244,7 @@ header .brand-title .auth-logo svg{width:22px;height:22px}
  <div id="authStatus" role="status" aria-live="polite" class="status">ログイン機能を読み込んでいます…</div>
  <p class="auth-local sub">研究データはこのブラウザに保存されます。同期をオンにしたプロジェクトだけ、クラウドにも保存されます。</p>
 </main></div><div id="appShell" hidden><header><div><h1 class="brand-title"><span class="auth-logo" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="22" height="24" rx="4"/><path d="M10 10h12M10 16h12M10 22h8"/><path d="M7.5 16h4" stroke-width="4"/></svg></span><span>Code &amp; Context</span></h1><div class="caption">実践研究のための質的分析ツール</div></div><div class="actions app-actions"><button id="projectBack" type="button" hidden>プロジェクト一覧</button><button id="backup">分析データを保存</button><button id="restore">分析データを読み込む</button><button id="xlsx" class="primary">Excel出力 (.xlsx)</button><details id="accountMenu" class="account-menu"><summary id="accountLabel">アカウント</summary><div class="account-options"><button id="changeDisplayName" type="button">ユーザー名を変更</button><button id="authLogout" type="button">ログアウト</button></div></details><dialog id="profileDialog" aria-labelledby="profileTitle"><form id="profileForm"><h2 id="profileTitle">ユーザー名を変更</h2><label>ユーザー名<input id="profileName" autocomplete="nickname" maxlength="40" required></label><p id="profileMessage" class="sub" role="status"></p><div class="inline"><button id="profileCancel" type="button">キャンセル</button><button id="profileSave" class="primary" type="submit">保存</button></div></form></dialog></div></header>
-<div class="wrap"><details class="banner app-guide"><summary>使い方</summary>
+<div class="wrap"><details id="appGuide" class="banner app-guide" hidden><summary>使い方</summary>
 <ol>
 <li><strong>プロジェクトを開く：</strong>初めてなら「デモプロジェクト」で、データ・コード・抜粋を試せます。「＋ 新規プロジェクト」は空から始まります。</li>
 <li><strong>データを読み込む：</strong>「コーディング」の左にある「データ一覧」で、テキスト・Word（.docx）・Excel（.xlsx）を読み込むか、ファイルをドロップします。「追加」から直接貼り付けることもできます。</li>
@@ -252,26 +252,38 @@ header .brand-title .auth-logo svg{width:22px;height:22px}
 <li><strong>抜粋を比べる：</strong>「コード別分析」は左のコード・カテゴリで絞り込み、「データ別分析」は左の「データ一覧」で切り替えます。「マトリックス」はコード×データで見比べる画面です。セルを押すと表示する抜粋を選べます。「解釈・メモ」はその場で編集でき、「原文を見る」から文脈を確認できます。</li>
 <li><strong>バックアップ・Excel出力：</strong>「分析データを保存」で JSON の控えを作り、「分析データを読み込む」で作業を再開できます。プロジェクト一覧では一括保存・読み込みができます。「Excel出力」は閲覧・共有用です。コード別分析・データ別分析・マトリックスのほか、原文やメモも含むので、共有前に内容を確認してください。</li>
 </ol>
-<p class="guide-note"><strong>保存と同期：</strong>標準は作業したブラウザ内への保存です。他の端末でも使うプロジェクトだけ「端末間で同期…」を選びます。一度オンにすると以後は自動で、同じアカウントの別端末にも表示されます。同期したデータ（原文・コード・抜粋・メモ）は Firebase（東京）に保存されます。クラウド保存が許可されたデータだけを同期し、大事な作業は別途バックアップしてください。</p>
+<p class="guide-note"><strong>保存と同期：</strong>標準は作業したブラウザ内への保存です。他の端末でも使うプロジェクトだけ、プロジェクト一覧で1件選択して「端末間で同期…」を押します。一度オンにすると以後は自動で、同じアカウントの別端末にも表示されます。同期したデータ（原文・コード・抜粋・メモ）は Firebase（東京）に保存されます。クラウド保存が許可されたデータだけを同期し、大事な作業は別途バックアップしてください。</p>
 <p>同期済みのプロジェクトも、一覧でチェックを入れて「選択したプロジェクトを削除」から削除できます。同期済みのものは、クラウドと同期中の全端末から削除されます。オフラインだった端末には次回オンラインで開いたときに反映されます。未同期の変更がある端末では、別の控えとして残ります。書き出したバックアップや別プロジェクトには影響しません。</p>
 <p><strong>アカウント：</strong>右上の名前から、ユーザー名の変更やログアウトができます。</p>
 </details>
 <div id="msg" class="status" role="status"></div>
 <section id="projectHome" class="panel project-home" aria-labelledby="projectHomeTitle" hidden>
- <div class="file-top"><div><h2 id="projectHomeTitle" tabindex="-1">研究プロジェクト</h2><p class="sub">プロジェクトを選ぶと、その研究の分析が開きます。</p></div><div class="project-tools"><button id="projectNew" class="primary" type="button">＋ 新規プロジェクト</button><button id="allBackup" type="button">全プロジェクトを保存</button><button id="allRestore" type="button">一括データを読み込む</button><button id="deleteSelectedProjects" class="danger" type="button" disabled>選択したプロジェクトを削除</button><input id="allJson" type="file" accept=".json,application/json" hidden></div></div>
+ <div class="file-top"><div><h2 id="projectHomeTitle" tabindex="-1">研究プロジェクト</h2><p class="sub">プロジェクトを選ぶと、その研究の分析が開きます。</p></div><div class="project-tools"><button id="projectNew" class="primary" type="button">＋ 新規プロジェクト</button><button id="allBackup" type="button">全プロジェクトを保存</button><button id="allRestore" type="button">一括データを読み込む</button><input id="allJson" type="file" accept=".json,application/json" hidden></div></div>
  <div class="project-list-note">
   <p><strong>削除：</strong>「端末間同期」のプロジェクトはすべての同期先から、「この端末のみ」のプロジェクトはこのブラウザからだけ消えます。</p>
   <p><strong>バックアップ：</strong>「全プロジェクトを保存」でまとめて控え（JSON）を取れます。別端末でまだ開いたことがない同期プロジェクトは、一度開いてから保存してください。</p>
+ </div>
+ <div class="project-tools project-selection-tools" aria-label="選択したプロジェクトの操作">
+  <button id="renameSelectedProject" type="button" hidden>プロジェクト名を変更</button>
+  <button id="syncSelectedProject" type="button" hidden>端末間で同期…</button>
+  <button id="deleteSelectedProjects" class="danger" type="button" disabled>選択したプロジェクトを削除</button>
  </div>
  <ul id="projectFiles" class="project-files"></ul>
  <p id="projectEmpty" class="empty project-empty" hidden>プロジェクトがありません。「新規プロジェクト」から始められます。</p>
  <details class="project-list-note" id="releaseNotes"><summary>最近の更新</summary>
   <ul>
+   <li><time datetime="2026-12-20">12月20日</time>：一覧で1件選ぶと、名前の変更や端末間同期を開始できます。</li>
    <li><time datetime="2026-12-20">12月20日</time>：同期済みもチェックボックスからまとめて削除。確認画面に削除範囲を表示。</li>
    <li><time datetime="2026-12-20">12月20日</time>：データ別分析を左の一覧から切り替え。デモを独立させ、新規プロジェクトは空で開始。</li>
    <li><time datetime="2026-12-20">12月20日</time>：同期をオンにしたプロジェクトは自動で更新。右上の名前からユーザー名の変更とログアウトが可能に。</li>
   </ul>
  </details>
+ <dialog id="syncProjectDialog" aria-labelledby="syncProjectTitle" aria-describedby="syncProjectNotice">
+  <h2 id="syncProjectTitle">端末間同期をオンにしますか？</h2>
+  <p id="syncProjectName"></p>
+  <p id="syncProjectNotice">このプロジェクトの原文・コード・抜粋・メモを Firebase（東京）に保存します。クラウド保存が許可されたデータだけを同期してください。</p>
+  <div class="inline"><button id="cancelProjectSync" type="button" autofocus>キャンセル</button><button id="confirmProjectSync" class="primary" type="button">同期をオンにする</button></div>
+ </dialog>
  <dialog id="deleteProjectsDialog" aria-labelledby="deleteProjectsTitle" aria-describedby="deleteProjectsNotice deleteCloudWarning">
   <h2 id="deleteProjectsTitle"></h2>
   <p id="deleteProjectsNotice">選択したプロジェクトのテキスト、コード、メモも削除されます。元に戻せません。</p>
@@ -280,7 +292,7 @@ header .brand-title .auth-logo svg{width:22px;height:22px}
   <div class="inline"><button id="cancelProjectDeletion" type="button" autofocus>キャンセル</button><button id="deleteProjectsConfirm" type="button">削除する</button></div>
  </dialog>
 </section>
-<div id="projectEditor" hidden><div id="projectBar" class="projectbar"><strong id="currentProjectName" class="current-name" tabindex="-1"></strong><span id="cloudState" class="sub"></span><div class="project-tools"><button id="cloudUpload" type="button" hidden>競合した版を確認</button><button id="cloudSettings" type="button" disabled>端末間で同期…</button></div></div>
+<div id="projectEditor" hidden><div id="projectBar" class="projectbar"><strong id="currentProjectName" class="current-name" tabindex="-1"></strong><span id="cloudState" class="sub"></span><div class="project-tools"><button id="cloudUpload" type="button" hidden>競合した版を確認</button></div></div>
 <div class="tabs workspace-tabs" role="group" aria-label="作業画面の切り替え"><button type="button" id="tabRead" aria-pressed="true">コーディング</button><button type="button" id="byCode" aria-pressed="false">コード別分析</button><button type="button" id="byData" aria-pressed="false">データ別分析</button><button type="button" id="byMatrix" aria-pressed="false">マトリックス</button></div>
 <div class="layout" id="analysisLayout"><div class="sidebar" id="analysisSidebar"><aside id="textPanel" class="panel docs"><div class="split"><h2>データ一覧</h2><button id="addDoc">追加</button></div><div id="docs" class="sourcelist"></div><div class="inline" style="margin-top:10px"><button id="removeDemo">デモデータを削除</button></div><div id="textDrop" class="file-drop"><p class="sub">ここにファイルをドロップ</p><button id="loadText" type="button">ファイルを読み込む</button><p class="sub">.txt（UTF-8）・.docx・.xlsx</p></div><input type="file" id="txt" accept=".txt,.docx,.xlsx" multiple hidden><input type="file" id="json" accept=".json,application/json" hidden></aside>
 <aside id="codePanel" class="panel codepanel" aria-label="コード一覧"><h2>コード一覧</h2><div class="code-actions"><button id="addCode" type="button">＋新規コード</button><button id="addCategory" type="button">＋新規カテゴリ</button></div><p id="codeListHint" class="sub">コード名をクリックして変更。カードをドラッグして並べ替え・カテゴリ移動ができます。</p><button id="allClips" type="button" hidden>すべてのコードを表示</button><div id="codes"></div></aside></div><main class="panel workspace"><section id="reading"><div class="reading-heading"><h2 id="docTitle"></h2><button id="backToAnalysis" type="button" hidden>← コード別分析に戻る</button></div><p class="sub">本文を選ぶと、コードをその場で付与できます。右クリックや、左のコードカードへのドラッグも使えます。</p><div id="readerScroll" class="reader-scroll"><div id="readerBody" class="reader-body"><div id="surface" class="surface" tabindex="0" aria-label="コーディングする本文"></div><aside id="codeMargin" class="code-margin" aria-label="このテキストに付与したコード" hidden></aside></div></div><div id="docNotes"></div></section>
@@ -1369,7 +1381,7 @@ function writeProjects(list,id){
 }
 function drawProjects(){
  const list=$('projectFiles');$('projectHome').hidden=!accountKey||!projectHomeOpen;$('projectEditor').hidden=!accountKey||projectHomeOpen;
- for(const id of ['backup','restore','xlsx','projectBack'])$(id).hidden=!accountKey||projectHomeOpen;
+ for(const id of ['backup','restore','xlsx','projectBack','appGuide'])$(id).hidden=!accountKey||projectHomeOpen;
  $('currentProjectName').textContent=projectName();list.replaceChildren();
  for(const item of projectList){
   const li=mk('li',null,'project-file'),open=button('',()=>openProjectFile(item.id),'project-open');
@@ -1382,13 +1394,11 @@ function drawProjects(){
   info.append(mk('span',item.cloudId?(pending(item.id)?'端末間同期・同期待ち':'端末間同期'):'この端末のみ','file-updated'));open.append(icon,info);
   if(item.id===currentProject)open.append(mk('span','前回開いたプロジェクト','recent'));
   open.setAttribute('aria-label',item.name+'を開く');
-  const rename=item.cloudId?null:button('名前を変更',()=>editProject(false,item.id),'file-rename');
-  if(rename){rename.disabled=catalogIssue;rename.setAttribute('aria-label',item.name+'の名前を変更');}
   const toggle=mk('label',null,'project-select'),check=mk('input');
   check.type='checkbox';check.checked=projectSelection.has(item.id);check.disabled=catalogIssue;
   check.setAttribute('aria-label',item.name+'を選択');
   check.onchange=()=>{if(check.checked)projectSelection.add(item.id);else projectSelection.delete(item.id);updateProjectSelection();};
-  toggle.append(check);li.append(toggle,open);if(rename)li.append(rename);list.append(li);
+  toggle.append(check);li.append(toggle,open);list.append(li);
  }
  $('projectNew').disabled=$('allRestore').disabled=catalogIssue;
  $('allBackup').disabled=catalogIssue||!projectList.length;
@@ -1396,12 +1406,22 @@ function drawProjects(){
  list.hidden=!projectList.length;
  updateProjectSelection();updateCloudControls();
 }
+const selectedProjects=()=>projectList.filter(p=>projectSelection.has(p.id));
+const singleSelectedProject=()=>{const selected=selectedProjects();return selected.length===1?selected[0]:null;};
 function updateProjectSelection(){
- const selected=projectList.filter(p=>projectSelection.has(p.id)),cloud=selected.some(p=>p.cloudId);
+ const selected=selectedProjects(),cloud=selected.some(p=>p.cloudId),one=selected.length===1?selected[0]:null;
+ const rename=$('renameSelectedProject'),sync=$('syncSelectedProject');
+ rename.hidden=!one;rename.disabled=catalogIssue||!!(one?.cloudId&&(!cloudSync||cloudOp||pending(one.id)));
+ rename.title=one?.cloudId&&pending(one.id)?'未同期の変更を反映してから名前を変更してください。':one?.cloudId&&!cloudSync?'同期に接続してから名前を変更してください。':'';
+ sync.hidden=!one||!!one.cloudId||one.id===DEMO_PROJECT_ID;
+ sync.disabled=!cloudSync||cloudOp||catalogIssue;
+ sync.title=!cloudSync?'ネットワークに接続し、メールアドレスを確認してください。':'';
  const b=$('deleteSelectedProjects');
  b.disabled=catalogIssue||!selected.length||(cloud&&(!cloudSync||cloudOp));
  b.title=cloud&&!cloudSync?'同期に接続してから削除してください。':'';
 }
+$('renameSelectedProject').onclick=()=>{const one=singleSelectedProject();if(one&&!$('renameSelectedProject').disabled)editProject(false,one.id);};
+$('syncSelectedProject').onclick=()=>{const one=singleSelectedProject();if(one&&!$('syncSelectedProject').disabled)changeProjectSync(one.id);};
 const deleteProjectsDialog=$('deleteProjectsDialog');
 let deleteTargets=[];
 $('deleteSelectedProjects').onclick=()=>{
@@ -1494,7 +1514,7 @@ function loadProject(id){
 }
 function resetWorkspace(nextKey){
  if(nextKey===accountKey)return;
- deleteProjectsDialog.close();projectSelection.clear();
+ deleteProjectsDialog.close();syncProjectDialog.close();projectSelection.clear();
  accountKey=nextKey;catalogRaw=null;catalogIssue=false;projectHomeOpen=true;projectList=[];let start=null;
  if(accountKey){
   let saved=null;
@@ -1528,12 +1548,31 @@ function leaveCurrentProject(){
  return true;
 }
 function editProject(create,idToEdit=currentProject){
- if(!accountKey||catalogIssue||(!create&&cloudItem(idToEdit)?.cloudId))return;
+ const original=cloudItem(idToEdit);
+ if(!accountKey||catalogIssue||(!create&&(!original||(original.cloudId&&(!cloudSync||cloudOp||pending(idToEdit))))))return;
  const input={id:'name',label:'プロジェクト名',val:create?'':projectList.find(x=>x.id===idToEdit)?.name,placeholder:'例：研究A',max:80,required:true};
  openDialog(create?'新規プロジェクト':'プロジェクト名を変更',[input],v=>{
   const name=v.name.trim();if(!name)return false;
   if(projectList.some(x=>x.name===name&&(create||x.id!==idToEdit))){tell('この名前のプロジェクトはすでにあります。');return false;}
   if(!create){
+   const latest=cloudItem(idToEdit);
+   if(!latest||latest.name!==original.name||latest.cloudId!==original.cloudId){tell('一覧が更新されました。もう一度選んでください。');return false;}
+   if(name===latest.name)return;
+   if(latest.cloudId){
+    if(!cloudSync||cloudOp||pending(idToEdit)){tell('同期が完了してからもう一度お試しください。');return false;}
+    syncAction(async(api,check)=>{
+     const remote=await api.read(latest.cloudId);check();
+     if(!remote||remote.revision===DELETED_REVISION)throw Error('missing');
+     if(remote.name!==latest.name){await refreshCloud(api,check);tell('別端末で名前が変わりました。最新の一覧からもう一度お試しください。');return;}
+     if(pending(idToEdit)||localStorage.getItem(catalogKey())!==catalogRaw)throw Error('local');
+     if(typeof remote.payload!=='string'||!valid(JSON.parse(remote.payload)))throw Error('corrupt');
+     try{await api.write(latest.cloudId,remote.revision,name,remote.payload);}
+     catch(e){if(e?.message==='conflict'){await refreshCloud(api,check);tell('別端末で更新されました。もう一度お試しください。');return;}throw e;}
+     check();replaceCloudItem(idToEdit,{name,updatedAt:Date.now()});drawProjects();
+     tell('プロジェクト名を変更しました。別の端末にも同期されます。');
+    });
+    return;
+   }
    const list=projectList.map(x=>x.id===idToEdit?{...x,name,updatedAt:Date.now()}:x);
    if(!writeProjects(list,currentProject)){tell('プロジェクト名を保存できませんでした。');return false;}
    projectList=list;drawProjects();tell('プロジェクト名を変更しました。');return;
@@ -1607,8 +1646,6 @@ function updateCloudControls(){
  const item=cloudItem(currentProject);
  $('cloudUpload').hidden=!item?.cloudId||!cloudConflicts.has(item.id);
  $('cloudUpload').disabled=!cloudSync||cloudOp||catalogIssue||loadIssue;
- $('cloudSettings').hidden=!item||!!item.cloudId||item.id===DEMO_PROJECT_ID;
- $('cloudSettings').disabled=!cloudSync||cloudOp||catalogIssue||loadIssue;
  updateProjectSelection();
  const waiting=!!item?.cloudId&&pending(item.id);
  $('cloudState').hidden=!waiting;
@@ -1694,7 +1731,14 @@ async function refreshCloud(api,check){
  const seen=new Set(projectList.map(p=>p.cloudId));
  const extra=live.filter(r=>cloudIdPattern.test(r.id)&&typeof r.name==='string'&&r.name.trim()&&!seen.has(r.id))
   .map(r=>({id:uid(),name:r.name,updatedAt:r.updatedAt,cloudId:r.id,cloudRevision:null}));
- if(extra.length||detached.size)commitCloudList([...projectListAfterCloudRemoval(detached),...extra],detached);
+ const byCloud=new Map(live.map(r=>[r.id,r]));
+ let renamed=false;
+ const known=projectListAfterCloudRemoval(detached).map(p=>{
+  const r=byCloud.get(p.cloudId);
+  if(!r||pending(p.id)||r.name===p.name||typeof r.name!=='string'||!r.name.trim())return p;
+  renamed=true;return {...p,name:r.name,updatedAt:r.updatedAt};
+ });
+ if(extra.length||detached.size||renamed)commitCloudList([...known,...extra],detached);
 }
 async function downloadCloud(id,api,check,allowConflict,automatic=false){
  const p=cloudItem(id);if(!p?.cloudId)return;
@@ -1792,21 +1836,35 @@ $('cloudUpload').onclick=()=>{
   if(cloudItem(id)?.cloudId&&!pending(id))tell('同期を確認しました。');
  },id);
 };
-function changeProjectSync(){
- const id=currentProject,p=cloudItem(id);if(!p||p.id===DEMO_PROJECT_ID||!leaveCurrentProject())return;
- if(p.cloudId)return;
-  if(!confirm('このプロジェクトの原文・コード・抜粋・メモを Firebase（東京）に保存します。大学・研究のルール上、クラウドに保存できるデータだけを同期してください。同期をオンにしますか？'))return;
-  syncAction(async(api,check)=>{
-   const cloudId=crypto.randomUUID(),payload=JSON.stringify(data);
-   if(!valid(JSON.parse(payload))||!persistAnalysis())throw Error('local');
-   const revision=await api.write(cloudId,null,p.name,payload);check();
-   try{replaceCloudItem(id,{cloudId,cloudRevision:revision});}
-   catch(e){try{await api.remove(cloudId,revision);}catch{throw Error('cleanup');}throw e;}
-   if(localPayload(id)!==payload){localStorage.setItem(pendingKey(id),'1');cloudTimer='again';}
-   drawProjects();tell('端末間同期をオンにしました。同じアカウントで別の端末から開けます。');
-  });
+const syncProjectDialog=$('syncProjectDialog');
+let projectToSync=null;
+function changeProjectSync(id){
+ const p=cloudItem(id);
+ if(!p||p.cloudId||p.id===DEMO_PROJECT_ID||!projectHomeOpen||!cloudSync||cloudOp||catalogIssue)return;
+ projectToSync={id,name:p.name};$('syncProjectName').textContent=p.name;syncProjectDialog.showModal();
 }
-$('cloudSettings').onclick=changeProjectSync;
+$('cancelProjectSync').onclick=()=>syncProjectDialog.close();
+$('confirmProjectSync').onclick=()=>{
+ if(!syncProjectDialog.open||!projectToSync)return;
+ const {id,name}=projectToSync,p=cloudItem(id);
+ if(!p||p.name!==name||p.cloudId||p.id===DEMO_PROJECT_ID||!projectHomeOpen||!cloudSync||cloudOp||catalogIssue){
+  syncProjectDialog.close();tell('このプロジェクトを同期できません。接続や一覧の状態を確認して、もう一度お試しください。');return;
+ }
+ if(!leaveCurrentProject())return;
+ syncProjectDialog.close();
+ syncAction(async(api,check)=>{
+  if(localStorage.getItem(catalogKey())!==catalogRaw)throw Error('local');
+  const cloudId=crypto.randomUUID(),raw=localPayload(id);
+  const payload=raw??(id==='legacy'&&!loadIssue?JSON.stringify(blankAnalysis()):null);
+  if(payload===null||!valid(JSON.parse(payload)))throw Error('local');
+  if(raw===null)localStorage.setItem(projectKey(id),payload);
+  const revision=await api.write(cloudId,null,p.name,payload);check();
+  try{replaceCloudItem(id,{cloudId,cloudRevision:revision});}
+  catch(e){try{await api.remove(cloudId,revision);}catch{throw Error('cleanup');}throw e;}
+  if(localPayload(id)!==payload){localStorage.setItem(pendingKey(id),'1');await uploadCloud(id,api,check);}
+  drawProjects();tell('端末間同期をオンにしました。同じアカウントで別の端末から開けます。');
+ });
+};
 window.addEventListener('online',runAutoSync);
 window.addEventListener('focus',runAutoSync);
 window.addEventListener('pageshow',runAutoSync);
