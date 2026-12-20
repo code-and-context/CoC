@@ -264,10 +264,11 @@ header .brand-title .auth-logo svg{width:22px;height:22px}
 .table-column-controls{margin:0 0 8px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .table-column-controls button{font-size:.82rem;padding:4px 8px}
 .table-role-settings label{display:flex;gap:7px;align-items:center}
+.sheet-column-name.compact{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 </style><div id="appShell"><header><div><h1 class="brand-title"><img class="app-mark" src="./icon.svg" width="36" height="36" alt=""><span>Code &amp; Context</span></h1><div class="caption">実践研究のための質的分析ツール</div></div><div class="actions app-actions"><button id="newAnalysis" type="button">新しい分析</button><button id="backup" type="button">バックアップを保存</button><button id="restore" type="button">バックアップを読み込む</button><button id="deleteAnalysis" class="danger" type="button" disabled>この分析を削除</button><button id="xlsx" class="primary" type="button">分析結果を出力（Excel）</button></div></header>
 <div class="wrap"><details id="appGuide" class="banner app-guide"><summary>使い方</summary>
 <ol>
-<li><strong>データを読み込む：</strong>「コーディング」の左の「データ一覧」で、テキスト・Word（.docx）・Excel（.xlsx）を読み込むか、ファイルをドロップします。「本文を貼り付け」から直接入力することもできます。Excelは、指定列の行ごとに分けるか、選んだ列をファイル単位の表として取り込めます。表では「コードを付ける列」と「参照用の列」を指定でき、コード付与は1セル内に限ります。データ一覧では右クリックから削除できます。</li>
+<li><strong>データを読み込む：</strong>「コーディング」の左の「データ一覧」で、テキスト（.txt・.rtf）・Word（.docx）・Excel（.xlsx）を読み込むか、ファイルをドロップします。「本文を貼り付け」から直接入力することもできます。Excelは、指定列の行ごとに分けるか、選んだ列をファイル単位の表として取り込めます。表では「コードを付ける列」と「参照用の列」を指定でき、コード付与は1セル内に限ります。データ一覧では右クリックから削除できます。</li>
 <li><strong>コードを付ける：</strong>本文を選ぶと、その場で新規コードや既存コードを付けられます。右クリックや、選択した本文をコードカードにドラッグする方法も使えます。色の付いた本文を右クリックするとコードの色を変更できます。編集の取り消し・やり直しは画面上部からできます。</li>
 <li><strong>抜粋を比べる：</strong>「コード別分析」「データ別分析」「マトリックス」で比較できます。「コードメモ」はコード全体、「解釈・メモ」は個々の抜粋について記入する欄です。</li>
 <li><strong>保存・引き継ぎ：</strong>作業中の分析は1件だけ、このブラウザに自動保存されます。別端末で続けるときや別の研究に切り替えるときは、「バックアップを保存」で .coc ファイルを作り、「バックアップを読み込む」から開いてください。旧版の .json も読み込めます。「分析結果を出力（Excel）」は閲覧・共有用です。</li>
@@ -279,7 +280,7 @@ header .brand-title .auth-logo svg{width:22px;height:22px}
 <div id="msg" class="status" role="status"></div>
 <div id="projectEditor">
 <div class="tabs workspace-tabs" role="group" aria-label="作業画面の切り替え"><button type="button" id="tabRead" aria-pressed="true">コーディング</button><button type="button" id="byCode" aria-pressed="false">コード別分析</button><button type="button" id="byData" aria-pressed="false">データ別分析</button><button type="button" id="byMatrix" aria-pressed="false">マトリックス</button></div>
-<div class="layout" id="analysisLayout"><div class="sidebar" id="analysisSidebar"><aside id="textPanel" class="panel docs"><div class="split"><h2>データ一覧</h2><button id="addDoc">本文を貼り付け</button></div><div id="docs" class="sourcelist"></div><div class="inline" style="margin-top:10px"><button id="removeDemo">デモデータを削除</button></div><div id="textDrop" class="file-drop"><p class="sub">ここにファイルをドロップ</p><button id="loadText" type="button">ファイルを読み込む</button><p class="sub">.txt（UTF-8）・.docx・.xlsx</p></div><input type="file" id="txt" accept=".txt,.docx,.xlsx" multiple hidden><input type="file" id="json" accept=".coc,.json" hidden><div class="inline"><button id="loadDemo" type="button" hidden>デモを試す</button></div></aside>
+<div class="layout" id="analysisLayout"><div class="sidebar" id="analysisSidebar"><aside id="textPanel" class="panel docs"><div class="split"><h2>データ一覧</h2><button id="addDoc">本文を貼り付け</button></div><div id="docs" class="sourcelist"></div><div class="inline" style="margin-top:10px"><button id="removeDemo">デモデータを削除</button></div><div id="textDrop" class="file-drop"><p class="sub">ここにファイルをドロップ</p><button id="loadText" type="button">ファイルを読み込む</button><p class="sub">.txt（UTF-8）・.rtf・.docx・.xlsx</p></div><input type="file" id="txt" accept=".txt,.rtf,.docx,.xlsx,application/rtf,text/rtf" multiple hidden><input type="file" id="json" accept=".coc,.json" hidden><div class="inline"><button id="loadDemo" type="button" hidden>デモを試す</button></div></aside>
 <aside id="codePanel" class="panel codepanel" aria-label="コード一覧"><h2>コード一覧</h2><div class="code-actions"><button id="addCode" type="button">＋新規コード</button><button id="addCategory" type="button">＋新規カテゴリ</button></div><p id="codeListHint" class="sub">コード名をクリックして変更。カードをドラッグして並べ替え・カテゴリ移動ができます。</p><button id="allClips" type="button" hidden>すべてのコードを表示</button><div id="codes"></div></aside></div><main class="panel workspace"><section id="reading"><div class="reading-heading"><h2 id="docTitle"></h2><button id="backToAnalysis" type="button" hidden>← コード別分析に戻る</button></div><p class="sub">本文を選ぶと、コードをその場で付与できます。右クリックや、左のコードカードへのドラッグも使えます。</p><div id="sheetRoleBar" hidden></div><div id="readerScroll" class="reader-scroll"><div id="readerBody" class="reader-body"><div id="surface" class="surface" tabindex="0" aria-label="コーディングする本文"></div><aside id="codeMargin" class="code-margin" aria-label="このテキストに付与したコード" hidden></aside></div></div><div id="docNotes"></div></section>
 <section id="results" aria-label="分析結果" hidden>
 
@@ -492,11 +493,29 @@ function render(){
  if(mode==='read')drawText();else drawResults();
  
 }
+function tableColumnWidths(d,sheet){
+ return sheet.columns.map((_,i)=>{
+  const refs=!isCodingColumn(sheet,i),sizes=[];
+  const stride=Math.max(1,Math.floor(sheet.rows.length/100));
+  for(let j=0;j<sheet.rows.length;j+=stride){
+   const [start,end]=sheet.rows[j].cells[i];if(start===end)continue;
+   let len=0;
+   for(const ch of d.text.slice(start,Math.min(end,start+100))){
+    if(ch==='\n'){len=100;break;}len+=ch.charCodeAt(0)>255?2:1;
+   }
+   sizes.push(len);
+  }
+  sizes.sort((a,b)=>a-b);
+  const estimated=sizes[Math.floor(sizes.length*.9)]||0;
+  if(estimated>(refs?24:12))return null;
+  return Math.min(refs?164:128,Math.max(72,Math.ceil(estimated*7+18)));
+ });
+}
 function drawText(){
  const d=docBy(activeDoc), box=$('surface'), margin=$('codeMargin'), scroll=$('readerScroll'), keep=scroll.scrollTop;
  box.replaceChildren();margin.replaceChildren();margin.style.minHeight='';$('docNotes').replaceChildren();const bar=$('sheetRoleBar');bar.replaceChildren();bar.hidden=!d?.table;$('docTitle').textContent=d?.title||'テキストを追加';
  scroll.hidden=!d;margin.hidden=true;$('readerBody').classList.remove('has-codes');
- if(!d){box.hidden=true;$('docNotes').append(mk('p','左の「本文を貼り付け」から入力するか、テキスト・Word・Excelのファイルを読み込めます。','empty'));return}
+ if(!d){box.hidden=true;$('docNotes').append(mk('p','左の「本文を貼り付け」から入力するか、テキスト（TXT・RTF）・Word・Excelのファイルを読み込めます。','empty'));return}
  box.hidden=false;const clips=data.clips.filter(x=>x.doc===d.id),points=[...new Set([0,d.text.length,...clips.flatMap(x=>[x.start,x.end])])].sort((a,b)=>a-b);
  const coversByInterval=new Map();
  function appendSegments(target,start,end){
@@ -518,10 +537,23 @@ function drawText(){
   const skip=node=>{node.dataset.tableUi='true';return node;};
   for(const sheet of d.table.sheets){
    const wrap=mk('div',null,'sheet-table-scroll'),table=mk('table',null,'sheet-source-table'),tr=mk('tr'),head=mk('thead'),body=mk('tbody');
-   table.style.minWidth=Math.max(260,44+100*sheet.columns.length)+'px';
+   const widths=tableColumnWidths(d,sheet),cols=mk('colgroup'),indexCol=mk('col');
+   indexCol.style.width='44px';cols.append(indexCol);
+   let minimum=44,flexible=false;
+   for(const w of widths){
+    const col=mk('col');
+    if(w){col.style.width=w+'px';minimum+=w;}
+    else{minimum+=180;flexible=true;}
+    cols.append(col);
+   }
+   table.style.minWidth=Math.max(110,minimum)+'px';
+   if(!flexible)table.style.width=minimum+'px';
+   table.append(cols);
    const th=mk('th','行','sheet-row-no');th.scope='col';tr.append(th);
    for(const [i,label] of sheet.columns.entries()){
-    const cell=mk('th',label);cell.scope='col';
+    const cell=mk('th'), labelSpan=mk('span',label,'sheet-column-name');cell.scope='col';cell.title=label;
+    if(widths[i])labelSpan.classList.add('compact');
+    cell.append(labelSpan);
     cell.append(mk('span',isCodingColumn(sheet,i)?'コード付与':'参照用','column-use'));tr.append(cell);
    }
    head.append(tr);table.append(skip(mk('caption',sheet.name)),skip(head),body);wrap.append(table);
@@ -1419,6 +1451,103 @@ async function officeZip(file){
   return utf.decode(out);
  }
 }
+// Extract plain text from RTF. No formatting, embedded files, pictures, or external links are loaded.
+function rtfBody(input){
+ const src=input instanceof Uint8Array?input:new Uint8Array(input);
+ let first=0;
+ if(src[0]===239&&src[1]===187&&src[2]===191)first=3;
+ while([9,10,13,32].includes(src[first]))first++;
+ if(String.fromCharCode(...src.subarray(first,first+6))!=='{\\rtf1')throw Error('RTFの本文を読み出せません。');
+ const labels={65001:'utf-8',932:'shift_jis',936:'gbk',949:'euc-kr',950:'big5',874:'windows-874',10000:'macintosh',20866:'koi8-r',10007:'x-mac-cyrillic'};
+ const charsets={77:10000,128:932,129:949,134:936,136:950,161:1253,162:1254,163:1258,177:1255,178:1256,186:1257,204:1251,222:874,238:1250};
+ const skipWords=new Set(('colortbl stylesheet listtable listoverridetable listtext pntext revtbl rsidtbl info author title subject keywords company operator category comment doccomm generator pict shppict nonshppict object objdata objclass objname datastore datafield themedata colorschememapping latentstyles xmlnstbl header headerl headerr headerf footer footerl footerr footerf annotation atnauthor atnid footnote endnote fldinst xe tc tcn shp shpinst shptxt sp sn sv mmath mmathpr filetbl protusertbl fontemb fontfile private').split(' '));
+ const specials={par:'\n',line:'\n',page:'\n',sect:'\n',tab:'\t',cell:'\t',row:'\n',nestcell:'\t',nestrow:'\n',emdash:'—',endash:'–',bullet:'•',lquote:'‘',rquote:'’',ldblquote:'“',rdblquote:'”',emspace:'\u2003',enspace:'\u2002',qmspace:'\u2005'};
+ const stack=[],fonts=new Map(),decoders=new Map(),chunks=[];
+ let st={cp:1252,font:null,uc:1,skip:false,star:false,fontTable:false,upr:0,allowUd:false};
+ let skipFallback=0,bytes=[],outputSize=0,defaultFont=null,closed=false;
+ const codepage=()=>fonts.get(st.font??defaultFont)||st.cp;
+ function append(s){if(!s)return;outputSize+=s.length;if(outputSize>2500000)throw Error('RTFの本文が長すぎます。ファイルを分けてください。');chunks.push(s);}
+ function flush(){
+  if(!bytes.length)return;
+  const cp=codepage();
+  if(!decoders.has(cp)){
+   const label=labels[cp]||(cp>=1250&&cp<=1258?'windows-'+cp:null);
+   if(!label&&bytes.some(b=>b>=128))throw Error('このRTFの文字コードには対応していません。Wordで .docx に保存してからお試しください。');
+   if(label)decoders.set(cp,new TextDecoder(label));
+  }
+  append((decoders.get(cp)||new TextDecoder('windows-1252')).decode(Uint8Array.from(bytes)));
+  bytes=[];
+ }
+ function literal(b){if(st.skip)return;if(skipFallback){skipFallback--;return;}bytes.push(b);if(bytes.length>=16384){
+  // Do not split a multibyte character at a chunk threshold.
+  const decoder=decoders.get(codepage());
+  if(!decoder&&codepage()===1252)flush();
+ }}
+ const asciiLetter=b=>(b>=65&&b<=90)||(b>=97&&b<=122),digit=b=>b>=48&&b<=57;
+ const hex=b=>digit(b)?b-48:b>=65&&b<=70?b-55:b>=97&&b<=102?b-87:-1;
+ for(let i=first;i<src.length&&!closed;){
+  const b=src[i++];
+  if(b===123){
+   flush();skipFallback=0;
+   if(stack.length>800)throw Error('RTFの構造が複雑すぎます。');
+   let alternative=0;if(st.upr)alternative=st.upr++;
+   stack.push(st);st={...st,star:false,upr:0,allowUd:alternative===2};
+   if(alternative===1)st.skip=true;
+   continue;
+  }
+  if(b===125){
+   flush();skipFallback=0;
+   if(!stack.length)throw Error('RTFの構造を読み取れません。');
+   st=stack.pop();if(!stack.length)closed=true;continue;
+  }
+  if(b===10||b===13)continue;
+  if(b!==92){literal(b);continue;}
+  if(i>=src.length)break;
+  const next=src[i++];
+  if(next===39){
+   const a=hex(src[i++]),b=hex(src[i++]);if(a<0||b<0)throw Error('RTFの文字データを読み取れません。');
+   literal(a*16+b);continue;
+  }
+  if(!asciiLetter(next)){
+   if(next===42){flush();st.star=true;continue;}
+   if(next===92||next===123||next===125){literal(next);continue;}
+   const sym=next===126?'\u00a0':next===95?'‑':next===45?'\u00ad':next===10||next===13?'\n':'';
+   if(!st.skip&&skipFallback)skipFallback--;
+   else if(sym&&!st.skip){flush();append(sym);}
+   continue;
+  }
+  flush();const start=i-1;while(asciiLetter(src[i]))i++;
+  let word='';if(i-start<48)for(let j=start;j<i;j++)word+=String.fromCharCode(src[j]);
+  let sign=1,num=null;if(src[i]===45&&digit(src[i+1])){sign=-1;i++;}
+  while(digit(src[i])){num=Math.min(1000000000,(num??0)*10+src[i++]-48);}
+  if(num!==null)num*=sign;
+  if(src[i]===32)i++;
+  if(word==='bin'){if(!Number.isSafeInteger(num)||num<0||i+num>src.length)throw Error('RTFの埋め込みデータを読み取れません。');i+=num;if(!st.skip&&skipFallback)skipFallback--;continue;}
+  if(word==='fonttbl'){st.fontTable=true;st.skip=true;st.star=false;continue;}
+  if(st.fontTable){
+   if(word==='f'&&num!==null)st.font=num;
+   if(st.font!==null&&word==='fcharset'&&charsets[num])fonts.set(st.font,charsets[num]);
+   if(st.font!==null&&word==='cpg'&&num>0)fonts.set(st.font,num);
+   continue;
+  }
+  if(st.star){if(!(word==='ud'&&st.allowUd))st.skip=true;st.star=false;}
+  if(skipWords.has(word)){st.skip=true;continue;}
+  if(st.skip)continue;
+  if(skipFallback){skipFallback--;continue;}
+  if(word==='ansicpg'&&num>0)st.cp=num;
+  else if(word==='mac')st.cp=10000;
+  else if(word==='deff'&&num!==null)defaultFont=num;
+  else if(word==='f'&&num!==null)st.font=num;
+  else if(word==='plain')st.font=null;
+  else if(word==='uc'&&num!==null)st.uc=Math.max(0,Math.min(32,num));
+  else if(word==='u'&&num!==null){append(String.fromCharCode(num&65535));skipFallback=st.uc;}
+  else if(word==='upr')st.upr=1;
+  else if(Object.hasOwn(specials,word))append(specials[word]);
+ }
+ if(!closed)throw Error('RTFの末尾が壊れているため、読み込めませんでした。');
+ return chunks.join('').trim();
+}
+
 function wordBody(xml){
  const root=xmlDoc(xml), body=descendants(root,'body').find(x=>x.namespaceURI===wordNS);
  if(!body)throw Error('Wordの本文が見つかりません。');
@@ -1628,8 +1757,9 @@ async function importTextFiles(f){
  const book=await readWorkbook(file);if(epoch!==sessionEpoch)return;const selected=await chooseRows(book,file.name);if(selected?.length)out.push(...selected);continue;
  }
  let s;if(ext==='docx'){const read=await officeZip(file);const word=await read('word/document.xml');if(!word)throw Error('Wordの本文が見つかりません。');s=wordBody(word);}
+ else if(ext==='rtf')s=rtfBody(await file.arrayBuffer());
  else if(ext==='txt'){try{s=flat(utf.decode(await file.arrayBuffer()));}catch{throw Error('UTF-8のテキストを選んでください。');}}
- else throw Error('.txt、.docx、.xlsxに対応しています。');
+ else throw Error('.txt、.rtf、.docx、.xlsxに対応しています。');
  if(!s.trim())throw Error('本文に取り込める文字がありません。');
  out.push({id:uid(),title:name.slice(0,200)||file.name,text:s});
  }catch(e){errors.push(file.name+'：'+e.message);}
