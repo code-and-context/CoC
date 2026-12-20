@@ -254,7 +254,7 @@ header .brand-title .auth-logo{width:34px;height:34px}
 header .brand-title .auth-logo svg{width:22px;height:22px}
 .project-list-note{margin:.8rem 0;color:var(--mut);font-size:.84rem}
 .delete-warning{margin:.75rem 0;padding:.6rem .75rem;background:#fff2f2;color:#821b30;border-radius:7px}
-.app-mark{flex:none;border-radius:8px}.projectbar .project-name-field{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem;font-size:.92rem}.projectbar #currentProjectName{padding:2px 4px;border:0;background:transparent;color:#214d90;font-size:1.08rem;font-weight:650;text-align:left;max-width:100%;overflow-wrap:anywhere;text-decoration:underline dotted;text-underline-offset:.18em}.projectbar #currentProjectName:hover{background:#e9f1ff}.projectbar #storageState{margin-left:auto}#replaceAnalysisStatus:empty{display:none}
+.app-mark{flex:none;border-radius:8px}.projectbar .project-name-field{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem;font-size:.92rem}.projectbar #currentProjectName{padding:2px 4px;border:0;background:transparent;color:#214d90;font-size:1.08rem;font-weight:650;text-align:left;max-width:100%;overflow-wrap:anywhere;text-decoration:underline dotted;text-underline-offset:.18em}.projectbar #currentProjectName:hover{background:#e9f1ff}.projectbar #storageState{margin-left:auto}.projectbar #storageState:empty{display:none}#replaceAnalysisStatus:empty{display:none}
 .history-tools{display:inline-flex;gap:4px;margin-left:auto}.history-tools button{font-size:.82rem;padding:4px 8px}.history-tools button:disabled{opacity:.45;cursor:default}.excel-mode{margin:.7rem 0;padding:.3rem .65rem;border:1px solid var(--line);border-radius:8px}.excel-mode label{display:flex;gap:6px;align-items:center;margin:.4rem 0}.excel-mode input{margin:0}.code-color-grid{display:grid;grid-template-columns:repeat(5,minmax(28px,1fr));gap:5px;margin:6px 0}.code-color-grid button{padding:7px;display:flex;justify-content:center}.code-color-grid .dot{margin:0}.code-color-grid button[aria-current="true"]{outline:2px solid #2850af}
 .sheet-table-scroll{overflow-x:auto;width:100%;margin:0 0 12px}
 .sheet-source-table{border-collapse:collapse;width:100%;table-layout:fixed;line-height:1.55;font-size:.88rem;white-space:pre-wrap}
@@ -288,7 +288,7 @@ header .brand-title .auth-logo svg{width:22px;height:22px}
 <p>作業を消すときは「この分析を削除」を使えます。確認後にこのブラウザ内から削除され、「元に戻す」では復元できません。</p>
 <p class="guide-note"><strong>データの取り扱い：</strong>ログインや端末間同期はなく、研究データを外部サーバーに送信しません。ブラウザのデータを消すと、保存済みの分析も消えます。重要な分析はバックアップを取り、共有ブラウザでの機密データの取り扱いに注意してください。バックアップやExcelには原文・メモが含まれます。</p>
 </details>
-<div class="projectbar"><span class="project-name-field"><span>プロジェクト名：</span><button id="currentProjectName" type="button" title="クリックしてプロジェクト名を変更">未タイトルの分析</button></span><span id="storageState" class="sub">このブラウザに自動保存</span></div>
+<div class="projectbar"><span class="project-name-field"><span>プロジェクト名：</span><button id="currentProjectName" type="button" title="クリックしてプロジェクト名を変更">未タイトルの分析</button></span><span id="storageState" class="sub"></span></div>
 <div id="msg" class="status" role="status"></div>
 <div id="projectEditor">
 <div class="workspace-toolbar"><div class="tabs workspace-tabs" role="group" aria-label="作業画面の切り替え"><button type="button" id="tabRead" aria-pressed="true">コーディング</button><button type="button" id="byCode" aria-pressed="false">コード別分析</button><button type="button" id="byData" aria-pressed="false">データ別分析</button><button type="button" id="byMatrix" aria-pressed="false">マトリックス</button></div><div class="history-tools" role="group" aria-label="編集履歴"><button id="undoAnalysis" type="button" disabled title="直前の編集を取り消す">↶ 元に戻す</button><button id="redoAnalysis" type="button" disabled title="取り消した編集をやり直す">↷ やり直す</button></div></div>
@@ -1915,7 +1915,7 @@ $('deleteAnalysisConfirm').onclick=()=>{
  }catch(e){$('deleteAnalysisStatus').textContent=e.message.startsWith('別のタブ')?e.message:'保存データを削除できませんでした。';return;}
  lastRaw=null;sessionEpoch++;analysisName='未タイトルの分析';data=blankAnalysis();loadIssue=false;dirty=false;
  analysisReturn=null;analysisView='code';analysisDoc='';matrixCode='';filter='';showName();clearHistory();
- $('storageState').textContent='このブラウザに自動保存';$('backup').disabled=false;
+ $('storageState').textContent='';$('backup').disabled=false;
  deleteAnalysisDialog.close();switchDoc('');tell('この分析を削除しました。');$('newAnalysis').focus();
 };
 const replaceDialog=$('replaceAnalysisDialog'), choice=$('backupChoice');
@@ -1929,7 +1929,7 @@ function replaceAnalysis(entry){
  }catch{return false;}
  lastRaw=next;sessionEpoch++;analysisName=entry.name;data=entry.data;loadIssue=false;dirty=false;clearHistory();
  analysisReturn=null;analysisView='code';analysisDoc='';matrixCode='';filter='';showName();
- $('storageState').textContent='このブラウザに自動保存';$('backup').disabled=false;
+ $('storageState').textContent='';$('backup').disabled=false;
  switchDoc(data.docs[0]?.id??'');return true;
 }
 function requestReplacement(entry){
