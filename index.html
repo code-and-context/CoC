@@ -243,7 +243,7 @@ header .brand-title .auth-logo{width:34px;height:34px}
 header .brand-title .auth-logo svg{width:22px;height:22px}
 .project-list-note{margin:.8rem 0;color:var(--mut);font-size:.84rem}
 .delete-warning{margin:.75rem 0;padding:.6rem .75rem;background:#fff2f2;color:#821b30;border-radius:7px}
-.app-mark{flex:none;border-radius:8px}.projectbar .project-name-field{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem;font-size:.92rem}.projectbar #currentProjectName{padding:2px 4px;border:0;background:transparent;color:#214d90;font-weight:650;text-align:left;max-width:100%;overflow-wrap:anywhere;text-decoration:underline dotted;text-underline-offset:.18em}.projectbar #currentProjectName:hover{background:#e9f1ff}.projectbar #storageState{margin-left:auto}#replaceAnalysisStatus:empty{display:none}
+.app-mark{flex:none;border-radius:8px}.projectbar .project-name-field{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem;font-size:.92rem}.projectbar #currentProjectName{padding:2px 4px;border:0;background:transparent;color:#214d90;font-size:1.08rem;font-weight:650;text-align:left;max-width:100%;overflow-wrap:anywhere;text-decoration:underline dotted;text-underline-offset:.18em}.projectbar #currentProjectName:hover{background:#e9f1ff}.projectbar #storageState{margin-left:auto}#replaceAnalysisStatus:empty{display:none}
 .history-tools{display:inline-flex;gap:4px;margin-left:auto}.history-tools button{font-size:.82rem;padding:4px 8px}.history-tools button:disabled{opacity:.45;cursor:default}.excel-mode{margin:.7rem 0;padding:.3rem .65rem;border:1px solid var(--line);border-radius:8px}.excel-mode label{display:flex;gap:6px;align-items:center;margin:.4rem 0}.excel-mode input{margin:0}.code-color-grid{display:grid;grid-template-columns:repeat(5,minmax(28px,1fr));gap:5px;margin:6px 0}.code-color-grid button{padding:7px;display:flex;justify-content:center}.code-color-grid .dot{margin:0}.code-color-grid button[aria-current="true"]{outline:2px solid #2850af}
 .sheet-table-scroll{overflow-x:auto;width:100%;margin:0 0 12px}
 .sheet-source-table{border-collapse:collapse;width:100%;table-layout:fixed;line-height:1.55;font-size:.88rem;white-space:pre-wrap}
@@ -254,7 +254,8 @@ header .brand-title .auth-logo svg{width:22px;height:22px}
 .sheet-source-table td{background:#fff;color:#182839}
 .sheet-col-picker{max-height:180px;overflow:auto;margin:.55rem 0;border:1px solid var(--line);border-radius:8px}
 .sheet-col-picker label{display:flex;align-items:center;gap:7px;margin:.35rem .5rem}
-</style><div id="appShell"><header><div><h1 class="brand-title"><img class="app-mark" src="./icon.svg" width="36" height="36" alt=""><span>Code &amp; Context</span></h1><div class="caption">実践研究のための質的分析ツール</div></div><div class="actions app-actions"><button id="newAnalysis" type="button">新しい分析</button><button id="backup" type="button">バックアップを保存</button><button id="restore" type="button">バックアップを読み込む</button><button id="xlsx" class="primary" type="button">分析結果を出力（Excel）</button></div></header>
+.app-actions #deleteAnalysis{color:#9b293c}.app-actions #deleteAnalysis:disabled{opacity:.5;cursor:default}.analysis-delete-note{color:#942d43}#deleteAnalysisStatus:empty{display:none}
+</style><div id="appShell"><header><div><h1 class="brand-title"><img class="app-mark" src="./icon.svg" width="36" height="36" alt=""><span>Code &amp; Context</span></h1><div class="caption">実践研究のための質的分析ツール</div></div><div class="actions app-actions"><button id="newAnalysis" type="button">新しい分析</button><button id="backup" type="button">バックアップを保存</button><button id="restore" type="button">バックアップを読み込む</button><button id="deleteAnalysis" class="danger" type="button" disabled>この分析を削除</button><button id="xlsx" class="primary" type="button">分析結果を出力（Excel）</button></div></header>
 <div class="wrap"><details id="appGuide" class="banner app-guide"><summary>使い方</summary>
 <ol>
 <li><strong>データを読み込む：</strong>「コーディング」の左の「データ一覧」で、テキスト・Word（.docx）・Excel（.xlsx）を読み込むか、ファイルをドロップします。「本文を貼り付け」から直接入力することもできます。Excelは、指定列の行ごとに分けるか、選んだ列をファイル単位の表として取り込めます。データ一覧では右クリックから削除できます。</li>
@@ -262,6 +263,7 @@ header .brand-title .auth-logo svg{width:22px;height:22px}
 <li><strong>抜粋を比べる：</strong>「コード別分析」「データ別分析」「マトリックス」で比較できます。「コードメモ」はコード全体、「解釈・メモ」は個々の抜粋について記入する欄です。</li>
 <li><strong>保存・引き継ぎ：</strong>作業中の分析は1件だけ、このブラウザに自動保存されます。別端末で続けるときや別の研究に切り替えるときは、「バックアップを保存」で .coc ファイルを作り、「バックアップを読み込む」から開いてください。旧版の .json も読み込めます。「分析結果を出力（Excel）」は閲覧・共有用です。</li>
 </ol>
+<p>作業を消すときは「この分析を削除」を使えます。確認後にこのブラウザ内から削除され、「元に戻す」では復元できません。</p>
 <p class="guide-note"><strong>データの取り扱い：</strong>ログインや端末間同期はなく、研究データを外部サーバーに送信しません。ブラウザのデータを消すと、保存済みの分析も消えます。重要な分析はバックアップを取り、共有ブラウザでの機密データの取り扱いに注意してください。バックアップやExcelには原文・メモが含まれます。</p>
 </details>
 <div class="projectbar"><span class="project-name-field"><span>プロジェクト名：</span><button id="currentProjectName" type="button" title="クリックしてプロジェクト名を変更">未タイトルの分析</button></span><span id="storageState" class="sub">このブラウザに自動保存</span><div class="history-tools" role="group" aria-label="編集履歴"><button id="undoAnalysis" type="button" disabled title="直前の編集を取り消す">↶ 元に戻す</button><button id="redoAnalysis" type="button" disabled title="取り消した編集をやり直す">↷ やり直す</button></div></div>
@@ -274,6 +276,12 @@ header .brand-title .auth-logo svg{width:22px;height:22px}
 
 <div id="analysisDataControls" class="analysis-data-controls" hidden></div><div id="codeMemo"></div><div id="clips"></div></section></main></div>
 <p class="foot sub">Excelは閲覧・共有用です。別のブラウザで作業を続けるには、.coc のバックアップを使ってください。</p></div></div>
+<dialog id="deleteAnalysisDialog" aria-labelledby="deleteAnalysisTitle" aria-describedby="deleteAnalysisNotice">
+<h2 id="deleteAnalysisTitle">この分析を削除しますか？</h2><p id="deleteAnalysisName"></p>
+<p id="deleteAnalysisNotice" class="analysis-delete-note">このブラウザに保存した原文・コード・抜粋・メモが消えます。削除後は「元に戻す」で復元できません。すでに保存したバックアップには影響しません。</p>
+<p id="deleteAnalysisStatus" class="sub" role="status"></p>
+<div class="inline"><button type="button" id="deleteAnalysisCancel" autofocus>キャンセル</button><button type="button" id="deleteAnalysisBackup">先にバックアップを保存</button><button type="button" id="deleteAnalysisConfirm" class="danger">削除する</button></div>
+</dialog>
 <dialog id="replaceAnalysisDialog" aria-labelledby="replaceAnalysisTitle">
 <h2 id="replaceAnalysisTitle">現在の分析を置き換えますか？</h2><p id="replaceAnalysisNote"></p>
 <p id="replaceAnalysisStatus" class="sub" role="status"></p>
@@ -338,6 +346,7 @@ const snapshot=()=>JSON.stringify({name:analysisName,data});
 function drawHistory(){
  $('undoAnalysis').disabled=!undoStack.length;
  $('redoAnalysis').disabled=!redoStack.length;
+ $('deleteAnalysis').disabled=lastRaw===null&&!dirty&&!loadIssue;
 }
 function clearHistory(){
  undoStack.length=redoStack.length=0;currentSnapshot=snapshot();lastHistoryGroup=null;drawHistory();
@@ -1624,6 +1633,27 @@ function backup(){
 }
 $('backup').onclick=()=>{if(backup())tell('バックアップ（.coc）を保存しました。');};
 $('restore').onclick=()=>$('json').click();
+const deleteAnalysisDialog=$('deleteAnalysisDialog');
+let deleteEpoch=-1;
+$('deleteAnalysis').onclick=()=>{
+ if($('deleteAnalysis').disabled||deleteAnalysisDialog.open)return;
+ deleteEpoch=sessionEpoch;$('deleteAnalysisName').textContent=loadIssue?'読み出せない保存データ':analysisName;
+ $('deleteAnalysisBackup').hidden=loadIssue;$('deleteAnalysisStatus').textContent='';
+ deleteAnalysisDialog.showModal();
+};
+$('deleteAnalysisCancel').onclick=()=>deleteAnalysisDialog.close();
+$('deleteAnalysisBackup').onclick=()=>{if(backup())$('deleteAnalysisStatus').textContent='バックアップ（.coc）をダウンロードしました。';};
+$('deleteAnalysisConfirm').onclick=()=>{
+ if(!deleteAnalysisDialog.open||deleteEpoch!==sessionEpoch)return;
+ try{
+  if(localStorage.getItem(key)!==lastRaw)throw Error('別のタブで分析が更新されたため、削除していません。ページを再読み込みしてください。');
+  localStorage.removeItem(key);
+ }catch(e){$('deleteAnalysisStatus').textContent=e.message.startsWith('別のタブ')?e.message:'保存データを削除できませんでした。';return;}
+ lastRaw=null;sessionEpoch++;analysisName='未タイトルの分析';data=blankAnalysis();loadIssue=false;dirty=false;
+ analysisReturn=null;analysisView='code';analysisDoc='';matrixCode='';filter='';showName();clearHistory();
+ $('storageState').textContent='このブラウザに自動保存';$('backup').disabled=false;
+ deleteAnalysisDialog.close();switchDoc('');tell('この分析を削除しました。');$('newAnalysis').focus();
+};
 const replaceDialog=$('replaceAnalysisDialog'), choice=$('backupChoice');
 let replacement=null,entries=[];
 function replaceAnalysis(entry){
