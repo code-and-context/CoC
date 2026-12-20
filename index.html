@@ -202,6 +202,14 @@ body.coding-drag #contextCode{visibility:hidden}
 .project-sync-help{margin:0 0 12px 24px}
 .projectbar .current-name{min-width:0;font-size:.99rem;color:#173357;overflow-wrap:anywhere}
 .projectbar .current-name+button{margin-left:auto}
+.category-entry{position:relative}
+.category-entry label{margin:0}
+.category-entry input{padding-right:2.7rem}
+.category-suggestions-toggle{position:absolute;right:4px;bottom:4px;min-width:2rem;padding:3px 6px;font-size:.9rem}
+.category-suggestions{position:absolute;bottom:calc(100% + 4px);left:0;right:0;z-index:2;max-height:9rem;overflow:auto;background:#fff;border:1px solid #b7c9e6;border-radius:8px;padding:4px;box-shadow:0 4px 16px #122d5426}
+.category-suggestions[hidden]{display:none}
+.category-option{padding:6px 9px;border-radius:5px;cursor:pointer;overflow-wrap:anywhere}
+.category-option:hover,.category-option[aria-selected=true]{background:#eaf1ff}
 .palette-field{min-inline-size:0;border:0;padding:0;margin:12px 0}
 .palette-field legend{padding:0;margin-bottom:7px}
 .swatches{display:flex;flex-wrap:wrap;gap:8px;padding:4px}
@@ -271,7 +279,7 @@ header .brand-title .auth-logo svg{width:22px;height:22px}
 <li><strong>データを読み込む：</strong>「コーディング」の左の「データ一覧」で、テキスト（.txt・.rtf）・Word（.docx）・Excel（.xlsx）を読み込むか、ファイルをドロップします。「本文を貼り付け」から直接入力することもできます。Excelは、指定列の行ごとに分けるか、選んだ列をファイル単位の表として取り込めます。表では「コードを付ける列」と「参照用の列」を指定でき、コード付与は1セル内に限ります。データ一覧では右クリックから削除できます。</li>
 <li><strong>コードを付ける：</strong>本文を選ぶと、その場で新規コードや既存コードを付けられます。右クリックや、選択した本文をコードカードにドラッグする方法も使えます。色の付いた本文を右クリックするとコードの色を変更できます。編集の取り消し・やり直しは画面上部からできます。</li>
 <li><strong>抜粋を比べる：</strong>「コード別分析」「データ別分析」「マトリックス」で比較できます。「コードメモ」はコード全体、「解釈・メモ」は個々の抜粋について記入する欄です。</li>
-<li><strong>保存・引き継ぎ：</strong>作業中の分析は1件だけ、このブラウザに自動保存されます。別端末で続けるときや別の研究に切り替えるときは、「バックアップを保存」で .coc ファイルを作り、「バックアップを読み込む」から開いてください。旧版の .json も読み込めます。「分析結果を出力（Excel）」は閲覧・共有用です。</li>
+<li><strong>保存・引き継ぎ：</strong>作業中の分析は1件だけ、このブラウザに自動保存されます。別端末で続けるときや別の研究に切り替えるときは、「バックアップを保存」で .coc ファイルを作り、「バックアップを読み込む」から開いてください。「分析結果を出力（Excel）」は閲覧・共有用です。</li>
 </ol>
 <p>作業を消すときは「この分析を削除」を使えます。確認後にこのブラウザ内から削除され、「元に戻す」では復元できません。</p>
 <p class="guide-note"><strong>データの取り扱い：</strong>ログインや端末間同期はなく、研究データを外部サーバーに送信しません。ブラウザのデータを消すと、保存済みの分析も消えます。重要な分析はバックアップを取り、共有ブラウザでの機密データの取り扱いに注意してください。バックアップやExcelには原文・メモが含まれます。</p>
@@ -1311,6 +1319,47 @@ function makePalette(initial){
  }
  refresh();return {field,input};
 }
+// Keep suggestions inside the dialog so a click on a swatch is never eaten by a native autocomplete popup.
+function categoryEntry(label,input,values){
+ const categories=[...new Set(values)].filter(Boolean);label.append(input);
+ if(!categories.length)return label;
+ const field=mk('div',null,'category-entry'), list=mk('div',null,'category-suggestions');
+ list.id='code-category-options';list.hidden=true;list.setAttribute('role','listbox');list.setAttribute('aria-label','既存のカテゴリ');
+ input.autocomplete='off';input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-controls',list.id);input.setAttribute('aria-expanded','false');
+ const toggle=button('▾',()=>{if(!list.hidden){close();return;}input.focus();show(true);},'category-suggestions-toggle');
+ toggle.setAttribute('aria-label','既存のカテゴリを表示');toggle.setAttribute('aria-controls',list.id);toggle.setAttribute('aria-expanded','false');
+ field.append(label,toggle,list);let matches=[],active=-1;
+ function close(){list.hidden=true;input.setAttribute('aria-expanded','false');toggle.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');active=-1;}
+ function choose(value){input.value=value;input.focus({preventScroll:true});close();}
+ function show(all=false){
+  const query=input.value.trim().toLocaleLowerCase();
+  matches=categories.filter(v=>all||v.toLocaleLowerCase().includes(query));active=-1;
+  if(!matches.length){close();return;}
+  input.removeAttribute('aria-activedescendant');
+  list.replaceChildren(...matches.map((v,i)=>{
+   const option=mk('div',v,'category-option');option.id=list.id+'-'+i;option.setAttribute('role','option');option.setAttribute('aria-selected','false');
+   option.onmousedown=e=>e.preventDefault();option.onclick=()=>choose(v);return option;
+  }));
+  list.hidden=false;input.setAttribute('aria-expanded','true');toggle.setAttribute('aria-expanded','true');
+ }
+ field.addEventListener('focusout',e=>{if(!field.contains(e.relatedTarget))close();});
+ input.addEventListener('input',e=>{if(!e.isComposing)show();});
+ input.addEventListener('compositionend',()=>show());
+ input.addEventListener('keydown',e=>{
+  if(e.isComposing||e.keyCode===229)return;
+  if(e.key==='Escape'&&!list.hidden){e.preventDefault();e.stopPropagation();close();return;}
+  if(e.key==='Enter'&&!list.hidden&&active>=0){e.preventDefault();choose(matches[active]);return;}
+  if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
+  if(list.hidden)show(true);
+  if(list.hidden)return;
+  e.preventDefault();
+  const delta=e.key==='ArrowDown'?1:-1;
+  active=active<0?(delta===1?0:matches.length-1):(active+delta+matches.length)%matches.length;
+  [...list.children].forEach((option,i)=>option.setAttribute('aria-selected',String(i===active)));
+  const option=list.children[active];input.setAttribute('aria-activedescendant',option.id);option.scrollIntoView({block:'nearest'});
+ });
+ return field;
+}
 function openDialog(title,fields,onSave,onRemove){
  const box=$('dlg');$('dlgTitle').textContent=title;$('fields').replaceChildren();const controls={};
  for(const f of fields){
@@ -1324,8 +1373,9 @@ function openDialog(title,fields,onSave,onRemove){
   const label=mk('label',f.label), input=mk(f.type==='area'?'textarea':'input');
   if(f.type!=='area')input.type=f.type||'text';input.value=f.val||'';input.required=!!f.required;if(f.max)input.maxLength=f.max;
   input.readOnly=!!f.readonly; if(f.placeholder)input.placeholder=f.placeholder;
-  if(f.list){const dl=mk('datalist');dl.id='cat-suggestions';[...new Set(f.list)].filter(Boolean).forEach(v=>{const e=mk('option');e.value=v;dl.append(e)});input.setAttribute('list',dl.id);label.append(dl);}
-  label.append(input);$('fields').append(label);controls[f.id]=input;
+  if(f.list)$('fields').append(categoryEntry(label,input,f.list));
+  else{label.append(input);$('fields').append(label);}
+  controls[f.id]=input;
  }
  $('remove').hidden=!onRemove;$('remove').onclick=()=>{if(onRemove&&onRemove())box.close()};
  $('form').onsubmit=e=>{e.preventDefault();if(onSave(Object.fromEntries(Object.entries(controls).map(([k,v])=>[k,v.type==='checkbox'?v.checked:v.value])))!==false)box.close()};box.showModal();
@@ -1388,8 +1438,7 @@ function openDocMenu(e,d,target,keys=false){
  remove.classList.add('remove-choice');cm.append(remove);cm.hidden=false;positionCodeMenu();remove.focus({preventScroll:true});
 }
 function codeEdit(c,afterCreate){
- categoryNames();
- openDialog(c?'コードの編集':afterCreate?'新規コードを付与':'コードを追加',[{id:'name',label:'コード名',val:c?.name,max:150,required:true},{id:'cat',label:'カテゴリ（既存のカテゴリも選択可）',val:c?.cat,max:150,list:data.codes.map(x=>x.cat)},{id:'color',label:'色',type:'palette',val:c?.color},{id:'memo',label:'コード全体のメモ・定義',type:'area',val:c?.memo}],v=>{
+ openDialog(c?'コードの編集':afterCreate?'新規コードを付与':'コードを追加',[{id:'name',label:'コード名',val:c?.name,max:150,required:true},{id:'cat',label:'カテゴリ（既存のカテゴリも選択可）',val:c?.cat,max:150,list:categoryNames()},{id:'color',label:'色',type:'palette',val:c?.color},{id:'memo',label:'コード全体のメモ・定義',type:'area',val:c?.memo}],v=>{
  v.name=v.name.trim();v.cat=v.cat.trim();if(!v.name)return false;
  if(data.codes.some(x=>x.name===v.name&&x.cat===v.cat&&x.id!==c?.id)){tell('このカテゴリに同じコード名があります。');return false}
  if(c)Object.assign(c,v);else{const id=uid();data.codes.push({id,...v});if(afterCreate){if(!afterCreate(id)){render();save('コードを保存しました。');}return;}}render();save('コードを保存しました。');
@@ -1921,7 +1970,7 @@ $('json').onchange=async e=>{
    choice.showModal();return;
   }
   throw Error();
- }catch{tell('読み込めませんでした。Code & Contextで保存した .coc または旧形式の .json を選んでください。');}
+ }catch{tell('読み込めませんでした。Code & Contextで保存したバックアップファイルを選んでください。');}
 };
 $('backupChoiceCancel').onclick=()=>choice.close();
 $('backupChoiceForm').onsubmit=e=>{e.preventDefault();const entry=entries[Number($('backupEntries').value)];choice.close();if(entry)requestReplacement(entry);};
