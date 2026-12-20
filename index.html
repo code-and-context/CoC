@@ -244,13 +244,15 @@ header .brand-title .auth-logo svg{width:22px;height:22px}
 </main></div><div id="appShell" hidden><header><div><h1 class="brand-title"><span class="auth-logo" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="22" height="24" rx="4"/><path d="M10 10h12M10 16h12M10 22h8"/><path d="M7.5 16h4" stroke-width="4"/></svg></span><span>Code &amp; Context</span></h1><div class="caption">実践研究のための質的分析ツール</div></div><div class="actions app-actions"><button id="projectBack" type="button" hidden>プロジェクト一覧</button><button id="backup">分析データを保存</button><button id="restore">分析データを読み込む</button><button id="xlsx" class="primary">Excel出力 (.xlsx)</button><details id="accountMenu" class="account-menu"><summary id="accountLabel">アカウント</summary><div class="account-options"><button id="changeDisplayName" type="button">ユーザー名を変更</button><button id="authLogout" type="button">ログアウト</button></div></details><dialog id="profileDialog" aria-labelledby="profileTitle"><form id="profileForm"><h2 id="profileTitle">ユーザー名を変更</h2><label>ユーザー名<input id="profileName" autocomplete="nickname" maxlength="40" required></label><p id="profileMessage" class="sub" role="status"></p><div class="inline"><button id="profileCancel" type="button">キャンセル</button><button id="profileSave" class="primary" type="submit">保存</button></div></form></dialog></div></header>
 <div class="wrap"><details class="banner app-guide"><summary>使い方</summary>
 <ol>
-<li><strong>プロジェクトを開く：</strong>一覧から新規作成するか、既存のプロジェクトを開きます。</li>
-<li><strong>データを読み込む：</strong>「コーディング」の「データ一覧」で、テキスト・Word・Excelのファイルを読み込みます。ファイルをドロップして追加することもできます。</li>
-<li><strong>コードを付ける：</strong>本文で範囲を選び、既存のコードを付けるか、新しいコードを作って付けます。</li>
-<li><strong>抜粋を見比べる：</strong>「コード別分析」ではコードやカテゴリで絞り込み、「データ別分析」ではデータごとに抜粋を確認できます。マトリックスでは、コードとデータの組み合わせごとに抜粋を1つ表示します。セルを押すと、表示する抜粋を選べます。「解釈・メモ」はクリックして編集できます。コーディング中は、本文右側のコード名を右クリックすると、色の変更や、その箇所のコードの削除ができます。</li>
-<li><strong>保存・出力する：</strong>作業を続けるための控えは「分析データを保存」（JSON）、閲覧・共有用は「Excel出力」。コード別分析・データ別分析・マトリックスが別々のシートに入ります。一覧からは全プロジェクトをまとめて保存できます。</li>
+<li><strong>プロジェクトを開く：</strong>初めてなら「デモプロジェクト」で、データ・コード・抜粋を試せます。「＋ 新規プロジェクト」は空から始まります。</li>
+<li><strong>データを読み込む：</strong>「コーディング」の左にある「データ一覧」で、テキスト・Word（.docx）・Excel（.xlsx）を読み込むか、ファイルをドロップします。「追加」から直接貼り付けることもできます。</li>
+<li><strong>コードを付ける：</strong>本文を選択すると、その場で新規コードや既存コードを付けられます。右クリックや、選んだ本文をコードカードへドラッグする方法も使えます。本文の右に付けたコードが表示され、右クリックで色の変更やその箇所のコードの取り外しができます。</li>
+<li><strong>抜粋を比べる：</strong>「コード別分析」は左のコード・カテゴリで絞り込み、「データ別分析」は左の「データ一覧」で切り替えます。「マトリックス」はコード×データで見比べる画面です。セルを押すと表示する抜粋を選べます。「解釈・メモ」はその場で編集でき、「原文を見る」から文脈を確認できます。</li>
+<li><strong>バックアップ・Excel出力：</strong>「分析データを保存」で JSON の控えを作り、「分析データを読み込む」で作業を再開できます。プロジェクト一覧では一括保存・読み込みができます。「Excel出力」は閲覧・共有用です。コード別分析・データ別分析・マトリックスのほか、原文やメモも含むので、共有前に内容を確認してください。</li>
 </ol>
-<div class="project-tools"><button id="cloudRemove" type="button" hidden>クラウドのコピーを削除…</button></div><p class="guide-note">標準ではこの端末に保存します。他の端末でも開きたいプロジェクトだけ「端末間で同期…」を選んでください。同期をオンにすると、編集後や画面に戻ったときに自動で同期されます。別端末で開いたままの場合も、編集中でなければ新しい版に更新されます。同期をオンにすると、原文・コード・抜粋・メモが Firebase（東京）に保存されます。クラウド保存が許可されたデータだけを同期し、重要な作業は JSON で控えを取ってください。</p>
+<p class="guide-note"><strong>保存と同期：</strong>標準は作業したブラウザ内への保存です。他の端末でも使うプロジェクトだけ「端末間で同期…」を選びます。一度オンにすると以後は自動で、同じアカウントの別端末にも表示されます。同期したデータ（原文・コード・抜粋・メモ）は Firebase（東京）に保存されます。クラウド保存が許可されたデータだけを同期し、大事な作業は別途バックアップしてください。</p>
+<div class="project-tools"><button id="cloudRemove" type="button" hidden>クラウドのコピーを削除…</button></div>
+<p><strong>アカウント：</strong>右上の名前から、ユーザー名の変更やログアウトができます。</p>
 </details>
 <div id="msg" class="status" role="status"></div>
 <section id="projectHome" class="panel project-home" aria-labelledby="projectHomeTitle" hidden>
