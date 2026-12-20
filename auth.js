@@ -34,7 +34,7 @@ function ui(next,info=''){
  message(info);
 }
 function paintProfile(user){
- const name=user.displayName?.trim()||user.email;A('accountLabel').textContent=name?name+' としてログイン':'アカウント';
+ A('accountLabel').textContent=user.displayName?.trim()||'アカウント';
 }
 const accountMenu=A('accountMenu'),profileDialog=A('profileDialog'),profileName=A('profileName'),profileMessage=A('profileMessage');
 document.addEventListener('click',e=>{if(accountMenu.open&&!accountMenu.contains(e.target))accountMenu.open=false;});
