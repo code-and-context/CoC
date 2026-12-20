@@ -34,8 +34,29 @@ function ui(next,info=''){
  message(info);
 }
 function paintProfile(user){
- const name=user.displayName?.trim()||user.email;A('accountLabel').textContent=name?name+' としてログイン':'ログイン中';
+ const name=user.displayName?.trim()||user.email;A('accountLabel').textContent=name?name+' としてログイン':'アカウント';
 }
+const accountMenu=A('accountMenu'),profileDialog=A('profileDialog'),profileName=A('profileName'),profileMessage=A('profileMessage');
+document.addEventListener('click',e=>{if(accountMenu.open&&!accountMenu.contains(e.target))accountMenu.open=false;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&accountMenu.open){accountMenu.open=false;A('accountLabel').focus();}});
+A('changeDisplayName').onclick=()=>{
+ const user=auth?.currentUser;if(!user?.emailVerified)return;
+ accountMenu.open=false;profileName.value=user.displayName||'';profileMessage.textContent='';
+ profileDialog.showModal();profileName.focus();
+};
+A('profileCancel').onclick=()=>profileDialog.close();
+A('profileForm').onsubmit=async e=>{
+ e.preventDefault();const user=auth?.currentUser,displayName=profileName.value.trim();
+ if(!user?.emailVerified||A('profileSave').disabled)return;
+ if(!displayName||displayName.length>40){profileMessage.textContent='ユーザー名を1〜40文字で入力してください。';return;}
+ A('profileSave').disabled=true;
+ try{
+  await sdk.updateProfile(user,{displayName});
+  if(auth.currentUser?.uid!==user.uid)return;
+  paintProfile(user);profileDialog.close();A('accountLabel').focus();tell('ユーザー名を変更しました。');
+ }catch{profileMessage.textContent='ユーザー名を変更できませんでした。少し時間をおいてお試しください。';}
+ finally{A('profileSave').disabled=false;}
+};
 function showSession(user){
  if(user?.emailVerified){
   resetWorkspace('coc-local-v1:'+F.projectId+':'+user.uid);
@@ -50,6 +71,7 @@ function showSession(user){
   page.hidden=true;appEl.hidden=false;
  }else{
   if(syncUser){syncUser='';setCloudSession(null);}
+  accountMenu.open=false;if(profileDialog.open)profileDialog.close();
   appEl.hidden=true;A('accountLabel').textContent='';resetWorkspace(null);page.hidden=false;
   if(user)ui('verify','確認メールのリンクを開いたら、この画面に戻って確認してください。');
   else{if(mode==='verify')ui('login');}
@@ -85,7 +107,7 @@ A('authResend').onclick=()=>work(async()=>{
  await sdk.sendEmailVerification(auth.currentUser);message('確認メールを再送しました。');
 });
 async function logout(){const shown=!appEl.hidden;try{await sdk.signOut(auth);}catch(e){if(shown){const m=document.getElementById('msg');m.textContent='ログアウトできませんでした。もう一度お試しください。';return;}throw e;}showSession(null);ui('login','ログアウトしました。');}
-A('authLogout').onclick=()=>work(logout);
+A('authLogout').onclick=()=>{accountMenu.open=false;work(logout);};
 A('authCancel').onclick=()=>work(logout);
 controls();
 try{
