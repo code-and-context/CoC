@@ -250,14 +250,14 @@ header .brand-title .auth-logo svg{width:22px;height:22px}
  <div id="verifyTools" class="inline" hidden><button id="authCheck" type="button">確認済みかチェック</button><button id="authResend" type="button">メールを再送</button><button id="authCancel" type="button">ログアウト</button></div>
  <div id="authStatus" role="status" aria-live="polite" class="status">ログイン機能を読み込んでいます…</div>
  <p class="auth-local sub">研究データはこのブラウザに保存されます。同期をオンにしたプロジェクトだけ、クラウドにも保存されます。</p>
-</main></div><div id="appShell" hidden><header><div><h1 class="brand-title"><span class="auth-logo" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="22" height="24" rx="4"/><path d="M10 10h12M10 16h12M10 22h8"/><path d="M7.5 16h4" stroke-width="4"/></svg></span><span>Code &amp; Context</span></h1><div class="caption">実践研究のための質的分析ツール</div></div><div class="actions app-actions"><button id="projectBack" type="button" hidden>プロジェクト一覧</button><button id="backup">分析データを保存</button><button id="restore">分析データを読み込む</button><button id="xlsx" class="primary">Excel出力 (.xlsx)</button><details id="accountMenu" class="account-menu"><summary id="accountLabel">アカウント</summary><div class="account-options"><button id="changeDisplayName" type="button">ユーザー名を変更</button><button id="authLogout" type="button">ログアウト</button></div></details><dialog id="profileDialog" aria-labelledby="profileTitle"><form id="profileForm"><h2 id="profileTitle">ユーザー名を変更</h2><label>ユーザー名<input id="profileName" autocomplete="nickname" maxlength="40" required></label><p id="profileMessage" class="sub" role="status"></p><div class="inline"><button id="profileCancel" type="button">キャンセル</button><button id="profileSave" class="primary" type="submit">保存</button></div></form></dialog></div></header>
+</main></div><div id="appShell" hidden><header><div><h1 class="brand-title"><span class="auth-logo" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="22" height="24" rx="4"/><path d="M10 10h12M10 16h12M10 22h8"/><path d="M7.5 16h4" stroke-width="4"/></svg></span><span>Code &amp; Context</span></h1><div class="caption">実践研究のための質的分析ツール</div></div><div class="actions app-actions"><button id="projectBack" type="button" hidden>プロジェクト一覧</button><button id="backup">バックアップを保存</button><button id="restore">バックアップを読み込む</button><button id="xlsx" class="primary">Excel出力 (.xlsx)</button><details id="accountMenu" class="account-menu"><summary id="accountLabel">アカウント</summary><div class="account-options"><button id="changeDisplayName" type="button">ユーザー名を変更</button><button id="authLogout" type="button">ログアウト</button></div></details><dialog id="profileDialog" aria-labelledby="profileTitle"><form id="profileForm"><h2 id="profileTitle">ユーザー名を変更</h2><label>ユーザー名<input id="profileName" autocomplete="nickname" maxlength="40" required></label><p id="profileMessage" class="sub" role="status"></p><div class="inline"><button id="profileCancel" type="button">キャンセル</button><button id="profileSave" class="primary" type="submit">保存</button></div></form></dialog></div></header>
 <div class="wrap"><details id="appGuide" class="banner app-guide" hidden><summary>使い方</summary>
 <ol>
 <li><strong>プロジェクトを開く：</strong>初めてなら「デモプロジェクト」で、データ・コード・抜粋を試せます。「＋ 新規プロジェクト」は空から始まります。</li>
 <li><strong>データを読み込む：</strong>「コーディング」の左にある「データ一覧」で、テキスト・Word（.docx）・Excel（.xlsx）を読み込むか、ファイルをドロップします。「追加」から直接貼り付けることもできます。</li>
 <li><strong>コードを付ける：</strong>本文を選択すると、その場で新規コードや既存コードを付けられます。右クリックや、選んだ本文をコードカードへドラッグする方法も使えます。本文の右に付けたコードが表示され、右クリックで色の変更やその箇所のコードの取り外しができます。</li>
 <li><strong>抜粋を比べる：</strong>「コード別分析」は左のコード・カテゴリで絞り込み、「データ別分析」は左の「データ一覧」で切り替えます。「マトリックス」はコード×データで見比べる画面です。セルを押すと表示する抜粋を選べます。「解釈・メモ」はその場で編集でき、「原文を見る」から文脈を確認できます。</li>
-<li><strong>バックアップ・Excel出力：</strong>「分析データを保存」で JSON の控えを作り、「分析データを読み込む」で作業を再開できます。プロジェクト一覧では一括保存・読み込みができます。「Excel出力」は閲覧・共有用です。コード別分析・データ別分析・マトリックスのほか、原文やメモも含むので、共有前に内容を確認してください。</li>
+<li><strong>バックアップ・Excel出力：</strong>普段の作業は自動で保存されます。「バックアップを保存」は、原文・コード・抜粋・メモを含む控え（JSON）を手元に残すためのボタンです。「バックアップを読み込む」は、確認後に今開いているプロジェクトをその控えで置き換えます。全プロジェクトの一括保存・読み込みは、プロジェクト一覧からできます。「Excel出力」は閲覧・共有用です。コード別分析・データ別分析・マトリックスのほか、原文やメモも含むので、共有前に内容を確認してください。</li>
 </ol>
 <p class="guide-note"><strong>保存と同期：</strong>標準は作業したブラウザ内への保存です。他の端末でも使うプロジェクトだけ、新規作成時に「端末間で同期する」を選ぶか、一覧で1件選択して「端末間で同期…」を押します。一度オンにすると以後は自動で、同じアカウントの別端末にも表示されます。同期したデータ（原文・コード・抜粋・メモ）は Firebase（東京）に保存されます。クラウド保存が許可されたデータだけを同期し、大事な作業は別途バックアップしてください。</p>
 <p>同期済みのプロジェクトも、一覧でチェックを入れて「選択したプロジェクトを削除」から削除できます。同期済みのものは、クラウドと同期中の全端末から削除されます。オフラインだった端末には次回オンラインで開いたときに反映されます。未同期の変更がある端末では、別の控えとして残ります。書き出したバックアップや別プロジェクトには影響しません。</p>
@@ -298,7 +298,7 @@ header .brand-title .auth-logo svg{width:22px;height:22px}
 <section id="results" aria-label="分析結果" hidden>
 
 <div id="analysisDataControls" class="analysis-data-controls" hidden></div><div id="codeMemo"></div><div id="clips"></div></section></main></div>
-<p class="foot sub">Excelは共有・閲覧用です。作業の続きには、保存したJSONの分析データを読み込んでください。共同編集には対応していません。</p></div></div>
+<p class="foot sub">Excelは共有・閲覧用です。作業の続きには、「バックアップを読み込む」から保存したJSONを選んでください。共同編集には対応していません。</p></div></div>
 <div id="contextCode" class="context-menu" role="menu" aria-label="選択した本文の操作" hidden></div><dialog id="matrixChoice" aria-labelledby="matrixChoiceTitle" aria-describedby="matrixChoiceMeta"><form id="matrixChoiceForm">
 <h2 id="matrixChoiceTitle">表示する抜粋を選ぶ</h2><p id="matrixChoiceMeta" class="sub"></p>
 <div id="matrixOptions" role="radiogroup" aria-label="表示する抜粋"></div>
@@ -705,7 +705,7 @@ function editableAnalysisMemo({label,read,write,live,placeholder}){
   clearTimeout(timer);
   if(!edited||epoch!==sessionEpoch||!live())return;
   if(persistAnalysis()){edited=false;}
-  else tell('メモを自動保存できませんでした。分析データを保存してください。');
+  else tell('メモを自動保存できませんでした。バックアップを保存してください。');
  }
  function enterEdit(){
   box=mk('textarea',null,'memo-inline');
