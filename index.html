@@ -236,7 +236,7 @@ header .brand-title .auth-logo{width:34px;height:34px}
 header .brand-title .auth-logo svg{width:22px;height:22px}
 .project-list-note{margin:.8rem 0;color:var(--mut);font-size:.84rem}
 .delete-warning{margin:.75rem 0;padding:.6rem .75rem;background:#fff2f2;color:#821b30;border-radius:7px}
-.app-mark{flex:none;border-radius:8px}.projectbar #renameAnalysis{font-size:.82rem;padding:4px 8px}.projectbar #storageState{margin-left:auto}#replaceAnalysisStatus:empty{display:none}
+.app-mark{flex:none;border-radius:8px}.projectbar .project-name-field{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem;font-size:.92rem}.projectbar #currentProjectName{padding:2px 4px;border:0;background:transparent;color:#214d90;font-weight:650;text-align:left;max-width:100%;overflow-wrap:anywhere;text-decoration:underline dotted;text-underline-offset:.18em}.projectbar #currentProjectName:hover{background:#e9f1ff}.projectbar #storageState{margin-left:auto}#replaceAnalysisStatus:empty{display:none}
 </style><div id="appShell"><header><div><h1 class="brand-title"><img class="app-mark" src="./icon.svg" width="36" height="36" alt=""><span>Code &amp; Context</span></h1><div class="caption">実践研究のための質的分析ツール</div></div><div class="actions app-actions"><button id="newAnalysis" type="button">新しい分析</button><button id="backup" type="button">バックアップを保存</button><button id="restore" type="button">バックアップを読み込む</button><button id="xlsx" class="primary" type="button">分析結果を出力（Excel）</button></div></header>
 <div class="wrap"><details id="appGuide" class="banner app-guide"><summary>使い方</summary>
 <ol>
@@ -247,7 +247,7 @@ header .brand-title .auth-logo svg{width:22px;height:22px}
 </ol>
 <p class="guide-note"><strong>データの取り扱い：</strong>ログインや端末間同期はなく、研究データを外部サーバーに送信しません。ブラウザのデータを消すと、保存済みの分析も消えます。重要な分析はバックアップを取り、共有ブラウザでの機密データの取り扱いに注意してください。バックアップやExcelには原文・メモが含まれます。</p>
 </details>
-<div class="projectbar"><strong id="currentProjectName" class="current-name" tabindex="-1">未タイトルの分析</strong><button id="renameAnalysis" type="button">名前を変更</button><span id="storageState" class="sub">このブラウザに自動保存</span></div>
+<div class="projectbar"><span class="project-name-field"><span>プロジェクト名：</span><button id="currentProjectName" type="button" title="クリックしてプロジェクト名を変更">未タイトルの分析</button></span><span id="storageState" class="sub">このブラウザに自動保存</span></div>
 <div id="msg" class="status" role="status"></div>
 <div id="projectEditor">
 <div class="tabs workspace-tabs" role="group" aria-label="作業画面の切り替え"><button type="button" id="tabRead" aria-pressed="true">コーディング</button><button type="button" id="byCode" aria-pressed="false">コード別分析</button><button type="button" id="byData" aria-pressed="false">データ別分析</button><button type="button" id="byMatrix" aria-pressed="false">マトリックス</button></div>
@@ -1354,7 +1354,7 @@ const blankAnalysis=()=>({v:1,docs:[],codes:[],clips:[],categories:[]});
 const projectFileName=()=>analysisName.replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').slice(0,70)||'Code-and-Context';
 const hasWork=()=>!!(data.docs.length||data.codes.length||data.clips.length||data.categories?.some(Boolean));
 const validEntry=p=>typeof p?.name==='string'&&!!p.name.trim()&&p.name.length<=150&&valid(p.data);
-const showName=()=>$('currentProjectName').textContent=analysisName;
+const showName=()=>{const b=$('currentProjectName');b.textContent=analysisName;b.setAttribute('aria-label','プロジェクト名：'+analysisName+'（クリックして変更）');};
 function backup(){
  if(loadIssue)return false;
  try{
@@ -1399,7 +1399,7 @@ $('replaceConfirm').onclick=()=>{
 $('newAnalysis').onclick=()=>openDialog('新しい分析',[{id:'name',label:'分析名',val:'',placeholder:'例：授業後の自由記述',max:150,required:true}],v=>{
  const name=v.name.trim();if(!name)return false;setTimeout(()=>requestReplacement({name,data:blankAnalysis()}),0);
 });
-$('renameAnalysis').onclick=()=>openDialog('分析名を変更',[{id:'name',label:'分析名',val:analysisName,max:150,required:true}],v=>{
+$('currentProjectName').onclick=()=>openDialog('プロジェクト名を変更',[{id:'name',label:'プロジェクト名',val:analysisName,max:150,required:true}],v=>{
  const name=v.name.trim();if(!name)return false;
  const old=analysisName,wasDirty=dirty;analysisName=name;dirty=true;
  if(!persistAnalysis()){analysisName=old;dirty=wasDirty;tell('分析名を保存できませんでした。');return false;}
