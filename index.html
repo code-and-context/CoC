@@ -36,6 +36,7 @@ body.coding-drag .code-drop.drop-over{outline:2px solid #3667c7;background:#dce8
 .excerpt-table .code-name-cell{background-color:var(--code-tint,white)}
 .excerpt-table .excerpt-cell{background:#f8f9fb}
 .layout.analysis-wide{grid-template-columns:minmax(0,1fr)}
+.workspace-toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
 .workspace-tabs{gap:4px;padding:4px;background:#e9eef7;border-radius:10px;width:max-content;max-width:100%}
 .workspace-tabs button{padding:6px 11px;font-size:.88rem;background:transparent;border-color:transparent}
 .workspace-tabs button:hover{background:#ffffffa1}
@@ -191,6 +192,8 @@ body.coding-drag #contextCode{visibility:hidden}
 #accountLabel{padding-left:6px}
 .app-guide{margin-top:0}
 .app-guide summary{font-weight:650}
+.app-guide .guide-video{margin:.6em 0 .45em}
+.app-guide .guide-video a{color:#214d90;font-weight:650;text-underline-offset:.18em}
 .app-guide ol{padding-inline-start:1.6em;margin:.55em 0}
 .app-guide li{margin:.35em 0}
 .app-guide .guide-note{border-top:1px solid #b7c9e6;padding-top:.65em;margin-top:.65em}
@@ -275,6 +278,7 @@ header .brand-title .auth-logo svg{width:22px;height:22px}
 .sheet-column-name.compact{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 </style><div id="appShell"><header><div><h1 class="brand-title"><span class="auth-logo" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="22" height="24" rx="4"/><path d="M10 10h12M10 16h12M10 22h8"/><path d="M7.5 16h4" stroke-width="4"/></svg></span><span>Code &amp; Context</span></h1><div class="caption">実践研究のための質的分析ツール</div></div><div class="actions app-actions"><button id="newAnalysis" type="button">新しい分析</button><button id="backup" type="button">バックアップを保存</button><button id="restore" type="button">バックアップを読み込む</button><button id="deleteAnalysis" class="danger" type="button" disabled>この分析を削除</button><button id="xlsx" class="primary" type="button">分析結果を出力（Excel）</button></div></header>
 <div class="wrap"><details id="appGuide" class="banner app-guide"><summary>使い方</summary>
+<p class="guide-video"><a href="https://www.youtube.com/watch?v=kdKpOhErhMs&amp;feature=youtu.be" target="_blank" rel="noopener noreferrer">使い方を動画で見る（YouTube）</a></p>
 <ol>
 <li><strong>データを読み込む：</strong>「コーディング」の左の「データ一覧」で、テキスト（.txt・.rtf）・Word（.docx）・Excel（.xlsx）を読み込むか、ファイルをドロップします。「本文を貼り付け」から直接入力することもできます。Excelは、指定列の行ごとに分けるか、選んだ列をファイル単位の表として取り込めます。表では「コードを付ける列」と「参照用の列」を指定でき、コード付与は1セル内に限ります。データ一覧では右クリックから削除できます。</li>
 <li><strong>コードを付ける：</strong>本文を選ぶと、その場で新規コードや既存コードを付けられます。右クリックや、選択した本文をコードカードにドラッグする方法も使えます。色の付いた本文を右クリックするとコードの色を変更できます。編集の取り消し・やり直しは画面上部からできます。</li>
@@ -284,10 +288,10 @@ header .brand-title .auth-logo svg{width:22px;height:22px}
 <p>作業を消すときは「この分析を削除」を使えます。確認後にこのブラウザ内から削除され、「元に戻す」では復元できません。</p>
 <p class="guide-note"><strong>データの取り扱い：</strong>ログインや端末間同期はなく、研究データを外部サーバーに送信しません。ブラウザのデータを消すと、保存済みの分析も消えます。重要な分析はバックアップを取り、共有ブラウザでの機密データの取り扱いに注意してください。バックアップやExcelには原文・メモが含まれます。</p>
 </details>
-<div class="projectbar"><span class="project-name-field"><span>プロジェクト名：</span><button id="currentProjectName" type="button" title="クリックしてプロジェクト名を変更">未タイトルの分析</button></span><span id="storageState" class="sub">このブラウザに自動保存</span><div class="history-tools" role="group" aria-label="編集履歴"><button id="undoAnalysis" type="button" disabled title="直前の編集を取り消す">↶ 元に戻す</button><button id="redoAnalysis" type="button" disabled title="取り消した編集をやり直す">↷ やり直す</button></div></div>
+<div class="projectbar"><span class="project-name-field"><span>プロジェクト名：</span><button id="currentProjectName" type="button" title="クリックしてプロジェクト名を変更">未タイトルの分析</button></span><span id="storageState" class="sub">このブラウザに自動保存</span></div>
 <div id="msg" class="status" role="status"></div>
 <div id="projectEditor">
-<div class="tabs workspace-tabs" role="group" aria-label="作業画面の切り替え"><button type="button" id="tabRead" aria-pressed="true">コーディング</button><button type="button" id="byCode" aria-pressed="false">コード別分析</button><button type="button" id="byData" aria-pressed="false">データ別分析</button><button type="button" id="byMatrix" aria-pressed="false">マトリックス</button></div>
+<div class="workspace-toolbar"><div class="tabs workspace-tabs" role="group" aria-label="作業画面の切り替え"><button type="button" id="tabRead" aria-pressed="true">コーディング</button><button type="button" id="byCode" aria-pressed="false">コード別分析</button><button type="button" id="byData" aria-pressed="false">データ別分析</button><button type="button" id="byMatrix" aria-pressed="false">マトリックス</button></div><div class="history-tools" role="group" aria-label="編集履歴"><button id="undoAnalysis" type="button" disabled title="直前の編集を取り消す">↶ 元に戻す</button><button id="redoAnalysis" type="button" disabled title="取り消した編集をやり直す">↷ やり直す</button></div></div>
 <div class="layout" id="analysisLayout"><div class="sidebar" id="analysisSidebar"><aside id="textPanel" class="panel docs"><div class="split"><h2>データ一覧</h2><button id="addDoc">本文を貼り付け</button></div><div id="docs" class="sourcelist"></div><div class="inline" style="margin-top:10px"><button id="removeDemo">デモデータを削除</button></div><div id="textDrop" class="file-drop"><p class="sub">ここにファイルをドロップ</p><button id="loadText" type="button">ファイルを読み込む</button><p class="sub">.txt（UTF-8）・.rtf・.docx・.xlsx</p></div><input type="file" id="txt" accept=".txt,.rtf,.docx,.xlsx,application/rtf,text/rtf" multiple hidden><input type="file" id="json" accept=".coc,.json" hidden><div class="inline"><button id="loadDemo" type="button" hidden>デモを試す</button></div></aside>
 <aside id="codePanel" class="panel codepanel" aria-label="コード一覧"><h2>コード一覧</h2><div class="code-actions"><button id="addCode" type="button">＋新規コード</button><button id="addCategory" type="button">＋新規カテゴリ</button></div><p id="codeListHint" class="sub">コード名をクリックして変更。カードをドラッグして並べ替え・カテゴリ移動ができます。</p><button id="allClips" type="button" hidden>すべてのコードを表示</button><div id="codes"></div></aside></div><main class="panel workspace"><section id="reading"><div class="reading-heading"><h2 id="docTitle"></h2><button id="backToAnalysis" type="button" hidden>← コード別分析に戻る</button></div><p class="sub">本文を選ぶと、コードをその場で付与できます。右クリックや、左のコードカードへのドラッグも使えます。</p><div id="sheetRoleBar" hidden></div><div id="readerScroll" class="reader-scroll"><div id="readerBody" class="reader-body"><div id="surface" class="surface" tabindex="0" aria-label="コーディングする本文"></div><aside id="codeMargin" class="code-margin" aria-label="このテキストに付与したコード" hidden></aside></div></div><div id="docNotes"></div></section>
 <section id="results" aria-label="分析結果" hidden>
