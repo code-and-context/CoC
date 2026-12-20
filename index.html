@@ -97,7 +97,8 @@ body.coding-drag .code-card .code-drop.drop-over{outline:2px solid #3667c7;backg
 
 .code-card .card-grip{cursor:grab;touch-action:none;user-select:none;background:#ffffff9c;border:1px solid #ffffffba;padding:3px 7px;line-height:1}
 .code-card .card-grip:active{cursor:grabbing}
-body.card-dragging .code-card.moving{opacity:.32}
+body.card-dragging .code-card.moving{position:absolute;opacity:0;pointer-events:none}
+.code-insert-gap{min-width:0;border:1px dashed #7296da;border-radius:8px;background:#eaf1ff}
 .code-card.card-settling{position:relative;z-index:2;box-shadow:0 5px 13px #18345935}
 .drag-ghost.code-drag-preview{padding:5px 11px;border:1px solid var(--preview-edge);border-radius:8px;background:var(--preview-tint);color:#1a365d;box-shadow:0 5px 13px #18345935;text-overflow:ellipsis;white-space:nowrap}
 body.card-dragging .code-group{outline:1px dashed #a4bae4;outline-offset:3px;border-radius:5px}
@@ -237,17 +238,18 @@ header .brand-title .auth-logo svg{width:22px;height:22px}
 .project-list-note{margin:.8rem 0;color:var(--mut);font-size:.84rem}
 .delete-warning{margin:.75rem 0;padding:.6rem .75rem;background:#fff2f2;color:#821b30;border-radius:7px}
 .app-mark{flex:none;border-radius:8px}.projectbar .project-name-field{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem;font-size:.92rem}.projectbar #currentProjectName{padding:2px 4px;border:0;background:transparent;color:#214d90;font-weight:650;text-align:left;max-width:100%;overflow-wrap:anywhere;text-decoration:underline dotted;text-underline-offset:.18em}.projectbar #currentProjectName:hover{background:#e9f1ff}.projectbar #storageState{margin-left:auto}#replaceAnalysisStatus:empty{display:none}
+.history-tools{display:inline-flex;gap:4px;margin-left:auto}.history-tools button{font-size:.82rem;padding:4px 8px}.history-tools button:disabled{opacity:.45;cursor:default}.excel-mode{margin:.7rem 0;padding:.3rem .65rem;border:1px solid var(--line);border-radius:8px}.excel-mode label{display:flex;gap:6px;align-items:center;margin:.4rem 0}.excel-mode input{margin:0}.code-color-grid{display:grid;grid-template-columns:repeat(5,minmax(28px,1fr));gap:5px;margin:6px 0}.code-color-grid button{padding:7px;display:flex;justify-content:center}.code-color-grid .dot{margin:0}.code-color-grid button[aria-current="true"]{outline:2px solid #2850af}
 </style><div id="appShell"><header><div><h1 class="brand-title"><img class="app-mark" src="./icon.svg" width="36" height="36" alt=""><span>Code &amp; Context</span></h1><div class="caption">実践研究のための質的分析ツール</div></div><div class="actions app-actions"><button id="newAnalysis" type="button">新しい分析</button><button id="backup" type="button">バックアップを保存</button><button id="restore" type="button">バックアップを読み込む</button><button id="xlsx" class="primary" type="button">分析結果を出力（Excel）</button></div></header>
 <div class="wrap"><details id="appGuide" class="banner app-guide"><summary>使い方</summary>
 <ol>
-<li><strong>データを読み込む：</strong>「コーディング」の左の「データ一覧」で、テキスト・Word（.docx）・Excel（.xlsx）を読み込むか、ファイルをドロップします。「本文を貼り付け」から直接入力することもできます。</li>
-<li><strong>コードを付ける：</strong>本文を選ぶと、その場で新規コードや既存コードを付けられます。右クリックや、選択した本文をコードカードにドラッグする方法も使えます。</li>
+<li><strong>データを読み込む：</strong>「コーディング」の左の「データ一覧」で、テキスト・Word（.docx）・Excel（.xlsx）を読み込むか、ファイルをドロップします。「本文を貼り付け」から直接入力することもできます。Excelは、指定列の行ごとに分けるか、全シートの文字・値をファイル単位でまとめられます。データ一覧では右クリックから削除できます。</li>
+<li><strong>コードを付ける：</strong>本文を選ぶと、その場で新規コードや既存コードを付けられます。右クリックや、選択した本文をコードカードにドラッグする方法も使えます。色の付いた本文を右クリックするとコードの色を変更できます。編集の取り消し・やり直しは画面上部からできます。</li>
 <li><strong>抜粋を比べる：</strong>「コード別分析」「データ別分析」「マトリックス」で比較できます。「コードメモ」はコード全体、「解釈・メモ」は個々の抜粋について記入する欄です。</li>
 <li><strong>保存・引き継ぎ：</strong>作業中の分析は1件だけ、このブラウザに自動保存されます。別端末で続けるときや別の研究に切り替えるときは、「バックアップを保存」で .coc ファイルを作り、「バックアップを読み込む」から開いてください。旧版の .json も読み込めます。「分析結果を出力（Excel）」は閲覧・共有用です。</li>
 </ol>
 <p class="guide-note"><strong>データの取り扱い：</strong>ログインや端末間同期はなく、研究データを外部サーバーに送信しません。ブラウザのデータを消すと、保存済みの分析も消えます。重要な分析はバックアップを取り、共有ブラウザでの機密データの取り扱いに注意してください。バックアップやExcelには原文・メモが含まれます。</p>
 </details>
-<div class="projectbar"><span class="project-name-field"><span>プロジェクト名：</span><button id="currentProjectName" type="button" title="クリックしてプロジェクト名を変更">未タイトルの分析</button></span><span id="storageState" class="sub">このブラウザに自動保存</span></div>
+<div class="projectbar"><span class="project-name-field"><span>プロジェクト名：</span><button id="currentProjectName" type="button" title="クリックしてプロジェクト名を変更">未タイトルの分析</button></span><span id="storageState" class="sub">このブラウザに自動保存</span><div class="history-tools" role="group" aria-label="編集履歴"><button id="undoAnalysis" type="button" disabled title="直前の編集を取り消す">↶ 元に戻す</button><button id="redoAnalysis" type="button" disabled title="取り消した編集をやり直す">↷ やり直す</button></div></div>
 <div id="msg" class="status" role="status"></div>
 <div id="projectEditor">
 <div class="tabs workspace-tabs" role="group" aria-label="作業画面の切り替え"><button type="button" id="tabRead" aria-pressed="true">コーディング</button><button type="button" id="byCode" aria-pressed="false">コード別分析</button><button type="button" id="byData" aria-pressed="false">データ別分析</button><button type="button" id="byMatrix" aria-pressed="false">マトリックス</button></div>
@@ -263,7 +265,11 @@ header .brand-title .auth-logo svg{width:22px;height:22px}
 <div class="inline"><button type="button" id="replaceCancel" autofocus>キャンセル</button><button type="button" id="replaceBackup">今のバックアップを保存</button><button type="button" id="replaceConfirm" class="danger">置き換える</button></div>
 </dialog>
 <dialog id="backupChoice" aria-labelledby="backupChoiceTitle"><form id="backupChoiceForm"><h2 id="backupChoiceTitle">読み込む分析を選ぶ</h2><label>このバックアップに含まれる分析<select id="backupEntries" required></select></label><div class="inline"><button type="button" id="backupChoiceCancel">キャンセル</button><button class="primary" type="submit">次へ</button></div></form></dialog>
-<div id="contextCode" class="context-menu" role="menu" aria-label="選択した本文の操作" hidden></div><dialog id="matrixChoice" aria-labelledby="matrixChoiceTitle" aria-describedby="matrixChoiceMeta"><form id="matrixChoiceForm">
+<dialog id="docDeleteDialog" aria-labelledby="docDeleteTitle" aria-describedby="docDeleteNote">
+<h2 id="docDeleteTitle">このデータを削除しますか？</h2><p id="docDeleteName"></p>
+<p id="docDeleteNote" class="sub">本文と、このデータに付けた抜粋・メモを削除します。コード一覧のコードは残ります。間違えた場合は「元に戻す」で取り消せます。</p>
+<div class="inline"><button type="button" id="docDeleteCancel" autofocus>キャンセル</button><button type="button" id="docDeleteConfirm" class="danger">削除する</button></div>
+</dialog><div id="contextCode" class="context-menu" role="menu" aria-label="選択した本文の操作" hidden></div><dialog id="matrixChoice" aria-labelledby="matrixChoiceTitle" aria-describedby="matrixChoiceMeta"><form id="matrixChoiceForm">
 <h2 id="matrixChoiceTitle">表示する抜粋を選ぶ</h2><p id="matrixChoiceMeta" class="sub"></p>
 <div id="matrixOptions" role="radiogroup" aria-label="表示する抜粋"></div>
 <div class="inline"><button id="matrixCancel" type="button">キャンセル</button><button id="matrixViewAll" type="button">データ別分析で全抜粋を見る</button><button type="submit" class="primary">この抜粋を表示</button></div>
@@ -298,7 +304,47 @@ function persistAnalysis(){
   localStorage.setItem(key,next);lastRaw=next;dirty=false;return true;
  }catch{return false;}
 }
-function save(s){if(!key)return;dirty=true;if(persistAnalysis())tell(s);else tell(s+' 自動保存できません。バックアップを保存してください。');}
+const undoStack=[],redoStack=[];
+let currentSnapshot='',lastHistoryGroup=null;
+const snapshot=()=>JSON.stringify({name:analysisName,data});
+function drawHistory(){
+ $('undoAnalysis').disabled=!undoStack.length;
+ $('redoAnalysis').disabled=!redoStack.length;
+}
+function clearHistory(){
+ undoStack.length=redoStack.length=0;currentSnapshot=snapshot();lastHistoryGroup=null;drawHistory();
+}
+function recordEdit(group=null){
+ const next=snapshot();
+ if(next===currentSnapshot)return;
+ if(currentSnapshot&&(!group||lastHistoryGroup!==group))undoStack.push(currentSnapshot);
+ redoStack.length=0;currentSnapshot=next;lastHistoryGroup=group;
+ let chars=0;
+ for(let i=undoStack.length-1;i>=0;i--){
+  chars+=undoStack[i].length;
+  if(i<undoStack.length-1&&(chars>6000000||undoStack.length-i>30)){undoStack.splice(0,i+1);break;}
+ }
+ drawHistory();
+}
+function navigateHistory(undo){
+ const from=undo?undoStack:redoStack,to=undo?redoStack:undoStack;
+ if(!from.length)return;
+ const previous={data,analysisName,dirty}, candidate=JSON.parse(from[from.length-1]);
+ data=candidate.data;analysisName=candidate.name;dirty=true;
+ if(!persistAnalysis()){
+  data=previous.data;analysisName=previous.analysisName;dirty=previous.dirty;
+  tell('変更を保存できなかったため、編集を切り替えていません。');return;
+ }
+ from.pop();to.push(currentSnapshot);currentSnapshot=snapshot();lastHistoryGroup=null;sessionEpoch++;
+ hideCodeMenu();finishCardDrag();endCodingDrag();getSelection()?.removeAllRanges();
+ focusClip='';selection=null;analysisReturn=null;
+ if(!docBy(activeDoc))activeDoc=data.docs[0]?.id??'';
+ if(!docBy(analysisDoc))analysisDoc=activeDoc;
+ showName();render();drawHistory();tell(undo?'直前の編集を元に戻しました。':'編集をやり直しました。');
+}
+$('undoAnalysis').onclick=()=>navigateHistory(true);
+$('redoAnalysis').onclick=()=>navigateHistory(false);
+function save(s){dirty=true;if(persistAnalysis())tell(s);else tell(s+' 自動保存できません。バックアップを保存してください。');recordEdit();}
 const docBy=id=>data.docs.find(x=>x.id===id), codeBy=id=>data.codes.find(x=>x.id===id);
 const demoBase=sample();
 function categoryNames(){
@@ -373,6 +419,8 @@ function render(){
   const row=mk('div',null,'row data-row'+(selected?' is-active':''));
   const b=button(d.title,()=>{if(byData){analysisDoc=d.id;matrixCode='';render();focusAnalysisData();}else switchDoc(d.id);},selected?'active':'');
   b.dataset.dataId=d.id;b.setAttribute('aria-pressed',String(selected));row.append(b);
+  row.addEventListener('contextmenu',e=>openDocMenu(e,d,b));
+  b.addEventListener('keydown',e=>{if(e.key==='ContextMenu'||(e.key==='F10'&&e.shiftKey))openDocMenu(e,d,b,true);});
   if(!byData){const e=button('…',()=>docEdit(d),'data-settings');e.setAttribute('aria-label',d.title+'の設定');row.append(e);}
   $('docs').append(row);
  }
@@ -381,8 +429,9 @@ function render(){
  for(const c of data.codes){if(!groups.has(c.cat))groups.set(c.cat,[]);groups.get(c.cat).push(c)}
  for(const [cat,list] of groups){
   const section=mk('section',null,'code-group'),grid=mk('div',null,'code-card-grid');
-  const heading=mk('h3',null,'group');const catButton=button(cat||'未分類',()=>showResults(categoryFilter(cat)),'category-label');
-  catButton.setAttribute('aria-pressed',String(mode==='results'&&filter===categoryFilter(cat)));heading.append(catButton);
+  const heading=mk('h3',null,'group');
+  if(mode==='read')heading.append(mk('span',cat||'未分類','category-label'));
+  else{const catButton=button(cat||'未分類',()=>showResults(categoryFilter(cat)),'category-label');catButton.setAttribute('aria-pressed',String(filter===categoryFilter(cat)));heading.append(catButton);}
   section.dataset.cardCategory=cat;section.append(heading,grid);$('codes').append(section);
   if(!list.length)grid.append(mk('div','コードなし','empty-category'));
   for(const c of list){
@@ -655,7 +704,7 @@ function inlineMemo(x){
 }
 function editableAnalysisMemo({label,read,write,live,placeholder}){
  const group=mk('div'),epoch=sessionEpoch;
- let view,box=null,timer=0,edited=false;
+ let view,box=null,timer=0,edited=false,historyGroup=null;
  function readView(focus=false){
   const note=read();
   view=button(note||'クリックして記入',enterEdit,'analysis-memo-view'+(note?'':' is-empty'));
@@ -669,11 +718,11 @@ function editableAnalysisMemo({label,read,write,live,placeholder}){
   else tell('メモを自動保存できませんでした。バックアップを保存してください。');
  }
  function enterEdit(){
-  box=mk('textarea',null,'memo-inline');
+  historyGroup={};box=mk('textarea',null,'memo-inline');
   box.value=read();box.rows=Math.min(7,Math.max(2,box.value.split('\n').length));
   box.placeholder=placeholder;box.setAttribute('aria-label',label);
   group.replaceChildren(box);box.focus({preventScroll:true});box.setSelectionRange(box.value.length,box.value.length);
-  box.addEventListener('input',()=>{if(epoch!==sessionEpoch||!live())return;write(box.value);dirty=true;edited=true;clearTimeout(timer);timer=setTimeout(commit,450);});
+  box.addEventListener('input',()=>{if(epoch!==sessionEpoch||!live())return;write(box.value);dirty=true;edited=true;recordEdit(historyGroup);clearTimeout(timer);timer=setTimeout(commit,450);});
   function close(focus=false){if(!box?.isConnected)return;const old=box;box=null;commit();if(old.isConnected)readView(focus);}
   box.addEventListener('blur',()=>close());
   box.addEventListener('keydown',e=>{if(e.key==='Escape'||(e.key==='Enter'&&(e.metaKey||e.ctrlKey))){e.preventDefault();close(true);}});
@@ -732,9 +781,9 @@ $('surface').addEventListener('pointerdown',e=>{
 });
 $('surface').addEventListener('pointerup',()=>{if(!dragSelection&&getSelection()?.isCollapsed){selection=null;}else capture()});
 const cardCenters=()=>new Map(Array.from(document.querySelectorAll('.code-card[data-card-id]'),e=>[e.dataset.cardId,e.getBoundingClientRect()]));
-function moveCodeCard(id,category,targetId='',after=false,landing=null){
+function moveCodeCard(id,category,targetId='',after=false,landing=null,positions=null){
  const c=codeBy(id);if(!c||id===targetId)return false;
- const previous=c.cat, before=cardCenters(), groups=new Map(categoryNames().map(c=>[c,[]]));
+ const previous=c.cat, before=positions||cardCenters(), groups=new Map(categoryNames().map(c=>[c,[]]));
  for(const code of data.codes){if(!groups.has(code.cat))groups.set(code.cat,[]);if(code.id!==id)groups.get(code.cat).push(code);}
  if(!groups.has(category))groups.set(category,[]);
  const target=groups.get(category),k=target.findIndex(x=>x.id===targetId);
@@ -771,13 +820,15 @@ function bindCardMove(row,b,c){
   const captureTarget=e.target.closest?.('.code-drop')||row;captureTarget.setPointerCapture(e.pointerId);
   const bounds=row.getBoundingClientRect();
   cardDrag={id:c.id,ptr:e.pointerId,ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY,
-   grabX:e.clientX-bounds.left,grabY:e.clientY-bounds.top,width:bounds.width,started:false};
+   grabX:e.clientX-bounds.left,grabY:e.clientY-bounds.top,width:bounds.width,height:bounds.height,row,started:false};
  };
  row.onpointermove=e=>{
   if(!cardDrag||cardDrag.ptr!==e.pointerId)return;
   const d=cardDrag;d.x=e.clientX;d.y=e.clientY;
   if(!d.started&&Math.hypot(d.x-d.ox,d.y-d.oy)>5){
-   d.started=true;ignoreClick=true;document.body.classList.add('card-dragging');b.closest('.code-card').classList.add('moving');cardGhost.textContent=c.name;cardGhost.classList.add('code-drag-preview');
+   d.started=true;ignoreClick=true;d.gap=mk('div',null,'code-insert-gap');d.gap.setAttribute('aria-hidden','true');
+   d.gap.style.height=d.height+'px';d.gapTarget={group:row.closest('[data-card-category]'),cat:c.cat,target:c.id,after:false};
+   row.before(d.gap);document.body.classList.add('card-dragging');row.classList.add('moving');cardGhost.textContent=c.name;cardGhost.classList.add('code-drag-preview');
    cardGhost.style.width=Math.min(d.width,innerWidth-8)+'px';cardGhost.style.maxWidth='none';
    cardGhost.style.setProperty('--preview-edge',getComputedStyle(row).getPropertyValue('--card-edge'));
    cardGhost.style.setProperty('--preview-tint',getComputedStyle(row).getPropertyValue('--card-tint'));
@@ -790,10 +841,10 @@ function bindCardMove(row,b,c){
  row.onpointerup=e=>{
   if(!cardDrag||cardDrag.ptr!==e.pointerId)return;
   const d=cardDrag, dest=d.started?cardDropAt(e.clientX,e.clientY,d.id):null;
-  let landing=null;
-  if(dest){d.x=e.clientX;d.y=e.clientY;positionCardGhost(d);landing=cardGhost.getBoundingClientRect();}
+  let landing=null,positions=null;
+  if(dest){d.x=e.clientX;d.y=e.clientY;positionCardGhost(d);landing=cardGhost.getBoundingClientRect();positions=cardCenters();}
   finishCardDrag();
-  if(dest&&moveCodeCard(d.id,dest.cat,dest.target,dest.after,landing))focusGrip(d.id);
+  if(dest&&moveCodeCard(d.id,dest.cat,dest.target,dest.after,landing,positions))focusGrip(d.id);
  };
  row.onpointercancel=finishCardDrag;row.onlostpointercapture=finishCardDrag;
  b.onkeydown=e=>{
@@ -836,6 +887,8 @@ function inlineRenameCode(code,row,trigger){
 function focusGrip(id){[...document.querySelectorAll('.code-card')].find(e=>e.dataset.cardId===id)?.querySelector('.code-drop')?.focus({preventScroll:true});}
 function cardDropAt(x,y,id){
  const under=document.elementFromPoint(x,y),group=under?.closest('[data-card-category]');
+ if(under===cardDrag?.gap)return cardDrag.gapTarget;
+
  if(!group)return null;
  const card=under.closest('[data-card-id]');
  if(card?.dataset.cardId===id)return null;
@@ -848,13 +901,29 @@ function positionCardGhost(d){
 }
 function paintCardTarget(d){
  positionCardGhost(d);
- const k=cardDropAt(d.x,d.y,d.id);
- for(const e of document.querySelectorAll('.card-destination,.insert-before,.insert-after')){
-  if(e!==k?.group)e.classList.remove('card-destination');
-  if(e!==k?.card||k.after)e.classList.remove('insert-before');
-  if(e!==k?.card||!k.after)e.classList.remove('insert-after');
+ const k=cardDropAt(d.x,d.y,d.id),prior=d.gapTarget;
+ for(const e of document.querySelectorAll('.card-destination'))if(e!==k?.group)e.classList.remove('card-destination');
+ k?.group.classList.add('card-destination');
+ // Keep the current opening when the pointer is between adjacent cards. Only move it on a new placement.
+ if(!k||k===prior||k.target===d.id||!d.gap)return;
+ const grid=k.group.querySelector('.code-card-grid')||k.group;
+ const candidates=[...grid.children].filter(e=>e.matches('.code-card:not(.moving)'));
+ const index=k.card?candidates.indexOf(k.card)+Number(k.after):candidates.length;
+ const next=candidates[index]||null;
+ if(d.gap.parentElement===grid){
+  const following=[...grid.children].slice([...grid.children].indexOf(d.gap)+1).find(e=>e.matches('.code-card:not(.moving)'))||null;
+  if(following===next){d.gapTarget=k;return;}
  }
- k?.group.classList.add('card-destination');k?.card?.classList.add(k.after?'insert-after':'insert-before');
+ const before=cardCenters();grid.insertBefore(d.gap,next);d.gapTarget=k;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const cards=[...document.querySelectorAll('#codes .code-card:not(.moving)')];
+ for(const e of cards){e.getAnimations().forEach(a=>a.cancel());}
+ const end=cards.map(e=>[e,e.getBoundingClientRect()]);
+ for(const [e,b] of end){
+  const a=before.get(e.dataset.cardId);if(!a)continue;
+  const dx=a.x-b.x,dy=a.y-b.y;
+  if(Math.abs(dx)+Math.abs(dy)>1)e.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'translate(0,0)'}],{duration:170,easing:'cubic-bezier(.16,1,.3,1)'});
+ }
 }
 function scrollCardDrag(){
  const d=cardDrag;if(!d?.started)return;
@@ -863,9 +932,10 @@ function scrollCardDrag(){
  cardFrame=requestAnimationFrame(scrollCardDrag);
 }
 function finishCardDrag(){
- cardDrag=null;cancelAnimationFrame(cardFrame);cardGhost.hidden=true;document.body.classList.remove('card-dragging');
+ cardDrag?.gap?.remove();cardDrag=null;cancelAnimationFrame(cardFrame);cardGhost.hidden=true;document.body.classList.remove('card-dragging');
  for(const e of document.querySelectorAll('.moving,.card-destination,.insert-before,.insert-after'))e.classList.remove('moving','card-destination','insert-before','insert-after');
  const empty=$('codes').querySelector('.uncategorized-target');if(empty)empty.hidden=true;
+ for(const e of document.querySelectorAll('#codes .code-card'))e.getAnimations().forEach(a=>a.cancel());
 }
 const rangeDragType='application/x-qual-note-selection';
 let dragSelection=null,pointerDrag=null;
@@ -942,10 +1012,22 @@ function drawCodeMenu(view='main',takeFocus=true){
   if(cmRange){
    cm.append(menuAction('新規コードを付与',()=>{const range=cmRange;hideCodeMenu();codeEdit(null,id=>applyCode(id,range));}));
   }
+  if(cmDelete.length&&!cmAuto){
+   const ids=[...new Set(cmDelete.map(x=>x.code))];
+   const colors=menuAction('コードの色を変更',()=>ids.length===1?drawQuickColors(ids[0]):drawCodeMenu('color'));
+   colors.setAttribute('aria-haspopup','menu');cm.append(colors);
+  }
   if(cmDelete.length){
    const b=menuAction('コードを削除',()=>{if(cmDelete.length===1){const clip=cmDelete[0];hideCodeMenu();removeClip(clip);surface.focus({preventScroll:true});}else drawCodeMenu('remove');});
    if(cmDelete.length>1)b.setAttribute('aria-haspopup','menu');
    cm.append(b);
+  }
+ }else if(view==='color'){
+  cm.setAttribute('aria-label','色を変更するコードを選ぶ');
+  cm.append(menuAction('戻る',()=>drawCodeMenu()));
+  for(const id of new Set(cmDelete.map(x=>x.code))){
+   const c=codeBy(id);if(!c)continue;
+   const b=menuAction(c.name,()=>drawQuickColors(id));b.prepend(dot(paletteColor(c.color)));cm.append(b);
   }
  }else if(view==='remove'){
   cm.append(menuAction('戻る',()=>drawCodeMenu()));
@@ -973,6 +1055,20 @@ function drawCodeMenu(view='main',takeFocus=true){
  cm.hidden=false;positionCodeMenu();
  const buttons=cm.querySelectorAll('[role="menuitem"]');
  if(takeFocus)(buttons[view!=='main'&&buttons.length>1?1:0])?.focus({preventScroll:true});
+}
+function drawQuickColors(id){
+ const c=codeBy(id);if(!c)return;
+ cm.replaceChildren();cm.setAttribute('aria-label','「'+c.name+'」の色を変更');
+ cm.append(mk('div',c.name+'の色','selection-title'),mk('div','同じコードのすべての箇所に反映','sub'));
+ const grid=mk('div',null,'code-color-grid');
+ for(const [name,color] of CODE_PALETTE){
+  const b=menuAction('',()=>{
+   hideCodeMenu();if(paletteColor(c.color)!==color){c.color=color;render();save('「'+c.name+'」の色を変更しました。');}surface.focus({preventScroll:true});
+  });
+  b.title=name;b.setAttribute('aria-label',name);b.setAttribute('aria-current',String(paletteColor(c.color)===color));b.append(dot(color));grid.append(b);
+ }
+ cm.append(grid,menuAction('戻る',()=>drawCodeMenu()));positionCodeMenu();
+ (grid.querySelector('[aria-current="true"]')||grid.firstElementChild)?.focus({preventScroll:true});
 }
 function menuForSelection(e,byKey=false){
  if(mode!=='read')return;
@@ -1085,7 +1181,35 @@ function docEdit(d){
  openDialog(d?'テキストの設定':'テキストを追加',[{id:'title',label:'テキスト名',val:d?.title,required:true,max:200},{id:'text',label:used?'本文（コード付与済みのため変更不可）':'本文',val:d?.text,type:'area',required:true,readonly:used}],v=>{
  if(!v.title.trim()||!v.text.trim()){tell('テキスト名と本文を入力してください。');return false}
  if(d){d.title=v.title.trim();if(!used)d.text=flat(v.text);switchDoc(d.id)}else{const id=uid();data.docs.push({id,title:v.title.trim(),text:flat(v.text)});switchDoc(id)}save('テキストを保存しました。');
- },d?()=>{if(!confirm('このテキストと、ここに付けたコード・抜粋メモを削除しますか？'))return false;data.docs=data.docs.filter(x=>x.id!==d.id);data.clips=data.clips.filter(x=>x.doc!==d.id);switchDoc(data.docs[0]?.id||'');save('テキストを削除しました。');return true}:null);
+ },d?()=>removeDoc(d):null);
+}
+function removeDoc(d,fromList=false,confirmed=false){
+ if(!data.docs.includes(d))return false;
+ if(!confirmed&&!confirm('「'+d.title+'」と、このデータに付けたコード・抜粋メモを削除しますか？ コード一覧のコード自体は残ります。'))return false;
+ const index=data.docs.indexOf(d), clips=new Set(data.clips.filter(x=>x.doc===d.id).map(x=>x.id));
+ data.docs=data.docs.filter(x=>x!==d);data.clips=data.clips.filter(x=>!clips.has(x.id));
+ if(data.matrixPreviews)data.matrixPreviews=data.matrixPreviews.filter(id=>!clips.has(id));
+ const next=(data.docs[Math.min(index,data.docs.length-1)]?.id??'');
+ if(activeDoc===d.id)activeDoc=next;
+ if(analysisDoc===d.id)analysisDoc=next;
+ analysisReturn=null;focusClip='';selection=null;render();save('「'+d.title+'」を削除しました。');
+ if(fromList){const selected=[...$('docs').querySelectorAll('[data-data-id]')].find(b=>b.dataset.dataId===next);(selected||$('tabRead')).focus({preventScroll:true});}
+ return true;
+}
+const docDelete=$('docDeleteDialog');
+let pendingDocDelete=null;
+$('docDeleteCancel').onclick=()=>docDelete.close();
+$('docDeleteConfirm').onclick=()=>{
+ if(!docDelete.open||!pendingDocDelete)return;
+ const {d,epoch}=pendingDocDelete;docDelete.close();
+ if(epoch===sessionEpoch)removeDoc(d,true,true);
+};
+function openDocMenu(e,d,target,keys=false){
+ e.preventDefault();hideCodeMenu();cmReturn=target;
+ const b=target.getBoundingClientRect();cmPos=keys?{x:b.left,y:b.bottom+5}:{x:e.clientX+4,y:e.clientY+4};
+ cm.setAttribute('aria-label','データの操作');
+ const remove=menuAction('削除',()=>{hideCodeMenu(true);pendingDocDelete={d,epoch:sessionEpoch};$('docDeleteName').textContent=d.title;docDelete.showModal();});
+ remove.classList.add('remove-choice');cm.append(remove);cm.hidden=false;positionCodeMenu();remove.focus({preventScroll:true});
 }
 function codeEdit(c,afterCreate){
  categoryNames();
@@ -1187,7 +1311,7 @@ async function readWorkbook(file){
  const rich=el=>Array.from(el?.children||[]).flatMap(x=>x.localName==='t'?[x.textContent]:x.localName==='r'?children(x,'t').map(y=>y.textContent):[]).join('');
  const strings=shared?descendants(xmlDoc(shared),'si').map(rich):[];
  const cache=new Map();
- async function rowsFor(index){
+ async function rowsFor(index,keep=true){
  if(cache.has(index))return cache.get(index);
  const source=await read(sheets[index].path);if(!source)throw Error('指定したシートを読み込めません。');
  const rows=[]; const cols=new Set();let running=0;
@@ -1204,18 +1328,22 @@ async function readWorkbook(file){
   }
   if(cells.size)rows.push({n,cells});
  }
- const out={rows,cols:[...cols].sort((a,b)=>a-b)};cache.set(index,out);return out;
+ const out={rows,cols:[...cols].sort((a,b)=>a-b)};if(keep)cache.set(index,out);return out;
  }
  return {sheets,rowsFor};
 }
 function chooseRows(book,filename){
  return new Promise(resolve=>{
  const d=mk('dialog');const form=mk('form');d.append(form);document.body.append(d);
- form.append(mk('h2','Excel：読み込む行を指定'));
- const lines=mk('p',filename+' · 本文列の空欄は取り込みません。','sub');form.append(lines);
- const field=(title,el)=>{const l=mk('label',title);l.append(el);form.append(l);return el;};
+ form.append(mk('h2','Excelの取り込み方'));
+ const lines=mk('p',filename,'sub');form.append(lines);
+ const options=mk('fieldset',null,'excel-mode');options.append(mk('legend','取り込み単位'));
+ const option=(name,value)=>{const l=mk('label'),i=mk('input');i.type='radio';i.name='excelMode';i.value=value;l.append(i,mk('span',name));options.append(l);return i;};
+ const byRow=option('行ごとに1件','rows'),whole=option('ファイル全体を1件','file');byRow.checked=true;form.append(options);
+ const rowFields=mk('div');form.append(rowFields);
+ const field=(title,el)=>{const l=mk('label',title);l.append(el);rowFields.append(l);return el;};
  const sheet=field('シート',mk('select'));for(let i=0;i<book.sheets.length;i++){const o=mk('option',book.sheets[i].name);o.value=i;sheet.append(o)}
- const h=mk('input');h.type='checkbox';h.checked=true;const hl=mk('label','先頭のデータ行を見出しとして使う','inline');hl.prepend(h);form.append(hl);
+ const h=mk('input');h.type='checkbox';h.checked=true;const hl=mk('label','先頭のデータ行を見出しとして使う','inline');hl.prepend(h);rowFields.append(hl);
  const body=field('本文の列',mk('select')), title=field('テキスト名の列（任意）',mk('select'));
  const p=mk('div',null,'memo');p.setAttribute('role','status');form.append(p);
  const actions=mk('div',null,'inline');const submit=mk('button','取り込む','primary');submit.type='submit';actions.append(button('キャンセル',()=>d.close()),submit);form.append(actions);
@@ -1241,12 +1369,39 @@ function chooseRows(book,filename){
   try{const r=await book.rowsFor(Number(sheet.value));if(token===stamp){current=r;columns()}}catch(e){if(token===stamp)p.textContent=e.message;}
  }
  sheet.onchange=switchSheet;h.onchange=()=>current&&columns();body.onchange=refreshPreview;
+ whole.onchange=()=>{stamp++;rowFields.hidden=true;submit.disabled=false;p.textContent='全シートをシート名・行番号付きでまとめます。文字・値のみが対象です。';};
+ byRow.onchange=()=>{rowFields.hidden=false;switchSheet();};
  d.addEventListener('close',()=>{stamp++;d.remove();resolve(chosen??null)},{once:true});
- form.onsubmit=e=>{e.preventDefault();if(!current)return;const b=Number(body.value), t=title.value, list=candidates();
+ form.onsubmit=async e=>{e.preventDefault();if(submit.disabled)return;
+ if(whole.checked){
+  submit.disabled=true;byRow.disabled=whole.disabled=true;p.textContent='すべてのシートを読み込み中…';
+  try{
+   const text=await workbookText(book);
+   if(d.open){chosen=[{id:uid(),title:filename.replace(/\.xlsx$/i,'').slice(0,200)||'Excel',text}];d.close();}
+  }catch(err){if(d.open){p.textContent=err.message;byRow.disabled=whole.disabled=false;submit.disabled=false;}}
+  return;
+ }
+ if(!current)return;const b=Number(body.value), t=title.value, list=candidates();
  if(list.length>2000){p.textContent='1回につき2,000行までです。シートを分割してください。';return}
  chosen=list.map(r=>({id:uid(),title:((t!==''?r.cells.get(Number(t))?.trim():null)||filename.replace(/\.xlsx$/i,'')+' / '+book.sheets[Number(sheet.value)].name+' / '+r.n+'行').slice(0,200),text:r.cells.get(b)}));d.close();};
  d.showModal();switchSheet();
  });
+}
+async function workbookText(book){
+ const parts=[];let chars=0;
+ for(let i=0;i<book.sheets.length;i++){
+  const {rows}=await book.rowsFor(i,false);if(!rows.length)continue;
+  const head='【'+book.sheets[i].name+'】';parts.push(head);chars+=head.length+1;
+  for(const r of rows){
+   const content=[...r.cells].sort(([a],[b])=>a-b).map(([i,v])=>col(i)+'列: '+v).join(' ／ ');
+   const line=r.n+'行: '+content;chars+=line.length+1;
+   if(chars>1000000)throw Error('ファイル全体は100万文字までです。行ごとの取り込みを使うか、ファイルを分けてください。');
+   parts.push(line);
+  }
+  parts.push('');
+ }
+ if(!parts.length)throw Error('本文に取り込める文字がありません。');
+ return parts.join('\n').trim();
 }
 const fileDropPanel=$('textPanel');
 const carriesFiles=e=>Array.from(e.dataTransfer?.types||[]).includes('Files');
@@ -1373,7 +1528,7 @@ function replaceAnalysis(entry){
   next=JSON.stringify({format:WORKSPACE,v:1,name:entry.name,data:entry.data});
   localStorage.setItem(key,next);
  }catch{return false;}
- lastRaw=next;sessionEpoch++;analysisName=entry.name;data=entry.data;loadIssue=false;dirty=false;
+ lastRaw=next;sessionEpoch++;analysisName=entry.name;data=entry.data;loadIssue=false;dirty=false;clearHistory();
  analysisReturn=null;analysisView='code';analysisDoc='';matrixCode='';filter='';showName();
  $('storageState').textContent='このブラウザに自動保存';$('backup').disabled=false;
  switchDoc(data.docs[0]?.id??'');return true;
@@ -1403,7 +1558,7 @@ $('currentProjectName').onclick=()=>openDialog('プロジェクト名を変更',
  const name=v.name.trim();if(!name)return false;
  const old=analysisName,wasDirty=dirty;analysisName=name;dirty=true;
  if(!persistAnalysis()){analysisName=old;dirty=wasDirty;tell('分析名を保存できませんでした。');return false;}
- showName();tell('分析名を変更しました。');
+ showName();recordEdit();tell('分析名を変更しました。');
 });
 $('loadDemo').onclick=()=>requestReplacement({name:'デモ分析',data:sample()});
 $('json').onchange=async e=>{
@@ -1440,4 +1595,5 @@ try{
 }catch{loadIssue=true;$('storageState').textContent='保存済みの分析を読み出せません';$('backup').disabled=true;tell('元のブラウザデータは上書きしていません。バックアップを読み込むか、新しい分析を作成できます。');}
 showName();
 render();
+clearHistory();
 </script></html>
