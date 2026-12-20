@@ -253,7 +253,7 @@ header .brand-title .auth-logo svg{width:22px;height:22px}
 <li><strong>バックアップ・Excel出力：</strong>「分析データを保存」で JSON の控えを作り、「分析データを読み込む」で作業を再開できます。プロジェクト一覧では一括保存・読み込みができます。「Excel出力」は閲覧・共有用です。コード別分析・データ別分析・マトリックスのほか、原文やメモも含むので、共有前に内容を確認してください。</li>
 </ol>
 <p class="guide-note"><strong>保存と同期：</strong>標準は作業したブラウザ内への保存です。他の端末でも使うプロジェクトだけ「端末間で同期…」を選びます。一度オンにすると以後は自動で、同じアカウントの別端末にも表示されます。同期したデータ（原文・コード・抜粋・メモ）は Firebase（東京）に保存されます。クラウド保存が許可されたデータだけを同期し、大事な作業は別途バックアップしてください。</p>
-<p>同期済みのプロジェクトは、一覧の「クラウドから削除…」で、作成した端末以外からもクラウドのコピーを削除できます。各端末に保存済みのコピーは残ります。</p>
+<p>同期済みのプロジェクトは、一覧の「すべての端末から削除…」で、クラウドと同期中の全端末から削除できます。オフラインだった端末には次回オンラインで開いたときに反映されます。未同期の変更がある端末では、別の控えとして残ります。書き出したバックアップや別プロジェクトには影響しません。</p>
 <p><strong>アカウント：</strong>右上の名前から、ユーザー名の変更やログアウトができます。</p>
 </details>
 <div id="msg" class="status" role="status"></div>
@@ -1371,12 +1371,12 @@ function drawProjects(){
   if(item.id===currentProject)open.append(mk('span','前回開いたプロジェクト','recent'));
   open.setAttribute('aria-label',item.name+'を開く');
   const rename=item.cloudId
-   ?button('クラウドから削除…',()=>removeCloudFromList(item.id),'file-rename danger cloud-delete')
+   ?button('すべての端末から削除…',()=>removeCloudFromList(item.id),'file-rename danger cloud-delete')
    :button('名前を変更',()=>editProject(false,item.id),'file-rename');
   rename.disabled=catalogIssue||(!!item.cloudId&&(!cloudSync||cloudOp));
-  rename.setAttribute('aria-label',item.cloudId?item.name+'をクラウドから削除':item.name+'の名前を変更');
+  rename.setAttribute('aria-label',item.cloudId?item.name+'をすべての端末から削除':item.name+'の名前を変更');
   const toggle=mk('label',null,'project-select'),check=mk('input');
-  check.type='checkbox';check.checked=projectSelection.has(item.id);check.disabled=catalogIssue||!!item.cloudId;check.title=item.cloudId?'クラウド版の削除は、右の「クラウドから削除…」から行えます。':'';
+  check.type='checkbox';check.checked=projectSelection.has(item.id);check.disabled=catalogIssue||!!item.cloudId;check.title=item.cloudId?'クラウド版の削除は、右の「すべての端末から削除…」から行えます。':'';
   check.setAttribute('aria-label',item.name+'を選択');
   check.onchange=()=>{if(check.checked)projectSelection.add(item.id);else projectSelection.delete(item.id);updateProjectSelection();};
   toggle.append(check);li.append(toggle,open,rename);list.append(li);
@@ -1562,6 +1562,7 @@ $('allJson').onchange=async e=>{
 window.addEventListener('beforeunload',e=>{if(dirty&&!persistAnalysis()){e.preventDefault();e.returnValue='';}});
 
 let cloudSync=null, cloudOp=false, cloudGeneration=0, cloudTimer=null, nextCloudAt=0;
+const DELETED_REVISION="00000000-0000-0000-0000-000000000000";
 const cloudConflicts=new Set();
 const cloudIdPattern=/^[0-9a-f-]{36}$/;
 const cloudItem=id=>projectList.find(p=>p.id===id);
@@ -1628,35 +1629,64 @@ function detachCloudProject(id){
  commitCloudList(projectListAfterCloudRemoval(detached),detached);
  return hasLocal;
 }
+function applyCloudDeletions(ids){
+ if(!ids.size)return {kept:0,cleanupFailed:false};
+ const keep=new Set(),remove=new Set();
+ const suffix='（未同期の控え）';
+ const next=projectList.flatMap(p=>{
+  if(!ids.has(p.id))return [p];
+  if(p.id===currentProject&&!projectHomeOpen&&!canAutoReceive())return [p];
+  if(pending(p.id)){
+   // Keep the pending payload under its original local key, but detach it from cloud.
+   keep.add(p.id);
+   return [{...p,name:p.name.slice(0,80-suffix.length)+suffix,cloudId:null,cloudRevision:null}];
+  }
+  remove.add(p.id);return [];
+ });
+ const changed=new Set([...keep,...remove]);
+ if(!changed.size)return {kept:0,cleanupFailed:false};
+ commitCloudList(next,changed);
+ let cleanupFailed=false;
+ for(const id of remove){
+  try{localStorage.removeItem(projectKey(id));localStorage.removeItem(projectModifiedKey(id));}
+  catch{cleanupFailed=true;}
+ }
+ if(keep.size)tell('別端末から削除されたプロジェクトの未同期の変更を「未同期の控え」として残しました。');
+ else if(cleanupFailed)tell('一覧から削除しましたが、ブラウザ内の一部のデータは消去できませんでした。');
+ else tell('削除をこの端末にも反映しました。');
+ return {kept:keep.size,cleanupFailed};
+}
 async function refreshCloud(api,check){
- const records=await api.list();check();
- const remoteIds=new Set(records.map(r=>r.id));
- const detached=new Set(projectList.filter(p=>p.cloudId&&!remoteIds.has(p.cloudId)).map(p=>p.id));
+ const records=await api.list(),deleted=new Set(records.filter(r=>r.revision===DELETED_REVISION).map(r=>r.id));check();
+ applyCloudDeletions(new Set(projectList.filter(p=>deleted.has(p.cloudId)).map(p=>p.id)));
+ const live=records.filter(r=>!deleted.has(r.id)),remoteIds=new Set(live.map(r=>r.id));
+ const detached=new Set(projectList.filter(p=>p.cloudId&&!deleted.has(p.cloudId)&&!remoteIds.has(p.cloudId)).map(p=>p.id));
  const seen=new Set(projectList.map(p=>p.cloudId));
- const extra=records.filter(r=>cloudIdPattern.test(r.id)&&typeof r.name==='string'&&r.name.trim()&&!seen.has(r.id))
+ const extra=live.filter(r=>cloudIdPattern.test(r.id)&&typeof r.name==='string'&&r.name.trim()&&!seen.has(r.id))
   .map(r=>({id:uid(),name:r.name,updatedAt:r.updatedAt,cloudId:r.id,cloudRevision:null}));
  if(extra.length||detached.size)commitCloudList([...projectListAfterCloudRemoval(detached),...extra],detached);
 }
 function removeCloudFromList(id){
  const item=cloudItem(id);if(!item?.cloudId||!projectHomeOpen||cloudOp||!leaveCurrentProject())return;
- if(!confirm('「'+item.name+'」のクラウド版を削除しますか？ 同じアカウントの全端末で同期が止まります。各端末に保存済みのコピーは残ります。'))return;
+ if(!confirm('「'+item.name+'」をすべての端末から削除しますか？ クラウドと同期中の端末のコピーが削除され、元に戻せません。未同期の変更はその端末の控えとして残ります。'))return;
  syncAction(async(api,check)=>{
   const current=await api.head(item.cloudId);check();
-  if(current!==null){
-   try{await api.remove(item.cloudId,current);}
+  if(current!==DELETED_REVISION){
+   try{await api.deleteEverywhere(item.cloudId,current);}
    catch(e){if(e?.message==='conflict'){tell('削除前に別端末で更新されました。削除せずに止めました。');return;}throw e;}
    check();
   }
-  const kept=detachCloudProject(id);
-  tell('クラウド版を削除しました。'+(kept?'この端末のコピーは残っています。':'各端末に保存済みのコピーは残っています。'));
+  const result=applyCloudDeletions(new Set([id]));
+  if(!result.kept&&!result.cleanupFailed)tell('すべての端末から削除しました。ほかの端末には次回の同期時に反映されます。');
   $('projectHomeTitle').focus({preventScroll:true});
  });
 }
 async function downloadCloud(id,api,check,allowConflict,automatic=false){
  const p=cloudItem(id);if(!p?.cloudId)return;
  const remote=await api.read(p.cloudId);check();
- if(!remote){detachCloudProject(id);throw Error('missing');}
  if(automatic&&(currentProject!==id||projectHomeOpen||!canAutoReceive()))return;
+ if(remote?.revision===DELETED_REVISION){applyCloudDeletions(new Set([id]));return;}
+ if(!remote){detachCloudProject(id);throw Error('missing');}
  if(!cloudIdPattern.test(remote.revision)||typeof remote.name!=='string'||!remote.name.trim()||
     typeof remote.payload!=='string'||!valid(JSON.parse(remote.payload)))throw Error('corrupt');
  if(remote.revision===p.cloudRevision)return;
@@ -1688,7 +1718,11 @@ async function uploadCloud(id,api,check){
  let revision;
  try{revision=await api.write(p.cloudId,p.cloudRevision,p.name,payload);}
  catch(e){
-  if(e?.message==='conflict'&&(await api.head(p.cloudId))===null){check();detachCloudProject(id);throw Error('missing');}
+  if(e?.message==='conflict'){
+   const revision=await api.head(p.cloudId);check();
+   if(revision===DELETED_REVISION){applyCloudDeletions(new Set([id]));return;}
+   if(revision===null){detachCloudProject(id);throw Error('missing');}
+  }
   throw e;
  }
  check();cloudConflicts.delete(id);
@@ -1719,6 +1753,8 @@ function runAutoSync(){
   if(pending(id)){if(!dirty)await uploadCloud(id,api,check);return;}
   if(!canAutoReceive())return;
   const version=await api.head(p.cloudId);check();
+  if(currentProject!==id||projectHomeOpen||!canAutoReceive())return;
+  if(version===DELETED_REVISION){applyCloudDeletions(new Set([id]));return;}
   if(version===null){detachCloudProject(id);throw Error('missing');}
   if(currentProject===id&&!projectHomeOpen&&canAutoReceive()&&version!==cloudItem(id)?.cloudRevision){
    const lastDoc=activeDoc,lastView=mode,lastAnalysis=analysisView,lastFilter=filter,lastAnalysisDoc=analysisDoc,lastMatrixCode=matrixCode,scroll=$('readerScroll').scrollTop;
@@ -1738,7 +1774,7 @@ $('cloudUpload').onclick=()=>{
  syncAction(async(api,check)=>{
   await downloadCloud(id,api,check,true);
   await uploadCloud(id,api,check);
-  if(!pending(id))tell('同期を確認しました。');
+  if(cloudItem(id)?.cloudId&&!pending(id))tell('同期を確認しました。');
  },id);
 };
 function changeProjectSync(){
@@ -1763,4 +1799,4 @@ document.addEventListener('visibilitychange',runAutoSync);
 setInterval(runAutoSync,45000);
 
 render();
-</script><script type="module" src="./auth.js?v=account-title1"></script></html>
+</script><script type="module" src="./auth.js?v=delete-all1"></script></html>
