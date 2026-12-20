@@ -21,6 +21,12 @@ body.coding-drag .code-drop.drop-over{outline:2px solid #3667c7;background:#dce8
 .excerpt-table th{text-align:left;background:#eaf0fa;color:#173357;padding:9px 10px;font-size:.91rem;line-height:1.5}
 .excerpt-table td{vertical-align:top;border-bottom:1px solid var(--line);padding:10px;overflow-wrap:anywhere}
 .excerpt-table th:nth-child(1){width:26%}.excerpt-table th:nth-child(2){width:37%}.excerpt-table th:nth-child(3){width:37%}
+.excerpt-table.has-data-name{min-width:660px}
+.excerpt-table.has-data-name th:nth-child(1){width:12%}
+.excerpt-table.has-data-name th:nth-child(2){width:14%}
+.excerpt-table.has-data-name th:nth-child(3),.excerpt-table.has-data-name th:nth-child(4){width:37%}
+.excerpt-table .excerpt-data-name{font-size:.86rem;color:#354c6a;line-height:1.45}
+
 .excerpt-table .excerpt,.excerpt-table .memo{margin:0 0 8px}
 .excerpt-table .excerpt{font-weight:400}
 .excerpt-table button{font-size:.82rem;padding:5px 8px;margin:5px 0 0;white-space:normal}
@@ -674,8 +680,10 @@ function clipMemo(x){
 }
 function clipTable(items){
  const wrapper=mk('div',null,'excerpt-scroll'),table=mk('table',null,'excerpt-table'),head=mk('thead'),hr=mk('tr'),body=mk('tbody');
- table.setAttribute('aria-label',analysisView==='data'?'データ別の抜粋一覧':'コード別の抜粋一覧');
- for(const label of ['コード名','抜粋','解釈・メモ']){const th=mk('th',label);th.scope='col';hr.append(th);}
+ const showDataName=analysisView==='code';
+ table.classList.toggle('has-data-name',showDataName);
+ table.setAttribute('aria-label',showDataName?'コード別の抜粋一覧':'データ別の抜粋一覧');
+ for(const label of (showDataName?['コード名','データ名','抜粋','解釈・メモ']:['コード名','抜粋','解釈・メモ'])){const th=mk('th',label);th.scope='col';hr.append(th);}
  head.append(hr);table.append(head,body);wrapper.append(table);
  for(const x of items){
   const d=docBy(x.doc),c=codeBy(x.code),tr=mk('tr');
@@ -692,9 +700,12 @@ function clipTable(items){
    if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10'))openAnalysisMenu(e,x,code,true);
   });
   const source=button('原文を見る',()=>viewSourceFromAnalysis(x));source.dataset.sourceClip=x.id;
-  excerpt.append(mk('div',d.text.slice(x.start,x.end),'excerpt'),mk('div',d.title,'sub'),source);
+  excerpt.append(mk('div',d.text.slice(x.start,x.end),'excerpt'));
   memo.append(inlineMemo(x));
-  tr.append(code,excerpt,memo);body.append(tr);
+  tr.append(code);
+  if(showDataName){const dataCell=mk('td',null,'excerpt-data-name');dataCell.append(mk('div',d.title),source);tr.append(dataCell);}
+  else excerpt.append(mk('div',d.title,'sub'),source);
+  tr.append(excerpt,memo);body.append(tr);
  }
  return wrapper;
 }
