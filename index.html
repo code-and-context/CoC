@@ -245,10 +245,19 @@ header .brand-title .auth-logo svg{width:22px;height:22px}
 .delete-warning{margin:.75rem 0;padding:.6rem .75rem;background:#fff2f2;color:#821b30;border-radius:7px}
 .app-mark{flex:none;border-radius:8px}.projectbar .project-name-field{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem;font-size:.92rem}.projectbar #currentProjectName{padding:2px 4px;border:0;background:transparent;color:#214d90;font-weight:650;text-align:left;max-width:100%;overflow-wrap:anywhere;text-decoration:underline dotted;text-underline-offset:.18em}.projectbar #currentProjectName:hover{background:#e9f1ff}.projectbar #storageState{margin-left:auto}#replaceAnalysisStatus:empty{display:none}
 .history-tools{display:inline-flex;gap:4px;margin-left:auto}.history-tools button{font-size:.82rem;padding:4px 8px}.history-tools button:disabled{opacity:.45;cursor:default}.excel-mode{margin:.7rem 0;padding:.3rem .65rem;border:1px solid var(--line);border-radius:8px}.excel-mode label{display:flex;gap:6px;align-items:center;margin:.4rem 0}.excel-mode input{margin:0}.code-color-grid{display:grid;grid-template-columns:repeat(5,minmax(28px,1fr));gap:5px;margin:6px 0}.code-color-grid button{padding:7px;display:flex;justify-content:center}.code-color-grid .dot{margin:0}.code-color-grid button[aria-current="true"]{outline:2px solid #2850af}
+.sheet-table-scroll{overflow-x:auto;width:100%;margin:0 0 12px}
+.sheet-source-table{border-collapse:collapse;width:100%;table-layout:fixed;line-height:1.55;font-size:.88rem;white-space:pre-wrap}
+.sheet-source-table caption{text-align:left;font-weight:680;color:#334d70;padding:3px 0 6px}
+.sheet-source-table th,.sheet-source-table td{border:1px solid var(--line);padding:5px 8px;vertical-align:top;overflow-wrap:anywhere}
+.sheet-source-table thead th,.sheet-source-table .sheet-row-no{background:#eef3fa;color:#435e81;text-align:left;user-select:none}
+.sheet-source-table .sheet-row-no{font-size:.78rem;width:4em}
+.sheet-source-table td{background:#fff;color:#182839}
+.sheet-col-picker{max-height:180px;overflow:auto;margin:.55rem 0;border:1px solid var(--line);border-radius:8px}
+.sheet-col-picker label{display:flex;align-items:center;gap:7px;margin:.35rem .5rem}
 </style><div id="appShell"><header><div><h1 class="brand-title"><img class="app-mark" src="./icon.svg" width="36" height="36" alt=""><span>Code &amp; Context</span></h1><div class="caption">実践研究のための質的分析ツール</div></div><div class="actions app-actions"><button id="newAnalysis" type="button">新しい分析</button><button id="backup" type="button">バックアップを保存</button><button id="restore" type="button">バックアップを読み込む</button><button id="xlsx" class="primary" type="button">分析結果を出力（Excel）</button></div></header>
 <div class="wrap"><details id="appGuide" class="banner app-guide"><summary>使い方</summary>
 <ol>
-<li><strong>データを読み込む：</strong>「コーディング」の左の「データ一覧」で、テキスト・Word（.docx）・Excel（.xlsx）を読み込むか、ファイルをドロップします。「本文を貼り付け」から直接入力することもできます。Excelは、指定列の行ごとに分けるか、全シートの文字・値をファイル単位でまとめられます。データ一覧では右クリックから削除できます。</li>
+<li><strong>データを読み込む：</strong>「コーディング」の左の「データ一覧」で、テキスト・Word（.docx）・Excel（.xlsx）を読み込むか、ファイルをドロップします。「本文を貼り付け」から直接入力することもできます。Excelは、指定列の行ごとに分けるか、選んだ列をファイル単位の表として取り込めます。データ一覧では右クリックから削除できます。</li>
 <li><strong>コードを付ける：</strong>本文を選ぶと、その場で新規コードや既存コードを付けられます。右クリックや、選択した本文をコードカードにドラッグする方法も使えます。色の付いた本文を右クリックするとコードの色を変更できます。編集の取り消し・やり直しは画面上部からできます。</li>
 <li><strong>抜粋を比べる：</strong>「コード別分析」「データ別分析」「マトリックス」で比較できます。「コードメモ」はコード全体、「解釈・メモ」は個々の抜粋について記入する欄です。</li>
 <li><strong>保存・引き継ぎ：</strong>作業中の分析は1件だけ、このブラウザに自動保存されます。別端末で続けるときや別の研究に切り替えるときは、「バックアップを保存」で .coc ファイルを作り、「バックアップを読み込む」から開いてください。旧版の .json も読み込めます。「分析結果を出力（Excel）」は閲覧・共有用です。</li>
@@ -297,8 +306,21 @@ function valid(p){
  const is=(o,keys)=>o&&keys.every(k=>typeof o[k]==='string'), arr=(a,keys)=>Array.isArray(a)&&a.every(x=>is(x,keys))&&new Set(a.map(x=>x.id)).size===a.length;
  if(p?.matrixPreviews!==undefined&&(!Array.isArray(p.matrixPreviews)||!p.matrixPreviews.every(x=>typeof x==='string')))return false;
  if(p?.categories!==undefined&&(!Array.isArray(p.categories)||!p.categories.every(x=>typeof x==='string')))return false;
- if(!p||p.v!==1||!arr(p.docs,['id','title','text'])||!arr(p.codes,['id','name','cat','color','memo'])||!arr(p.clips,['id','doc','code','interp','memo']))return false;
+ if(!p||p.v!==1||!arr(p.docs,['id','title','text'])||!p.docs.every(d=>d.table===undefined||validSourceTable(d))||!arr(p.codes,['id','name','cat','color','memo'])||!arr(p.clips,['id','doc','code','interp','memo']))return false;
  const docs=new Map(p.docs.map(x=>[x.id,x])), codes=new Set(p.codes.map(x=>x.id)); return p.codes.every(x=>/^#[a-fA-F0-9]{6}$/.test(x.color))&&p.clips.every(x=>codes.has(x.code)&&docs.has(x.doc)&&Number.isInteger(x.start)&&Number.isInteger(x.end)&&0<=x.start&&x.end>x.start&&x.end<=docs.get(x.doc).text.length);
+}
+function validSourceTable(d){
+ const table=d.table;if(!table||!Array.isArray(table.sheets)||!table.sheets.length||table.sheets.length>100)return false;
+ let cursor=0,total=0;
+ for(const sheet of table.sheets){
+  if(!sheet||typeof sheet.name!=='string'||!Array.isArray(sheet.columns)||!sheet.columns.length||sheet.columns.length>50||
+     !sheet.columns.every(x=>typeof x==='string')||!Array.isArray(sheet.rows)||!sheet.rows.length)return false;
+  for(const row of sheet.rows){
+   if(!row||!Number.isSafeInteger(row.n)||row.n<1||!Array.isArray(row.cells)||row.cells.length!==sheet.columns.length||++total>2000)return false;
+   for(const t of row.cells){if(!Array.isArray(t)||t.length!==2||!t.every(Number.isInteger)||t[0]<cursor||t[1]<t[0]||t[1]>d.text.length)return false;cursor=t[1];}
+  }
+ }
+ return true;
 }
 let data={v:1,docs:[],codes:[],clips:[],categories:[]},activeDoc='',filter='',mode='read',selection=null,focusClip='';
 function tell(s){$('msg').textContent=s;}
@@ -458,18 +480,46 @@ function drawText(){
  scroll.hidden=!d;margin.hidden=true;$('readerBody').classList.remove('has-codes');
  if(!d){box.hidden=true;$('docNotes').append(mk('p','左の「本文を貼り付け」から入力するか、テキスト・Word・Excelのファイルを読み込めます。','empty'));return}
  box.hidden=false;const clips=data.clips.filter(x=>x.doc===d.id),points=[...new Set([0,d.text.length,...clips.flatMap(x=>[x.start,x.end])])].sort((a,b)=>a-b);
- for(let i=0;i<points.length-1;i++){const s=points[i],e=points[i+1],covers=clips.filter(x=>x.start<=s&&x.end>=e);
-  const node=mk('span',d.text.slice(s,e));node.dataset.start=s;node.dataset.end=e;
-  if(covers.length){const colors=[...new Set(covers.map(x=>paletteColor(codeBy(x.code).color)))].map(c=>'color-mix(in srgb, '+c+' 48%, white)');node.style.backgroundColor=colors[0];if(colors.length>1)node.style.backgroundImage='linear-gradient(to bottom,'+colors.map((c,i)=>c+' '+i/colors.length*100+'% '+(i+1)/colors.length*100+'%').join(',')+')';node.style.borderRadius='3px';node.dataset.segmentClips=JSON.stringify(covers.map(x=>x.id));node.title=covers.map(x=>codeBy(x.code).name).join(' / ');if(covers.some(x=>x.id===focusClip)){node.dataset.focused='1';node.style.outline='2px solid #2850af'}}
-  box.append(node)
+ const coversByInterval=new Map();
+ function appendSegments(target,start,end){
+  let lo=0,hi=points.length-1;
+  while(lo<hi){const m=(lo+hi)>>1;if(points[m+1]<=start)lo=m+1;else hi=m;}
+  for(let i=lo;i<points.length-1&&points[i]<end;i++){
+   const s=Math.max(start,points[i]),e=Math.min(end,points[i+1]);if(e<=s)continue;
+   if(!coversByInterval.has(i))coversByInterval.set(i,clips.filter(x=>x.start<=points[i]&&x.end>=points[i+1]));
+   const covers=coversByInterval.get(i),node=mk('span',d.text.slice(s,e));node.dataset.start=s;node.dataset.end=e;
+   if(covers.length){const colors=[...new Set(covers.map(x=>paletteColor(codeBy(x.code).color)))].map(c=>'color-mix(in srgb, '+c+' 48%, white)');node.style.backgroundColor=colors[0];if(colors.length>1)node.style.backgroundImage='linear-gradient(to bottom,'+colors.map((c,i)=>c+' '+i/colors.length*100+'% '+(i+1)/colors.length*100+'%').join(',')+')';node.style.borderRadius='3px';node.dataset.segmentClips=JSON.stringify(covers.map(x=>x.id));node.title=covers.map(x=>codeBy(x.code).name).join(' / ');if(covers.some(x=>x.id===focusClip)){node.dataset.focused='1';node.style.outline='2px solid #2850af'}}
+   target.append(node);
+  }
  }
+ if(d.table){
+  let cursor=0;
+  const skip=node=>{node.dataset.tableUi='true';return node;};
+  for(const sheet of d.table.sheets){
+   const wrap=mk('div',null,'sheet-table-scroll'),table=mk('table',null,'sheet-source-table'),tr=mk('tr'),head=mk('thead'),body=mk('tbody');
+   table.style.minWidth=Math.max(260,44+100*sheet.columns.length)+'px';
+   const th=mk('th','行','sheet-row-no');th.scope='col';tr.append(th);
+   for(const label of sheet.columns){const cell=mk('th',label);cell.scope='col';tr.append(cell);}
+   head.append(tr);table.append(skip(mk('caption',sheet.name)),skip(head),body);wrap.append(table);
+   for(const row of sheet.rows){
+    const tr=mk('tr'),n=skip(mk('th',String(row.n),'sheet-row-no'));n.scope='row';tr.append(n);
+    for(const [start,end] of row.cells){
+     const td=mk('td');
+     if(cursor<start){const sep=mk('span',d.text.slice(cursor,start));sep.hidden=true;sep.dataset.start=cursor;sep.dataset.end=start;td.append(sep);}
+     appendSegments(td,start,end);cursor=end;tr.append(td);
+    }
+    body.append(tr);
+   }
+   box.append(wrap);
+  }
+ }else appendSegments(box,0,d.text.length);
  drawCodeMargin(d,clips);scroll.scrollTop=keep;
 }
 let marginFrame=0;
 function positionMargin(){
  const rail=$('codeMargin');
  if(rail.hidden||!rail.getClientRects().length||matchMedia('(max-width:850px)').matches){rail.style.minHeight='';return;}
- const base=rail.getBoundingClientRect().top, spans=Array.from($('surface').children);
+ const base=rail.getBoundingClientRect().top, spans=Array.from($('surface').querySelectorAll('span[data-start][data-end]'));
  if(!spans.length)return;
  function nodeAt(offset,isEnd){
   let lo=0,hi=spans.length-1;
@@ -752,10 +802,14 @@ function capture(){
  if(mode!=='read')return;
  const sel=getSelection(), box=$('surface');if(!sel||sel.rangeCount!==1||sel.isCollapsed)return;
  const r=sel.getRangeAt(0);if(!box.contains(r.startContainer)||!box.contains(r.endContainer))return;
- function offset(n,p){const a=document.createRange();a.selectNodeContents(box);a.setEnd(n,p);return a.toString().length}
+ const d=docBy(activeDoc);if(!d)return;
+ function offset(n,p){
+  const a=document.createRange();a.selectNodeContents(box);a.setEnd(n,p);
+  if(!d.table)return a.toString().length;
+  const f=a.cloneContents();f.querySelectorAll('[data-table-ui]').forEach(e=>e.remove());return f.textContent.length;
+ }
  let start=offset(r.startContainer,r.startOffset),end=offset(r.endContainer,r.endOffset);
- const d=docBy(activeDoc);
- if(!d||end>d.text.length)return;
+ if(end>d.text.length)return;
  const raw=d.text.slice(start,end);start+=raw.length-raw.trimStart().length;end-=raw.length-raw.trimEnd().length;
  if(end>start){selection={doc:activeDoc,start,end};return true;}
 }
@@ -1188,8 +1242,8 @@ function openDialog(title,fields,onSave,onRemove){
 }
 $('cancel').onclick=()=>$('dlg').close();
 function docEdit(d){
- const used=d&&data.clips.some(x=>x.doc===d.id);
- openDialog(d?'テキストの設定':'テキストを追加',[{id:'title',label:'テキスト名',val:d?.title,required:true,max:200},{id:'text',label:used?'本文（コード付与済みのため変更不可）':'本文',val:d?.text,type:'area',required:true,readonly:used}],v=>{
+ const used=d&&(d.table||data.clips.some(x=>x.doc===d.id));
+ openDialog(d?'テキストの設定':'テキストを追加',[{id:'title',label:'テキスト名',val:d?.title,required:true,max:200},{id:'text',label:d?.table?'本文（Excelの表は読み取り専用）':used?'本文（コード付与済みのため変更不可）':'本文',val:d?.text,type:'area',required:true,readonly:used}],v=>{
  if(!v.title.trim()||!v.text.trim()){tell('テキスト名と本文を入力してください。');return false}
  if(d){d.title=v.title.trim();if(!used)d.text=flat(v.text);switchDoc(d.id)}else{const id=uid();data.docs.push({id,title:v.title.trim(),text:flat(v.text)});switchDoc(id)}save('テキストを保存しました。');
  },d?()=>removeDoc(d):null);
@@ -1353,12 +1407,18 @@ function chooseRows(book,filename){
  const byRow=option('行ごとに1件','rows'),whole=option('ファイル全体を1件','file');byRow.checked=true;form.append(options);
  const rowFields=mk('div');form.append(rowFields);
  const field=(title,el)=>{const l=mk('label',title);l.append(el);rowFields.append(l);return el;};
- const sheet=field('シート',mk('select'));for(let i=0;i<book.sheets.length;i++){const o=mk('option',book.sheets[i].name);o.value=i;sheet.append(o)}
- const h=mk('input');h.type='checkbox';h.checked=true;const hl=mk('label','先頭のデータ行を見出しとして使う','inline');hl.prepend(h);rowFields.append(hl);
+ const sheet=field('シート',mk('select'));form.insertBefore(sheet.parentElement,rowFields);
+ const setSheets=all=>{const old=sheet.value;sheet.replaceChildren();
+  if(all&&book.sheets.length>1){const o=mk('option','すべてのシート');o.value='all';sheet.append(o);}
+  for(let i=0;i<book.sheets.length;i++){const o=mk('option',book.sheets[i].name);o.value=i;sheet.append(o);}
+  if([...sheet.options].some(o=>o.value===old))sheet.value=old;
+ };setSheets(false);
+ const h=mk('input');h.type='checkbox';h.checked=true;const hl=mk('label','先頭のデータ行を見出しとして使う','inline');hl.prepend(h);form.insertBefore(hl,rowFields);
  const body=field('本文の列',mk('select')), title=field('テキスト名の列（任意）',mk('select'));
+ const fileCols=mk('fieldset',null,'sheet-col-picker');fileCols.hidden=true;form.append(fileCols);
  const p=mk('div',null,'memo');p.setAttribute('role','status');form.append(p);
  const actions=mk('div',null,'inline');const submit=mk('button','取り込む','primary');submit.type='submit';actions.append(button('キャンセル',()=>d.close()),submit);form.append(actions);
- let current, stamp=0, chosen;
+ let current, stamp=0, chosen,selectedCols=new Set(),fileIndices=[],headers=new Map();
  const candidates=()=>{const c=Number(body.value);return current&&body.value!==''?current.rows.slice(h.checked?1:0).filter(r=>r.cells.has(c)):[]};
  function refreshPreview(){
   if(!current)return;
@@ -1379,17 +1439,44 @@ function chooseRows(book,filename){
   const token=++stamp;current=null;body.replaceChildren();title.replaceChildren();submit.disabled=true;p.textContent='読み込み中…';
   try{const r=await book.rowsFor(Number(sheet.value));if(token===stamp){current=r;columns()}}catch(e){if(token===stamp)p.textContent=e.message;}
  }
- sheet.onchange=switchSheet;h.onchange=()=>current&&columns();body.onchange=refreshPreview;
- whole.onchange=()=>{stamp++;rowFields.hidden=true;submit.disabled=false;p.textContent='全シートをシート名・行番号付きでまとめます。文字・値のみが対象です。';};
- byRow.onchange=()=>{rowFields.hidden=false;switchSheet();};
+ function updateFileSelection(){
+  const n=selectedCols.size;submit.disabled=!n||n>50;p.textContent=n>50?'列は一度に50列まで選べます。':n?n+'列を表として1件にまとめます。':'取り込む列を選んでください。';
+ }
+ async function chooseFileColumns(){
+  const token=++stamp;const baseline=sheet.value;
+  selectedCols=new Set();fileCols.replaceChildren(mk('legend','取り込む列'));submit.disabled=true;p.textContent='列を確認中…';
+  fileIndices=baseline==='all'?book.sheets.map((_,i)=>i):[Number(baseline)];
+  const found=new Set(),names=new Map();
+  try{
+   if(fileIndices.length>100)throw Error('シートが100枚を超えています。1枚ずつ選んでください。');
+   for(const i of fileIndices){
+    const t=await book.rowsFor(i,false);if(token!==stamp)return;
+    for(const c of t.cols){found.add(c);if(!names.has(c)&&t.rows[0]?.cells.has(c))names.set(c,t.rows[0].cells.get(c));}
+   }
+   headers=names;
+   for(const c of [...found].sort((a,b)=>a-b)){
+    const label=mk('label'),check=mk('input');check.type='checkbox';check.value=c;
+    check.onchange=()=>{if(check.checked)selectedCols.add(c);else selectedCols.delete(c);updateFileSelection();};
+    label.append(check,mk('span',col(c)+'列'+(h.checked&&headers.has(c)?'：'+headers.get(c).replace(/\s+/g,' ').slice(0,65):'')));
+    fileCols.append(label);
+   }
+   updateFileSelection();
+  }catch(e){if(token===stamp)p.textContent=e.message;}
+ }
+ sheet.onchange=()=>whole.checked?chooseFileColumns():switchSheet();
+ h.onchange=()=>{if(whole.checked){const checks=[...fileCols.querySelectorAll('label')];for(const label of checks){const c=Number(label.firstChild.value);label.lastChild.textContent=col(c)+'列'+(h.checked&&headers.has(c)?'：'+headers.get(c).replace(/\s+/g,' ').slice(0,65):'');}}else if(current)columns();};
+ body.onchange=refreshPreview;
+ whole.onchange=()=>{rowFields.hidden=true;fileCols.hidden=false;setSheets(true);chooseFileColumns();};
+ byRow.onchange=()=>{rowFields.hidden=false;fileCols.hidden=true;setSheets(false);switchSheet();};
  d.addEventListener('close',()=>{stamp++;d.remove();resolve(chosen??null)},{once:true});
  form.onsubmit=async e=>{e.preventDefault();if(submit.disabled)return;
  if(whole.checked){
-  submit.disabled=true;byRow.disabled=whole.disabled=true;p.textContent='すべてのシートを読み込み中…';
+  const controls=[byRow,whole,sheet,h,...fileCols.querySelectorAll('input')];controls.forEach(e=>{e.disabled=true;});
+  submit.disabled=true;p.textContent='表を読み込み中…';
   try{
-   const text=await workbookText(book);
-   if(d.open){chosen=[{id:uid(),title:filename.replace(/\.xlsx$/i,'').slice(0,200)||'Excel',text}];d.close();}
-  }catch(err){if(d.open){p.textContent=err.message;byRow.disabled=whole.disabled=false;submit.disabled=false;}}
+   const result=await workbookTable(book,fileIndices,[...selectedCols].sort((a,b)=>a-b),h.checked);
+   if(d.open){chosen=[{id:uid(),title:filename.replace(/\.xlsx$/i,'').slice(0,200)||'Excel',...result}];d.close();}
+  }catch(err){if(d.open){p.textContent=err.message;controls.forEach(e=>{e.disabled=false;});submit.disabled=false;}}
   return;
  }
  if(!current)return;const b=Number(body.value), t=title.value, list=candidates();
@@ -1398,21 +1485,28 @@ function chooseRows(book,filename){
  d.showModal();switchSheet();
  });
 }
-async function workbookText(book){
- const parts=[];let chars=0;
- for(let i=0;i<book.sheets.length;i++){
-  const {rows}=await book.rowsFor(i,false);if(!rows.length)continue;
-  const head='【'+book.sheets[i].name+'】';parts.push(head);chars+=head.length+1;
-  for(const r of rows){
-   const content=[...r.cells].sort(([a],[b])=>a-b).map(([i,v])=>col(i)+'列: '+v).join(' ／ ');
-   const line=r.n+'行: '+content;chars+=line.length+1;
-   if(chars>1000000)throw Error('ファイル全体は100万文字までです。行ごとの取り込みを使うか、ファイルを分けてください。');
-   parts.push(line);
+async function workbookTable(book,indices,columns,hasHeader){
+ const parts=[],sheetList=[];let size=0,totalRows=0;
+ const add=s=>{parts.push(s);size+=s.length;if(size>1000000)throw Error('表の本文は100万文字までです。列を減らすか、ファイルを分けてください。');};
+ for(const i of indices){
+  const {rows}=await book.rowsFor(i,false);
+  if(!rows.length)continue;
+  const header=hasHeader?rows[0]:null,body=rows.slice(hasHeader?1:0).filter(r=>columns.some(c=>r.cells.has(c)));
+  if(!body.length)continue;
+  const mapped={name:book.sheets[i].name,columns:columns.map(c=>{const label=header?.cells.get(c)?.trim();return label?(col(c)+'列：'+label.slice(0,200)):col(c)+'列';}),rows:[]};
+  for(const row of body){
+   if(++totalRows>2000)throw Error('表として取り込める行は合計2,000行までです。ファイルを分けてください。');
+   const cells=[];
+   for(let j=0;j<columns.length;j++){
+    if(j>0)add('\t');else if(parts.length)add('\n');
+    const start=size;add(row.cells.get(columns[j])??'');cells.push([start,size]);
+   }
+   mapped.rows.push({n:row.n,cells});
   }
-  parts.push('');
+  sheetList.push(mapped);
  }
- if(!parts.length)throw Error('本文に取り込める文字がありません。');
- return parts.join('\n').trim();
+ if(!sheetList.length)throw Error('選んだ列に本文がありません。見出しや取り込む列を確認してください。');
+ return {text:parts.join(''),table:{sheets:sheetList}};
 }
 const fileDropPanel=$('textPanel');
 const carriesFiles=e=>Array.from(e.dataTransfer?.types||[]).includes('Files');
