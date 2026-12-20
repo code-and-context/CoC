@@ -227,8 +227,8 @@ body.coding-drag #contextCode{visibility:hidden}
 .brand-title .auth-logo svg{display:block;width:25px;height:25px}
 header .brand-title .auth-logo{width:34px;height:34px}
 header .brand-title .auth-logo svg{width:22px;height:22px}
-.cloud-delete{white-space:normal;min-width:0}
-@media(max-width:570px){.cloud-delete{font-size:.75rem;margin-right:5px;max-width:7.5rem}}
+.project-list-note{margin:.8rem 0;color:var(--mut);font-size:.84rem}
+.delete-warning{margin:.75rem 0;padding:.6rem .75rem;background:#fff2f2;color:#821b30;border-radius:7px}
 </style><div class="auth-page" id="authPage">
 <main class="auth-card" aria-labelledby="loginBrand">
  <h1 id="loginBrand" class="brand-title"><span class="auth-logo" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="22" height="24" rx="4"/><path d="M10 10h12M10 16h12M10 22h8"/><path d="M7.5 16h4" stroke-width="4"/></svg></span><span>Code &amp; Context</span></h1><p class="sub">実践研究のための質的分析ツール</p>
@@ -253,17 +253,29 @@ header .brand-title .auth-logo svg{width:22px;height:22px}
 <li><strong>バックアップ・Excel出力：</strong>「分析データを保存」で JSON の控えを作り、「分析データを読み込む」で作業を再開できます。プロジェクト一覧では一括保存・読み込みができます。「Excel出力」は閲覧・共有用です。コード別分析・データ別分析・マトリックスのほか、原文やメモも含むので、共有前に内容を確認してください。</li>
 </ol>
 <p class="guide-note"><strong>保存と同期：</strong>標準は作業したブラウザ内への保存です。他の端末でも使うプロジェクトだけ「端末間で同期…」を選びます。一度オンにすると以後は自動で、同じアカウントの別端末にも表示されます。同期したデータ（原文・コード・抜粋・メモ）は Firebase（東京）に保存されます。クラウド保存が許可されたデータだけを同期し、大事な作業は別途バックアップしてください。</p>
-<p>同期済みのプロジェクトは、一覧の「すべての端末から削除…」で、クラウドと同期中の全端末から削除できます。オフラインだった端末には次回オンラインで開いたときに反映されます。未同期の変更がある端末では、別の控えとして残ります。書き出したバックアップや別プロジェクトには影響しません。</p>
+<p>同期済みのプロジェクトも、一覧でチェックを入れて「選択したプロジェクトを削除」から削除できます。同期済みのものは、クラウドと同期中の全端末から削除されます。オフラインだった端末には次回オンラインで開いたときに反映されます。未同期の変更がある端末では、別の控えとして残ります。書き出したバックアップや別プロジェクトには影響しません。</p>
 <p><strong>アカウント：</strong>右上の名前から、ユーザー名の変更やログアウトができます。</p>
 </details>
 <div id="msg" class="status" role="status"></div>
 <section id="projectHome" class="panel project-home" aria-labelledby="projectHomeTitle" hidden>
  <div class="file-top"><div><h2 id="projectHomeTitle" tabindex="-1">研究プロジェクト</h2><p class="sub">プロジェクトを選ぶと、その研究の分析が開きます。</p></div><div class="project-tools"><button id="projectNew" class="primary" type="button">＋ 新規プロジェクト</button><button id="allBackup" type="button">全プロジェクトを保存</button><button id="allRestore" type="button">一括データを読み込む</button><button id="deleteSelectedProjects" class="danger" type="button" disabled>選択したプロジェクトを削除</button><input id="allJson" type="file" accept=".json,application/json" hidden></div></div>
+ <div class="project-list-note">
+  <p><strong>削除：</strong>「端末間同期」のプロジェクトはすべての同期先から、「この端末のみ」のプロジェクトはこのブラウザからだけ消えます。</p>
+  <p><strong>バックアップ：</strong>「全プロジェクトを保存」でまとめて控え（JSON）を取れます。別端末でまだ開いたことがない同期プロジェクトは、一度開いてから保存してください。</p>
+ </div>
  <ul id="projectFiles" class="project-files"></ul>
  <p id="projectEmpty" class="empty project-empty" hidden>プロジェクトがありません。「新規プロジェクト」から始められます。</p>
- <dialog id="deleteProjectsDialog" aria-labelledby="deleteProjectsTitle" aria-describedby="deleteProjectsNotice">
+ <details class="project-list-note" id="releaseNotes"><summary>最近の更新</summary>
+  <ul>
+   <li><time datetime="2026-12-20">12月20日</time>：同期済みもチェックボックスからまとめて削除。確認画面に削除範囲を表示。</li>
+   <li><time datetime="2026-12-20">12月20日</time>：データ別分析を左の一覧から切り替え。デモを独立させ、新規プロジェクトは空で開始。</li>
+   <li><time datetime="2026-12-20">12月20日</time>：同期をオンにしたプロジェクトは自動で更新。右上の名前からユーザー名の変更とログアウトが可能に。</li>
+  </ul>
+ </details>
+ <dialog id="deleteProjectsDialog" aria-labelledby="deleteProjectsTitle" aria-describedby="deleteProjectsNotice deleteCloudWarning">
   <h2 id="deleteProjectsTitle"></h2>
   <p id="deleteProjectsNotice">選択したプロジェクトのテキスト、コード、メモも削除されます。元に戻せません。</p>
+  <p id="deleteCloudWarning" class="delete-warning" hidden></p>
   <ul id="deleteProjectNames"></ul>
   <div class="inline"><button id="cancelProjectDeletion" type="button" autofocus>キャンセル</button><button id="deleteProjectsConfirm" type="button">削除する</button></div>
  </dialog>
@@ -1370,16 +1382,13 @@ function drawProjects(){
   info.append(mk('span',item.cloudId?(pending(item.id)?'端末間同期・同期待ち':'端末間同期'):'この端末のみ','file-updated'));open.append(icon,info);
   if(item.id===currentProject)open.append(mk('span','前回開いたプロジェクト','recent'));
   open.setAttribute('aria-label',item.name+'を開く');
-  const rename=item.cloudId
-   ?button('すべての端末から削除…',()=>removeCloudFromList(item.id),'file-rename danger cloud-delete')
-   :button('名前を変更',()=>editProject(false,item.id),'file-rename');
-  rename.disabled=catalogIssue||(!!item.cloudId&&(!cloudSync||cloudOp));
-  rename.setAttribute('aria-label',item.cloudId?item.name+'をすべての端末から削除':item.name+'の名前を変更');
+  const rename=item.cloudId?null:button('名前を変更',()=>editProject(false,item.id),'file-rename');
+  if(rename){rename.disabled=catalogIssue;rename.setAttribute('aria-label',item.name+'の名前を変更');}
   const toggle=mk('label',null,'project-select'),check=mk('input');
-  check.type='checkbox';check.checked=projectSelection.has(item.id);check.disabled=catalogIssue||!!item.cloudId;check.title=item.cloudId?'クラウド版の削除は、右の「すべての端末から削除…」から行えます。':'';
+  check.type='checkbox';check.checked=projectSelection.has(item.id);check.disabled=catalogIssue;
   check.setAttribute('aria-label',item.name+'を選択');
   check.onchange=()=>{if(check.checked)projectSelection.add(item.id);else projectSelection.delete(item.id);updateProjectSelection();};
-  toggle.append(check);li.append(toggle,open,rename);list.append(li);
+  toggle.append(check);li.append(toggle,open);if(rename)li.append(rename);list.append(li);
  }
  $('projectNew').disabled=$('allRestore').disabled=catalogIssue;
  $('allBackup').disabled=catalogIssue||!projectList.length;
@@ -1388,35 +1397,55 @@ function drawProjects(){
  updateProjectSelection();updateCloudControls();
 }
 function updateProjectSelection(){
- const count=projectSelection.size,b=$('deleteSelectedProjects');
- b.disabled=catalogIssue||!count;b.textContent=count?count+'件を削除':'選択したプロジェクトを削除';
+ const selected=projectList.filter(p=>projectSelection.has(p.id)),cloud=selected.some(p=>p.cloudId);
+ const b=$('deleteSelectedProjects');
+ b.disabled=catalogIssue||!selected.length||(cloud&&(!cloudSync||cloudOp));
+ b.title=cloud&&!cloudSync?'同期に接続してから削除してください。':'';
 }
 const deleteProjectsDialog=$('deleteProjectsDialog');
+let deleteTargets=[];
 $('deleteSelectedProjects').onclick=()=>{
- const selected=projectList.filter(p=>!p.cloudId&&projectSelection.has(p.id));
- if(!accountKey||catalogIssue||!selected.length)return;
+ const selected=projectList.filter(p=>projectSelection.has(p.id));
+ const cloudCount=selected.filter(p=>p.cloudId).length;
+ if(!accountKey||catalogIssue||!selected.length||(cloudCount&&(!cloudSync||cloudOp)))return;
+ if(cloudCount>100){tell('同期済みのものは一度に100件まで削除できます。選択を分けてください。');return;}
+ deleteTargets=selected.map(p=>({id:p.id,name:p.name,cloudId:p.cloudId??null}));
  $('deleteProjectsTitle').textContent=selected.length+'件のプロジェクトを削除しますか？';
- $('deleteProjectNames').replaceChildren(...selected.map(p=>mk('li',p.name)));
+ $('deleteProjectsNotice').textContent='消したデータは元に戻せません。この端末のみのプロジェクトは、このブラウザから削除されます。';
+ const warning=$('deleteCloudWarning');
+ warning.hidden=!cloudCount;
+ warning.textContent=cloudCount?'同期済みの'+cloudCount+'件は、クラウドとすべての同期先の端末から削除されます。オフラインの端末には次回の同期時に反映されます。未同期の編集だけは端末の控えとして残ります。':'';
+ $('deleteProjectNames').replaceChildren(...selected.map(p=>mk('li',p.name+(p.cloudId?'（全端末）':'（この端末のみ）'))));
+ $('deleteProjectsConfirm').textContent=cloudCount?'確認して削除する':'削除する';
  deleteProjectsDialog.showModal();
 };
 $('cancelProjectDeletion').onclick=()=>deleteProjectsDialog.close();
 $('deleteProjectsConfirm').onclick=()=>{
- if(!accountKey||catalogIssue||!deleteProjectsDialog.open||!projectHomeOpen)return;
- const selected=projectList.filter(p=>!p.cloudId&&projectSelection.has(p.id));
- if(!selected.length)return;
- deleteProjectsDialog.close();
- if(!leaveCurrentProject())return;
- const remaining=projectList.filter(p=>!projectSelection.has(p.id));
- const active=remaining.some(p=>p.id===currentProject)?currentProject:(remaining[0]?.id??null);
- if(!writeProjects(remaining,active)){
-  tell('削除できませんでした。別のタブを使っている場合は、一覧を再読み込みしてください。');return;
+ if(!accountKey||catalogIssue||!deleteProjectsDialog.open||!projectHomeOpen||!deleteTargets.length)return;
+ const targets=deleteTargets;
+ const clouds=targets.filter(p=>p.cloudId),local=new Set(targets.filter(p=>!p.cloudId).map(p=>p.id));
+ const same=()=>targets.every(p=>{const q=cloudItem(p.id);return q&&q.name===p.name&&(q.cloudId??null)===p.cloudId;});
+ if(!same()||(clouds.length&&(!cloudSync||cloudOp))){
+  deleteProjectsDialog.close();tell('一覧の状態が変わったため、もう一度選択してください。');return;
  }
- let cleanupFailed=false;
- for(const p of selected){try{localStorage.removeItem(projectKey(p.id));localStorage.removeItem(projectModifiedKey(p.id));}catch{cleanupFailed=true;}}
- projectList=remaining;projectSelection.clear();
- if(currentProject!==active)loadProject(active);else drawProjects();
- $('projectHomeTitle').focus({preventScroll:true});
- tell(cleanupFailed?'一覧から削除しましたが、ブラウザ内の一部のデータを消去できませんでした。':selected.length+'件のプロジェクトを削除しました。');
+ if(!leaveCurrentProject())return;
+ deleteProjectsDialog.close();
+ const finish=()=>{
+  const r=applyCloudDeletions(new Set(clouds.map(p=>p.id)),local);
+  let info=targets.length+'件のプロジェクトを削除しました。';
+  if(r.kept)info+='未同期の変更は端末の控えとして残しました。';
+  if(r.cleanupFailed)info+='ブラウザ内に一部のデータが残っている可能性があります。';
+  tell(info);$('projectHomeTitle').focus({preventScroll:true});
+ };
+ if(!clouds.length){try{finish();}catch(e){tell(cloudError(e));}return;}
+ syncAction(async(api,check)=>{
+  const versions=await api.list();check();
+  if(!same()||localStorage.getItem(catalogKey())!==catalogRaw)throw Error('local');
+  const byId=new Map(versions.map(r=>[r.id,r.revision]));
+  try{await api.deleteEverywhereMany(clouds.map(p=>[p.cloudId,byId.get(p.cloudId)??null]));}
+  catch(e){if(e?.message==='conflict'){tell('別端末で更新されたため、削除しませんでした。もう一度選択してください。');return;}throw e;}
+  check();finish();
+ });
 };
 async function openProjectFile(id){
  if(!projectList.some(x=>x.id===id)||!leaveCurrentProject())return;
@@ -1580,7 +1609,7 @@ function updateCloudControls(){
  $('cloudUpload').disabled=!cloudSync||cloudOp||catalogIssue||loadIssue;
  $('cloudSettings').hidden=!item||!!item.cloudId||item.id===DEMO_PROJECT_ID;
  $('cloudSettings').disabled=!cloudSync||cloudOp||catalogIssue||loadIssue;
- for(const b of $('projectFiles').querySelectorAll('.cloud-delete'))b.disabled=!cloudSync||cloudOp||catalogIssue;
+ updateProjectSelection();
  const waiting=!!item?.cloudId&&pending(item.id);
  $('cloudState').hidden=!waiting;
  $('cloudState').textContent=waiting?'端末に保存済み・同期待ち':'';
@@ -1629,11 +1658,12 @@ function detachCloudProject(id){
  commitCloudList(projectListAfterCloudRemoval(detached),detached);
  return hasLocal;
 }
-function applyCloudDeletions(ids){
- if(!ids.size)return {kept:0,cleanupFailed:false};
+function applyCloudDeletions(ids,localOnly=new Set()){
+ if(!ids.size&&!localOnly.size)return {kept:0,cleanupFailed:false};
  const keep=new Set(),remove=new Set();
  const suffix='（未同期の控え）';
  const next=projectList.flatMap(p=>{
+  if(localOnly.has(p.id)&&!p.cloudId){remove.add(p.id);return [];}
   if(!ids.has(p.id))return [p];
   if(p.id===currentProject&&!projectHomeOpen&&!canAutoReceive())return [p];
   if(pending(p.id)){
@@ -1665,21 +1695,6 @@ async function refreshCloud(api,check){
  const extra=live.filter(r=>cloudIdPattern.test(r.id)&&typeof r.name==='string'&&r.name.trim()&&!seen.has(r.id))
   .map(r=>({id:uid(),name:r.name,updatedAt:r.updatedAt,cloudId:r.id,cloudRevision:null}));
  if(extra.length||detached.size)commitCloudList([...projectListAfterCloudRemoval(detached),...extra],detached);
-}
-function removeCloudFromList(id){
- const item=cloudItem(id);if(!item?.cloudId||!projectHomeOpen||cloudOp||!leaveCurrentProject())return;
- if(!confirm('「'+item.name+'」をすべての端末から削除しますか？ クラウドと同期中の端末のコピーが削除され、元に戻せません。未同期の変更はその端末の控えとして残ります。'))return;
- syncAction(async(api,check)=>{
-  const current=await api.head(item.cloudId);check();
-  if(current!==DELETED_REVISION){
-   try{await api.deleteEverywhere(item.cloudId,current);}
-   catch(e){if(e?.message==='conflict'){tell('削除前に別端末で更新されました。削除せずに止めました。');return;}throw e;}
-   check();
-  }
-  const result=applyCloudDeletions(new Set([id]));
-  if(!result.kept&&!result.cleanupFailed)tell('すべての端末から削除しました。ほかの端末には次回の同期時に反映されます。');
-  $('projectHomeTitle').focus({preventScroll:true});
- });
 }
 async function downloadCloud(id,api,check,allowConflict,automatic=false){
  const p=cloudItem(id);if(!p?.cloudId)return;
@@ -1799,4 +1814,4 @@ document.addEventListener('visibilitychange',runAutoSync);
 setInterval(runAutoSync,45000);
 
 render();
-</script><script type="module" src="./auth.js?v=delete-all1"></script></html>
+</script><script type="module" src="./auth.js?v=batch-delete1"></script></html>

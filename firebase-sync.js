@@ -28,14 +28,21 @@ export function makeCloudSync(sdk, db, uid, isCurrent) {
    });
    return next;
   },
-  async deleteEverywhere(id,expected){await runTransaction(db,async t=>{
-   ensure();const a=ref('projects',id),old=await t.get(a);ensure();
-   const actual=old.exists()?old.data().revision:null;
-   if(actual===DELETED_REVISION)return;
-   if(actual!==expected)throw Error('conflict');
-   // Contains no project name or content. The marker lets every device apply the deletion.
-   t.set(a,{name:'削除済み',revision:DELETED_REVISION,updatedAt:serverTimestamp()});
-   t.delete(ref('contents',id));
+  async deleteEverywhereMany(entries){await runTransaction(db,async t=>{
+   ensure();
+   const refs=entries.map(([id,expected])=>({id,expected,a:ref('projects',id)}));
+   const snapshots=await Promise.all(refs.map(({a})=>t.get(a)));ensure();
+   // Validate the entire selection before any write.
+   for(let i=0;i<refs.length;i++){
+    const actual=snapshots[i].data()?.revision??null;
+    if(actual!==DELETED_REVISION&&actual!==refs[i].expected)throw Error('conflict');
+   }
+   for(let i=0;i<refs.length;i++){
+    if(snapshots[i].data()?.revision===DELETED_REVISION)continue;
+    const {id,a}=refs[i];
+    t.set(a,{name:'削除済み',revision:DELETED_REVISION,updatedAt:serverTimestamp()});
+    t.delete(ref('contents',id));
+   }
   });},
   async remove(id,expected){await runTransaction(db,async t=>{
    ensure(); const a=ref('projects',id),old=await t.get(a);ensure();
