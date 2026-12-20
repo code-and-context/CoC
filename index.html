@@ -292,7 +292,7 @@ header .brand-title .auth-logo svg{width:22px;height:22px}
 <div id="msg" class="status" role="status"></div>
 <div id="projectEditor">
 <div class="workspace-toolbar"><div class="tabs workspace-tabs" role="group" aria-label="作業画面の切り替え"><button type="button" id="tabRead" aria-pressed="true">コーディング</button><button type="button" id="byCode" aria-pressed="false">コード別分析</button><button type="button" id="byData" aria-pressed="false">データ別分析</button><button type="button" id="byMatrix" aria-pressed="false">マトリックス</button></div><div class="history-tools" role="group" aria-label="編集履歴"><button id="undoAnalysis" type="button" disabled title="直前の編集を取り消す">↶ 元に戻す</button><button id="redoAnalysis" type="button" disabled title="取り消した編集をやり直す">↷ やり直す</button></div></div>
-<div class="layout" id="analysisLayout"><div class="sidebar" id="analysisSidebar"><aside id="textPanel" class="panel docs"><div class="split"><h2>データ一覧</h2><button id="addDoc">本文を貼り付け</button></div><div id="docs" class="sourcelist"></div><div class="inline" style="margin-top:10px"><button id="removeDemo">デモデータを削除</button></div><div id="textDrop" class="file-drop"><p class="sub">ここにファイルをドロップ</p><button id="loadText" type="button">ファイルを読み込む</button><p class="sub">.txt（UTF-8）・.rtf・.docx・.xlsx</p></div><input type="file" id="txt" accept=".txt,.rtf,.docx,.xlsx,application/rtf,text/rtf" multiple hidden><input type="file" id="json" accept=".coc,.json" hidden><div class="inline"><button id="loadDemo" type="button" hidden>デモを試す</button></div></aside>
+<div class="layout" id="analysisLayout"><div class="sidebar" id="analysisSidebar"><aside id="textPanel" class="panel docs"><div class="split"><h2>データ一覧</h2><button id="addDoc">本文を貼り付け</button></div><div id="docs" class="sourcelist"></div><div class="inline" style="margin-top:10px"><button id="removeDemo">デモデータを削除</button></div><div id="textDrop" class="file-drop"><p class="sub">ここにファイルをドロップ</p><button id="loadText" type="button">ファイルを読み込む</button><p class="sub">.txt（UTF-8）・.rtf・.docx・.xlsx</p></div><input type="file" id="txt" accept=".txt,.rtf,.docx,.xlsx,application/rtf,text/rtf" multiple hidden><input type="file" id="json" accept=".coc,.json" hidden></aside>
 <aside id="codePanel" class="panel codepanel" aria-label="コード一覧"><h2>コード一覧</h2><div class="code-actions"><button id="addCode" type="button">＋新規コード</button><button id="addCategory" type="button">＋新規カテゴリ</button></div><p id="codeListHint" class="sub">コード名をクリックして変更。カードをドラッグして並べ替え・カテゴリ移動ができます。</p><button id="allClips" type="button" hidden>すべてのコードを表示</button><div id="codes"></div></aside></div><main class="panel workspace"><section id="reading"><div class="reading-heading"><h2 id="docTitle"></h2><button id="backToAnalysis" type="button" hidden>← コード別分析に戻る</button></div><p class="sub">本文を選ぶと、コードをその場で付与できます。右クリックや、左のコードカードへのドラッグも使えます。</p><div id="sheetRoleBar" hidden></div><div id="readerScroll" class="reader-scroll"><div id="readerBody" class="reader-body"><div id="surface" class="surface" tabindex="0" aria-label="コーディングする本文"></div><aside id="codeMargin" class="code-margin" aria-label="このテキストに付与したコード" hidden></aside></div></div><div id="docNotes"></div></section>
 <section id="results" aria-label="分析結果" hidden>
 
@@ -471,7 +471,7 @@ function render(){
  $('allClips').hidden=mode!=='results';$('addCategory').hidden=mode!=='read';
  $('codeListHint').textContent=(mode==='read'?'コード名をクリックして変更（Enterで保存）。':'コード名をクリックして抜粋を表示。')+' カードはドラッグで移動できます。';
  $('allClips').setAttribute('aria-pressed',String(mode==='results'&&!filter));
- const demo=demoTargets();$('removeDemo').hidden=byData||(!demo.docs.size&&!demo.codes.size);$('loadDemo').hidden=byData||hasWork();
+ const demo=demoTargets();$('removeDemo').hidden=byData||(!demo.docs.size&&!demo.codes.size);
  $('docs').replaceChildren();
  for(const d of data.docs){
   const selected=d.id===(byData?analysisDoc:activeDoc);
@@ -1959,7 +1959,6 @@ $('currentProjectName').onclick=()=>openDialog('プロジェクト名を変更',
  if(!persistAnalysis()){analysisName=old;dirty=wasDirty;tell('分析名を保存できませんでした。');return false;}
  showName();recordEdit();tell('分析名を変更しました。');
 });
-$('loadDemo').onclick=()=>requestReplacement({name:'デモ分析',data:sample()});
 $('json').onchange=async e=>{
  const f=e.target.files[0],epoch=sessionEpoch;e.target.value='';if(!f)return;
  try{
