@@ -269,9 +269,6 @@ header .brand-title .auth-logo svg{width:22px;height:22px}
 .sheet-source-table .ref-only{background:#f3f5f8;color:#57697e;user-select:none;-webkit-user-select:none}
 .sheet-source-table td:not(.ref-only){user-select:text;-webkit-user-select:text}
 .sheet-source-table .column-use{font-size:.72rem;font-weight:500;color:#5b6e86;display:block;margin:.15rem 0 0}
-.sheet-col-picker .column-role-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.55rem;padding:4px 5px;border-bottom:1px solid var(--line)}
-.sheet-col-picker .column-role-row:last-child{border-bottom:0}
-.sheet-col-picker .column-role-row label{min-width:0;margin:0;overflow-wrap:anywhere}.sheet-col-picker .column-role-row input[type="checkbox"]{flex:0 0 16px;width:16px;min-width:16px;height:16px;margin:0;cursor:pointer}.sheet-col-picker .column-role-row input[type="checkbox"]:disabled{cursor:default}
 .excel-import-dialog.is-table-import{width:min(860px,calc(100% - 24px))}
 .excel-import-steps{margin:.8rem 0}
 .excel-import-step{border:0;border-top:1px solid var(--line);padding:.8rem 0 .65rem;margin:0;min-width:0}
@@ -489,8 +486,6 @@ const UI_EN = Object.freeze({
  "列": " column",
  "読み込み中…": "Loading…",
  "列は一度に50列まで選べます。": "Select up to 50 columns at a time.",
- "表示する列を選んでください。": "Select columns to display.",
- "表示する列と、コードを付ける列": "Columns to show and columns to code",
  "Step 1　コードを付ける列を選ぶ": "Step 1 — Choose columns to code",
  "分析したいテキストが入っている列を選択してください。": "Select the columns containing text you want to analyze.",
  "Step 2　一緒に参照する列を選ぶ（任意）": "Step 2 — Choose reference columns (optional)",
@@ -499,11 +494,9 @@ const UI_EN = Object.freeze({
  "コードを付ける列を1つ以上選んでください。": "Select at least one column to code.",
  "プレビュー": "Preview",
  "参考情報": "Reference information",
- "コード付与対象": "Text to code",
  "プレビューできるデータがありません。": "No sample data to preview.",
  "列を確認中…": "Checking columns…",
  "シートが100枚を超えています。1枚ずつ選んでください。": "This workbook has more than 100 sheets. Choose one sheet at a time.",
- "列にコードを付ける": " — enable coding",
  "コードを付ける": "Enable coding",
  "表を読み込み中…": "Loading table…",
  "1回につき2,000行までです。シートを分割してください。": "Import up to 2,000 rows at a time. Split the worksheet and try again.",
